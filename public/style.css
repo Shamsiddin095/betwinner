@@ -315,7 +315,11 @@ label {
   display: none;
 }
 
+#updateScoreBtn{
 
+  color: rgb(254, 254, 254);
+  background: rgb(36, 122, 175);
+}
 
 /* Responsive */
 @media (max-width: 600px) {
