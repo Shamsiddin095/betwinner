@@ -161,69 +161,63 @@ function renderMiniStats(homeTeam, awayTeam) {
     const matchDiv = document.createElement("div");
     matchDiv.classList.add("mini-match-stats");
 
-    // Top scorerlarni topish
-    const leagueDataObj = leagues[0]; // birinchi liga
-    const homeTop = leagueDataObj?.topScorers?.find(p => p.club === homeTeam.name);
-    const awayTop = leagueDataObj?.topScorers?.find(p => p.club === awayTeam.name);
+    // Top scorerlarni topish va jamoaga bog'lash
+    const leagueDataObj = leagues[0];
+    homeTeam.topScorer = leagueDataObj?.topScorers?.find(p => p.club === homeTeam.name) || null;
+    awayTeam.topScorer = leagueDataObj?.topScorers?.find(p => p.club === awayTeam.name) || null;
 
-    // Foizlarni hisoblash funktsiyasi
+    // Foizlarni hisoblash
     const calcPercents = (team) => {
         const totalGoals = team.goalsFor + team.goalsAgainst;
         const attackPercent = totalGoals ? (team.goalsFor / totalGoals * 100) : 0;
         const defensePercent = totalGoals ? (team.goalsAgainst / totalGoals * 100) : 0;
-
-        // Ranglarni aniqlash
         let attackColor = "green";
         let defenseColor = "red";
-        if(team.goalsFor === team.goalsAgainst){ 
-            attackColor = defenseColor = "orange"; // durrang
-        } else if(team.goalsFor < team.goalsAgainst){
-            attackColor = "red";
-            defenseColor = "green";
-        }
-
+        if(team.goalsFor === team.goalsAgainst){ attackColor = defenseColor = "orange"; }
+        else if(team.goalsFor < team.goalsAgainst){ attackColor = "red"; defenseColor = "green"; }
         return {attackPercent, defensePercent, attackColor, defenseColor};
     };
 
     const homePerc = calcPercents(homeTeam);
     const awayPerc = calcPercents(awayTeam);
 
-    // Home jamoa
+    // Home
     const homeDiv = document.createElement("div");
     homeDiv.classList.add("team-mini-stats");
-   // Home jamoa
-homeDiv.innerHTML = `
-  <strong>${homeTeam.name}</strong> (Turnir jadvali: ${homeTeam.position || '-'})<br>
-  Urilgan gollar: ${homeTeam.goalsFor || 0} <br>
-  O‘tkazilgan gollar: ${homeTeam.goalsAgainst || 0} <br>
-  Eng ko‘p gol urgan o‘yinchi: ${homeTeam.topScorer 
-      ? `<img src="${homeTeam.topScorer.photo}" width="30"> ${homeTeam.topScorer.name} (${homeTeam.topScorer.goals}) — #${homeTeam.topScorer.rank}`
-      : 'N/A'} <br>
-  <div class="progress-container">
-    <div class="progress-bar" style="width:${homePerc.attackPercent}%; background-color:${homePerc.attackColor}">Gol urish: ${homePerc.attackPercent.toFixed(0)}%</div>
-    <div class="progress-bar" style="width:${homePerc.defensePercent}%; background-color:${homePerc.defenseColor}">Gol o'tkazish: ${homePerc.defensePercent.toFixed(0)}%</div>
-  </div>
-`;
+    homeDiv.innerHTML = `
+      <strong>${homeTeam.name}</strong> (Turnir jadvali: ${homeTeam.position || '-'})<br>
+      Urilgan gollar: ${homeTeam.goalsFor || 0} <br>
+      O‘tkazilgan gollar: ${homeTeam.goalsAgainst || 0} <br>
+      Eng ko‘p gol urgan o‘yinchi: ${homeTeam.topScorer 
+          ? `<img src="${homeTeam.topScorer.photo || ''}" width="30"> ${homeTeam.topScorer.name} (${homeTeam.topScorer.goals}) — #${homeTeam.topScorer.rank || '-'}`
+          : 'N/A'} <br>
+      <div class="progress-container">
+        <div class="progress-bar" style="width:${homePerc.attackPercent}%; background-color:${homePerc.attackColor}">Gol urish: ${homePerc.attackPercent.toFixed(0)}%</div>
+        <div class="progress-bar" style="width:${homePerc.defensePercent}%; background-color:${homePerc.defenseColor}">Gol o'tkazish: ${homePerc.defensePercent.toFixed(0)}%</div>
+      </div>
+    `;
 
-awayDiv.innerHTML = `
-  <strong>${awayTeam.name}</strong> (Turnir jadvali: ${awayTeam.position || '-'})<br>
-  Urilgan gollar: ${awayTeam.goalsFor || 0} <br>
-  O‘tkazilgan gollar: ${awayTeam.goalsAgainst || 0} <br>
-  Eng ko‘p gol urgan o‘yinchi: ${awayTeam.topScorer 
-      ? `<img src="${awayTeam.topScorer.photo}" width="30"> ${awayTeam.topScorer.name} (${awayTeam.topScorer.goals}) — #${awayTeam.topScorer.rank}`
-      : 'N/A'} <br>
-  <div class="progress-container">
-    <div class="progress-bar" style="width:${awayPerc.attackPercent}%; background-color:${awayPerc.attackColor}">Gol urish: ${awayPerc.attackPercent.toFixed(0)}%</div>
-    <div class="progress-bar" style="width:${awayPerc.defensePercent}%; background-color:${awayPerc.defenseColor}">Gol o'tkazish: ${awayPerc.defensePercent.toFixed(0)}%</div>
-  </div>
-`;
-
-
+    // Away
+    const awayDiv = document.createElement("div");
+    awayDiv.classList.add("team-mini-stats");
+    awayDiv.innerHTML = `
+      <strong>${awayTeam.name}</strong> (Turnir jadvali: ${awayTeam.position || '-'})<br>
+      Urilgan gollar: ${awayTeam.goalsFor || 0} <br>
+      O‘tkazilgan gollar: ${awayTeam.goalsAgainst || 0} <br>
+      Eng ko‘p gol urgan o‘yinchi: ${awayTeam.topScorer 
+          ? `<img src="${awayTeam.topScorer.photo || ''}" width="30"> ${awayTeam.topScorer.name} (${awayTeam.topScorer.goals}) — #${awayTeam.topScorer.rank || '-'}`
+          : 'N/A'} <br>
+      <div class="progress-container">
+        <div class="progress-bar" style="width:${awayPerc.attackPercent}%; background-color:${awayPerc.attackColor}">Gol urish: ${awayPerc.attackPercent.toFixed(0)}%</div>
+        <div class="progress-bar" style="width:${awayPerc.defensePercent}%; background-color:${awayPerc.defenseColor}">Gol o'tkazish: ${awayPerc.defensePercent.toFixed(0)}%</div>
+      </div>
+    `;
 
     matchDiv.appendChild(homeDiv);
     matchDiv.appendChild(awayDiv);
     matchStatsContainer.appendChild(matchDiv);
 }
+
 
 
 
