@@ -205,7 +205,6 @@ homeDiv.innerHTML = `
   </div>
 `;
 
-// Away jamoa
 awayDiv.innerHTML = `
   <strong>${awayTeam.name}</strong> (Turnir jadvali: ${awayTeam.position || '-'})<br>
   Urilgan gollar: ${awayTeam.goalsFor || 0} <br>
@@ -218,6 +217,7 @@ awayDiv.innerHTML = `
     <div class="progress-bar" style="width:${awayPerc.defensePercent}%; background-color:${awayPerc.defenseColor}">Gol o'tkazish: ${awayPerc.defensePercent.toFixed(0)}%</div>
   </div>
 `;
+
 
 
     matchDiv.appendChild(homeDiv);
