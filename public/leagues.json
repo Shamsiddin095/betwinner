@@ -31,7 +31,7 @@
     },
     {
       "name": "Aston Villa",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/f/f9/Aston_Villa_FC_crest_%282016%29.svg",
+      "logo": "/icons/aston-villa.jfif",
       "position": 3,
       "played": 15,
       "wins": 9,
