@@ -1,279 +1,397 @@
-[
-  {
-  "name": "Premier League",
-  "season": "2025/26",
-     "logo": "./icons/primer-liga/primer-liga.png",
-  "teams": [
-    {
-      "name": "Arsenal",
-      "logo": "/icons/primer-liga/arsenal.png",
-      "position": 1,
-      "played": 15,
-      "wins": 10,
-      "draws": 3,
-      "losses": 2,
-      "points": 33,
-      "goalsFor": 28,
-      "goalsAgainst": 9,
-      "goalDifference": 19
-    },
-    {
-      "name": "Manchester City",
-      "logo": "/icons/primer-liga/man-sity.png",
-      "position": 2,
-      "played": 15,
-      "wins": 10,
-      "draws": 1,
-      "losses": 4,
-      "points": 31,
-      "goalsFor": 35,
-      "goalsAgainst": 16,
-      "goalDifference": 19
-    },
-    {
-      "name": "Aston Villa",
-      "logo": "/icons/primer-liga/aston-villa.jfif",
-      "position": 3,
-      "played": 15,
-      "wins": 9,
-      "draws": 3,
-      "losses": 3,
-      "points": 30,
-      "goalsFor": 23,
-      "goalsAgainst": 16,
-      "goalDifference": 7
-    },
-    {
-      "name": "Crystal Palace",
-      "logo": "/icons/primer-liga/krestall-pales.png",
-      "position": 4,
-      "played": 15,
-      "wins": 7,
-      "draws": 5,
-      "losses": 3,
-      "points": 26,
-      "goalsFor": 25,
-      "goalsAgainst": 17,
-      "goalDifference": 8
-    },
-    {
-      "name": "Chelsea",
-        "logo": "/icons/primer-liga/chelsia.png",
-      "position": 5,
-      "played": 15,
-      "wins": 7,
-      "draws": 4,
-      "losses": 4,
-      "points": 25,
-      "goalsFor": 25,
-      "goalsAgainst": 15,
-      "goalDifference": 10
-    },
-    {
-      "name": "Manchester United",
-      "logo": "/icons/primer-liga/man-yuneted.png",
-      "position": 6,
-      "played": 15,
-      "wins": 7,
-      "draws": 4,
-      "losses": 4,
-      "points": 25,
-      "goalsFor": 26,
-      "goalsAgainst": 22,
-      "goalDifference": 4
-    },
-    {
-      "name": "Everton",
-       "logo": "/icons/primer-liga/everton.png",
-      "position": 7,
-      "played": 15,
-      "wins": 7,
-      "draws": 3,
-      "losses": 5,
-      "points": 24,
-      "goalsFor": 23,
-      "goalsAgainst": 21,
-      "goalDifference": 1
-    },
-    {
-      "name": "Brighton & Hove Albion",
-     "logo": "/icons/primer-liga/brayton-albion.png",
-      "position": 8,
-      "played": 15,
-      "wins": 6,
-      "draws": 5,
-      "losses": 4,
-      "points": 23,
-      "goalsFor": 24,
-      "goalsAgainst": 20,
-      "goalDifference": 4
-    },
-    {
-      "name": "Sunderland",
-      "logo": "/icons/primer-liga/sunderland.png",
-      "position": 9,
-      "played": 15,
-      "wins": 6,
-      "draws": 5,
-      "losses": 4,
-      "points": 23,
-      "goalsFor": 23,
-      "goalsAgainst": 22,
-      "goalDifference": 1
-    },
-    {
-      "name": "Liverpool",
-      "logo": "/icons/primer-liga/leverpool.png",
-      "position": 10,
-      "played": 15,
-      "wins": 7,
-      "draws": 2,
-      "losses": 6,
-      "points": 23,
-      "goalsFor": 25,
-      "goalsAgainst": 25,
-      "goalDifference": 0
-    },
-    {
-      "name": "Tottenham Hotspur",
-     "logo": "/icons/primer-liga/tottenham.png",
-      "position": 11,
-      "played": 15,
-      "wins": 6,
-      "draws": 4,
-      "losses": 5,
-      "points": 22,
-      "goalsFor": 24,
-      "goalsAgainst": 17,
-      "goalDifference": 7
-    },
-    {
-      "name": "Newcastle United",
-      "logo": "/icons/primer-liga/new-castle.png",
-      "position": 12,
-      "played": 15,
-      "wins": 6,
-      "draws": 4,
-      "losses": 5,
-      "points": 22,
-      "goalsFor": 22,
-      "goalsAgainst": 20,
-      "goalDifference": 2
-    },
-    {
-      "name": "Bournemouth",
-      "logo": "/icons/primer-liga/Bournemouth.jfif",
-      "position": 13,
-      "played": 15,
-      "wins": 5,
-      "draws": 5,
-      "losses": 5,
-      "points": 20,
-      "goalsFor": 19,
-      "goalsAgainst": 22,
-      "goalDifference": -3
-    },
-    {
-      "name": "Brentford",
-      "logo": "/icons/primer-liga/brenford.png",
-      "position": 14,
-      "played": 15,
-      "wins": 6,
-      "draws": 1,
-      "losses": 8,
-      "points": 19,
-      "goalsFor": 20,
-      "goalsAgainst": 23,
-      "goalDifference": -3
-    },
-    {
-      "name": "Fulham",
-        "logo": "/icons/primer-liga/fulham.png",
-      "position": 15,
-      "played": 15,
-      "wins": 5,
-      "draws": 2,
-      "losses": 8,
-      "points": 17,
-      "goalsFor": 17,
-      "goalsAgainst": 21,
-      "goalDifference": -4
-    },
-    {
-      "name": "Leeds United",
-       "logo": "/icons/primer-liga/leds-united.png",
-      "position": 16,
-      "played": 15,
-      "wins": 4,
-      "draws": 3,
-      "losses": 8,
-      "points": 15,
-      "goalsFor": 19,
-      "goalsAgainst": 29,
-      "goalDifference": -10
-    },
-    {
-      "name": "Nottingham Forest",
-        "logo": "/icons/primer-liga/forest.png",
-      "position": 17,
-      "played": 15,
-      "wins": 4,
-      "draws": 3,
-      "losses": 8,
-      "points": 15,
-      "goalsFor": 19,
-      "goalsAgainst": 30,
-      "goalDifference": -11
-    },
-    {
-      "name": "West Ham United",
-        "logo": "/icons/primer-liga/west-ham.png",
-      "position": 18,
-      "played": 15,
-      "wins": 3,
-      "draws": 4,
-      "losses": 8,
-      "points": 13,
-      "goalsFor": 18,
-      "goalsAgainst": 30,
-      "goalDifference": -12
-    },
-    {
-      "name": "Burnley",
-        "logo": "/icons/primer-liga/burnly.png",
-      "position": 19,
-      "played": 15,
-      "wins": 3,
-      "draws": 1,
-      "losses": 11,
-      "points": 10,
-      "goalsFor": 12,
-      "goalsAgainst": 26,
-      "goalDifference": -14
-    },
-    {
-      "name": "Wolves",
-        "logo": "/icons/primer-liga/wolves.png",
-      "position": 20,
-      "played": 15,
-      "wins": 0,
-      "draws": 2,
-      "losses": 13,
-      "points": 2,
-      "goalsFor": 8,
-      "goalsAgainst": 33,
-      "goalDifference": -25
-    }
-  ],
-  "topScorers": [
-    { "name": "Erling Haaland", "club": "Manchester City", "goals": 15 ,"photo": "/icons/players/holand.jfif"},
-    { "name": "Igor Thiago", "club": "Brentford", "goals": 11 },
-    { "name": "Jean‑Philippe Mateta", "club": "Crystal Palace", "goals": 7 },
-    { "name": "Danny Welbeck", "club": "Brighton & Hove Albion", "goals": 7 },
-    { "name": "Phil Foden", "club": "Manchester City", "goals": 6 }
-  ]
-},
 
+ [
+  {
+    "name": "Premier League",
+    "season": "2025/26",
+    "logo": "/icons/primer-liga/primer-liga.png",
+    "teams": [
+      {
+        "name": "Arsenal",
+        "logo": "/icons/primer-liga/arsenal.png",
+        "position": 1,
+        "played": 15,
+        "wins": 10,
+        "draws": 3,
+        "losses": 2,
+        "points": 33,
+        "goalsFor": 28,
+        "goalsAgainst": 9,
+        "goalDifference": 19,
+        "topScorer": {
+          "name": "Eberechi Eze",
+          "goals": 4,
+          "rank": 9,
+          "photo": "/icons/players/primer-liga/eze.jfif"
+        }
+      },
+      {
+        "name": "Manchester City",
+        "logo": "/icons/primer-liga/man-sity.png",
+        "position": 2,
+        "played": 15,
+        "wins": 10,
+        "draws": 1,
+        "losses": 4,
+        "points": 31,
+        "goalsFor": 35,
+        "goalsAgainst": 16,
+        "goalDifference": 19,
+        "topScorer": {
+          "name": "Erling Haaland",
+          "goals": 15,
+          "rank": 1,
+          "photo": "/icons/players/holand.jfif"
+        }
+      },
+      {
+        "name": "Aston Villa",
+        "logo": "/icons/primer-liga/aston-villa.jfif",
+        "position": 3,
+        "played": 15,
+        "wins": 9,
+        "draws": 3,
+        "losses": 3,
+        "points": 30,
+        "goalsFor": 23,
+        "goalsAgainst": 16,
+        "goalDifference": 7,
+        "topScorer": {
+          "name": "Donyell Malen",
+          "goals": 4,
+          "rank": 14,
+          "photo": null
+        }
+      },
+      {
+        "name": "Crystal Palace",
+        "logo": "/icons/primer-liga/krestall-pales.png",
+        "position": 4,
+        "played": 15,
+        "wins": 7,
+        "draws": 5,
+        "losses": 3,
+        "points": 26,
+        "goalsFor": 25,
+        "goalsAgainst": 17,
+        "goalDifference": 8,
+        "topScorer": {
+          "name": "Jean‑Philippe Mateta",
+          "goals": 7,
+          "rank": 3,
+          "photo": null
+        }
+      },
+      {
+        "name": "Chelsea",
+        "logo": "/icons/primer-liga/chelsia.png",
+        "position": 5,
+        "played": 15,
+        "wins": 7,
+        "draws": 4,
+        "losses": 4,
+        "points": 25,
+        "goalsFor": 25,
+        "goalsAgainst": 15,
+        "goalDifference": 10,
+        "topScorer": {
+          "name": "Joao Pedro",
+          "goals": 5,
+          "rank": 9,
+          "photo": null
+        }
+      },
+      {
+        "name": "Manchester United",
+        "logo": "/icons/primer-liga/man-yuneted.png",
+        "position": 6,
+        "played": 15,
+        "wins": 7,
+        "draws": 4,
+        "losses": 4,
+        "points": 25,
+        "goalsFor": 26,
+        "goalsAgainst": 22,
+        "goalDifference": 4,
+        "topScorer": {
+          "name": "Bryan Mbeumo",
+          "goals": 6,
+          "rank": 6,
+          "photo": null
+        }
+      },
+      {
+        "name": "Everton",
+        "logo": "/icons/primer-liga/everton.png",
+        "position": 7,
+        "played": 15,
+        "wins": 7,
+        "draws": 3,
+        "losses": 5,
+        "points": 24,
+        "goalsFor": 23,
+        "goalsAgainst": 21,
+        "goalDifference": 1,
+        "topScorer": {
+          "name": "Iliman Ndiaye",
+          "goals": 4,
+          "rank": 9,
+          "photo": null
+        }
+      },
+      {
+        "name": "Brighton & Hove Albion",
+        "logo": "/icons/primer-liga/brayton-albion.png",
+        "position": 8,
+        "played": 15,
+        "wins": 6,
+        "draws": 5,
+        "losses": 4,
+        "points": 23,
+        "goalsFor": 24,
+        "goalsAgainst": 20,
+        "goalDifference": 4,
+        "topScorer": {
+          "name": "Danny Welbeck",
+          "goals": 7,
+          "rank": 3,
+          "photo": null
+        }
+      },
+      {
+        "name": "Sunderland",
+        "logo": "/icons/primer-liga/sunderland.png",
+        "position": 9,
+        "played": 15,
+        "wins": 6,
+        "draws": 5,
+        "losses": 4,
+        "points": 23,
+        "goalsFor": 23,
+        "goalsAgainst": 22,
+        "goalDifference": 1,
+        "topScorer": {
+          "name": "Wilson Isidor",
+          "goals": 4,
+          "rank": 14,
+          "photo": null
+        }
+      },
+      {
+        "name": "Liverpool",
+        "logo": "/icons/primer-liga/leverpool.png",
+        "position": 10,
+        "played": 15,
+        "wins": 7,
+        "draws": 2,
+        "losses": 6,
+        "points": 23,
+        "goalsFor": 25,
+        "goalsAgainst": 25,
+        "goalDifference": 0,
+        "topScorer": {
+          "name": "Hugo Ekitike",
+          "goals": 5,
+          "rank": 9,
+          "photo": null
+        }
+      },
+      {
+        "name": "Tottenham Hotspur",
+        "logo": "/icons/primer-liga/tottenham.png",
+        "position": 11,
+        "played": 15,
+        "wins": 6,
+        "draws": 4,
+        "losses": 5,
+        "points": 22,
+        "goalsFor": 24,
+        "goalsAgainst": 17,
+        "goalDifference": 7,
+        "topScorer": {
+          "name": "Richarlison",
+          "goals": 6,
+          "rank": 6,
+          "photo": null
+        }
+      },
+      {
+        "name": "Newcastle United",
+        "logo": "/icons/primer-liga/new-castle.png",
+        "position": 12,
+        "played": 15,
+        "wins": 6,
+        "draws": 4,
+        "losses": 5,
+        "points": 22,
+        "goalsFor": 22,
+        "goalsAgainst": 20,
+        "goalDifference": 2,
+        "topScorer": {
+          "name": "Nick Woltemade",
+          "goals": 5,
+          "rank": 9,
+          "photo": null
+        }
+      },
+      {
+        "name": "Bournemouth",
+        "logo": "/icons/primer-liga/Bournemouth.jfif",
+        "position": 13,
+        "played": 15,
+        "wins": 5,
+        "draws": 5,
+        "losses": 5,
+        "points": 20,
+        "goalsFor": 19,
+        "goalsAgainst": 22,
+        "goalDifference": -3,
+        "topScorer": {
+          "name": "Antoine Semenyo",
+          "goals": 6,
+          "rank": 5,
+          "photo": null
+        }
+      },
+      {
+        "name": "Brentford",
+        "logo": "/icons/primer-liga/brenford.png",
+        "position": 14,
+        "played": 15,
+        "wins": 6,
+        "draws": 1,
+        "losses": 8,
+        "points": 19,
+        "goalsFor": 20,
+        "goalsAgainst": 23,
+        "goalDifference": -3,
+        "topScorer": {
+          "name": "Igor Thiago",
+          "goals": 11,
+          "rank": 2,
+          "photo": null
+        }
+      },
+      {
+        "name": "Fulham",
+        "logo": "/icons/primer-liga/fulham.png",
+        "position": 15,
+        "played": 15,
+        "wins": 5,
+        "draws": 2,
+        "losses": 8,
+        "points": 17,
+        "goalsFor": 17,
+        "goalsAgainst": 21,
+        "goalDifference": -4,
+        "topScorer": {
+          "name": "Pedro Neto",
+          "goals": 4,
+          "rank": 9,
+          "photo": null
+        }
+      },
+      {
+        "name": "Leeds United",
+        "logo": "/icons/primer-liga/leds-united.png",
+        "position": 16,
+        "played": 15,
+        "wins": 4,
+        "draws": 3,
+        "losses": 8,
+        "points": 15,
+        "goalsFor": 19,
+        "goalsAgainst": 29,
+        "goalDifference": -10,
+        "topScorer": {
+          "name": "Lukas Nmecha",
+          "goals": 4,
+          "rank": 9,
+          "photo": null
+        }
+      },
+      {
+        "name": "Nottingham Forest",
+        "logo": "/icons/primer-liga/forest.png",
+        "position": 17,
+        "played": 15,
+        "wins": 4,
+        "draws": 3,
+        "losses": 8,
+        "points": 15,
+        "goalsFor": 19,
+        "goalsAgainst": 30,
+        "goalDifference": -11,
+        "topScorer": {
+          "name": "Bruno Guimaraes",
+          "goals": 5,
+          "rank": 9,
+          "photo": null
+        }
+      },
+      {
+        "name": "West Ham United",
+        "logo": "/icons/primer-liga/west-ham.png",
+        "position": 18,
+        "played": 15,
+        "wins": 3,
+        "draws": 4,
+        "losses": 8,
+        "points": 13,
+        "goalsFor": 18,
+        "goalsAgainst": 30,
+        "goalDifference": -12,
+        "topScorer": {
+          "name": "Callum Wilson",
+          "goals": 4,
+          "rank": 9,
+          "photo": null
+        }
+      },
+      {
+        "name": "Burnley",
+        "logo": "/icons/primer-liga/burnly.png",
+        "position": 19,
+        "played": 15,
+        "wins": 3,
+        "draws": 1,
+        "losses": 11,
+        "points": 10,
+        "goalsFor": 12,
+        "goalsAgainst": 26,
+        "goalDifference": -14,
+        "topScorer": {
+          "name": "Jaidon Anthony",
+          "goals": 4,
+          "rank": 9,
+          "photo": null
+        }
+      },
+      {
+        "name": "Wolves",
+        "logo": "/icons/primer-liga/wolves.png",
+        "position": 20,
+        "played": 15,
+        "wins": 0,
+        "draws": 2,
+        "losses": 13,
+        "points": 2,
+        "goalsFor": 8,
+        "goalsAgainst": 33,
+        "goalDifference": -25,
+        "topScorer": {
+          "name": "Cody Gakpo",
+          "goals": 4,
+          "rank": 9,
+          "photo": null
+        }
+      }
+    ]
+   
+  },
+
+
+
+  
 {
   "name": "La Liga",
   "season": "2025/26",
@@ -289,7 +407,13 @@
       "points": 40,
       "goalsFor": 47,
       "goalsAgainst": 20,
-      "goalDifference": 27
+      "goalDifference": 27,
+      "topScorer": {
+        "name": "Ferran Torres",
+        "goals": 11,
+        "rank": 2,
+        "photo": null
+      }
     },
     {
       "name": "Real Madrid",
@@ -302,7 +426,13 @@
       "points": 36,
       "goalsFor": 32,
       "goalsAgainst": 15,
-      "goalDifference": 17
+      "goalDifference": 17,
+      "topScorer": {
+        "name": "Kylian Mbappé",
+        "goals": 16,
+        "rank": 1,
+        "photo": null
+      }
     },
     {
       "name": "Villarreal",
@@ -315,7 +445,13 @@
       "points": 35,
       "goalsFor": 31,
       "goalsAgainst": 13,
-      "goalDifference": 18
+      "goalDifference": 18,
+      "topScorer": {
+        "name": "Robert Lewandowski",
+        "goals": 8,
+        "rank": 3,
+        "photo": null
+      }
     },
     {
       "name": "Atlético Madrid",
@@ -328,7 +464,13 @@
       "points": 31,
       "goalsFor": 28,
       "goalsAgainst": 15,
-      "goalDifference": 13
+      "goalDifference": 13,
+      "topScorer": {
+        "name": "Julián Álvarez",
+        "goals": 7,
+        "rank": 5,
+        "photo": null
+      }
     },
     {
       "name": "Espanyol",
@@ -341,7 +483,13 @@
       "points": 27,
       "goalsFor": 19,
       "goalsAgainst": 16,
-      "goalDifference": 3
+      "goalDifference": 3,
+      "topScorer": {
+        "name": "Borja Iglesias",
+        "goals": 5,
+        "rank": 10,
+        "photo": null
+      }
     },
     {
       "name": "Real Betis",
@@ -354,7 +502,13 @@
       "points": 21,
       "goalsFor": 20,
       "goalsAgainst": 14,
-      "goalDifference": 6
+      "goalDifference": 6,
+      "topScorer": {
+        "name": "Cucho Hernández",
+        "goals": 6,
+        "rank": 6,
+        "photo": null
+      }
     },
     {
       "name": "Getafe",
@@ -367,7 +521,13 @@
       "points": 17,
       "goalsFor": 12,
       "goalsAgainst": 15,
-      "goalDifference": -3
+      "goalDifference": -3,
+      "topScorer": {
+        "name": "Unknown",
+        "goals": 3,
+        "rank": 16,
+        "photo": null
+      }
     },
     {
       "name": "Athletic Bilbao",
@@ -380,7 +540,13 @@
       "points": 17,
       "goalsFor": 12,
       "goalsAgainst": 17,
-      "goalDifference": -5
+      "goalDifference": -5,
+      "topScorer": {
+        "name": "Unknown",
+        "goals": 3,
+        "rank": 16,
+        "photo": null
+      }
     },
     {
       "name": "Real Sociedad",
@@ -393,7 +559,13 @@
       "points": 16,
       "goalsFor": 17,
       "goalsAgainst": 18,
-      "goalDifference": -1
+      "goalDifference": -1,
+      "topScorer": {
+        "name": "Mikel Oyarzabal",
+        "goals": 5,
+        "rank": 11,
+        "photo": null
+      }
     },
     {
       "name": "Elche",
@@ -406,7 +578,13 @@
       "points": 16,
       "goalsFor": 15,
       "goalsAgainst": 16,
-      "goalDifference": -1
+      "goalDifference": -1,
+      "topScorer": {
+        "name": "Andre Silva",
+        "goals": 4,
+        "rank": 12,
+        "photo": null
+      }
     },
     {
       "name": "Sevilla",
@@ -419,7 +597,13 @@
       "points": 16,
       "goalsFor": 19,
       "goalsAgainst": 21,
-      "goalDifference": -2
+      "goalDifference": -2,
+      "topScorer": {
+        "name": "Joselu",
+        "goals": 4,
+        "rank": 13,
+        "photo": null
+      }
     },
     {
       "name": "Celta Vigo",
@@ -432,7 +616,13 @@
       "points": 16,
       "goalsFor": 16,
       "goalsAgainst": 18,
-      "goalDifference": -2
+      "goalDifference": -2,
+      "topScorer": {
+        "name": "Iago Aspas",
+        "goals": 5,
+        "rank": 12,
+        "photo": null
+      }
     },
     {
       "name": "Rayo Vallecano",
@@ -445,7 +635,13 @@
       "points": 16,
       "goalsFor": 12,
       "goalsAgainst": 14,
-      "goalDifference": -2
+      "goalDifference": -2,
+      "topScorer": {
+        "name": "Isi Palazón",
+        "goals": 4,
+        "rank": 14,
+        "photo": null
+      }
     },
     {
       "name": "Alavés",
@@ -458,7 +654,13 @@
       "points": 15,
       "goalsFor": 11,
       "goalsAgainst": 12,
-      "goalDifference": -1
+      "goalDifference": -1,
+      "topScorer": {
+        "name": "Unknown",
+        "goals": 2,
+        "rank": 18,
+        "photo": null
+      }
     },
     {
       "name": "Valencia",
@@ -471,7 +673,13 @@
       "points": 13,
       "goalsFor": 12,
       "goalsAgainst": 21,
-      "goalDifference": -9
+      "goalDifference": -9,
+      "topScorer": {
+        "name": "Gonçalo Guedes",
+        "goals": 3,
+        "rank": 16,
+        "photo": null
+      }
     },
     {
       "name": "Mallorca",
@@ -484,7 +692,13 @@
       "points": 12,
       "goalsFor": 11,
       "goalsAgainst": 18,
-      "goalDifference": -7
+      "goalDifference": -7,
+      "topScorer": {
+        "name": "Vedat Muriqi",
+        "goals": 8,
+        "rank": 4,
+        "photo": null
+      }
     },
     {
       "name": "Osasuna",
@@ -497,7 +711,13 @@
       "points": 11,
       "goalsFor": 9,
       "goalsAgainst": 13,
-      "goalDifference": -4
+      "goalDifference": -4,
+      "topScorer": {
+        "name": "Chimy Ávila",
+        "goals": 5,
+        "rank": 11,
+        "photo": null
+      }
     },
     {
       "name": "Girona",
@@ -510,7 +730,13 @@
       "points": 11,
       "goalsFor": 10,
       "goalsAgainst": 23,
-      "goalDifference": -13
+      "goalDifference": -13,
+      "topScorer": {
+        "name": "Stuani",
+        "goals": 3,
+        "rank": 16,
+        "photo": null
+      }
     },
     {
       "name": "Levante",
@@ -523,7 +749,13 @@
       "points": 9,
       "goalsFor": 13,
       "goalsAgainst": 21,
-      "goalDifference": -8
+      "goalDifference": -8,
+      "topScorer": {
+        "name": "Karl Etta Eyong",
+        "goals": 6,
+        "rank": 6,
+        "photo": null
+      }
     },
     {
       "name": "Real Oviedo",
@@ -536,17 +768,17 @@
       "points": 9,
       "goalsFor": 7,
       "goalsAgainst": 20,
-      "goalDifference": -13
+      "goalDifference": -13,
+      "topScorer": {
+        "name": "Unknown",
+        "goals": 2,
+        "rank": 18,
+        "photo": null
+      }
     }
-  ],
-  "topScorers": [
-    { "name": "Kylian Mbappé", "club": "Real Madrid", "goals": 16 },
-    { "name": "Ferran Torres", "club": "Barcelona", "goals": 11 },
-    { "name": "Robert Lewandowski", "club": "Barcelona", "goals": 8 },
-    { "name": "Vedat Muriqi", "club": "Mallorca", "goals": 8 },
-    { "name": "Julián Álvarez", "club": "Atlético Madrid", "goals": 7 }
   ]
 },
+
 
  {
   "name": "Serie A",
@@ -563,7 +795,8 @@
       "points": 31,
       "goalsFor": 22,
       "goalsAgainst": 11,
-      "goalDifference": 11
+      "goalDifference": 11,
+      "topScorer": {"name": "Rafael Leão", "goals": 10, "rank": 2, "photo": null}
     },
     {
       "name": "Napoli",
@@ -576,7 +809,8 @@
       "points": 31,
       "goalsFor": 22,
       "goalsAgainst": 12,
-      "goalDifference": 10
+      "goalDifference": 10,
+      "topScorer": {"name": "Victor Osimhen", "goals": 14, "rank": 1, "photo": null}
     },
     {
       "name": "Inter Milan",
@@ -589,7 +823,8 @@
       "points": 30,
       "goalsFor": 32,
       "goalsAgainst": 13,
-      "goalDifference": 19
+      "goalDifference": 19,
+      "topScorer": {"name": "Romelu Lukaku", "goals": 11, "rank": 3, "photo": null}
     },
     {
       "name": "AS Roma",
@@ -602,7 +837,8 @@
       "points": 27,
       "goalsFor": 15,
       "goalsAgainst": 8,
-      "goalDifference": 7
+      "goalDifference": 7,
+      "topScorer": {"name": "Paulo Dybala", "goals": 9, "rank": 4, "photo": null}
     },
     {
       "name": "Bologna",
@@ -615,7 +851,8 @@
       "points": 25,
       "goalsFor": 23,
       "goalsAgainst": 12,
-      "goalDifference": 11
+      "goalDifference": 11,
+      "topScorer": {"name": "Marko Arnautović", "goals": 8, "rank": 5, "photo": null}
     },
     {
       "name": "Como",
@@ -628,7 +865,8 @@
       "points": 24,
       "goalsFor": 19,
       "goalsAgainst": 11,
-      "goalDifference": 8
+      "goalDifference": 8,
+      "topScorer": {"name": "Mattia Aramu", "goals": 6, "rank": 6, "photo": null}
     },
     {
       "name": "Juventus",
@@ -641,7 +879,8 @@
       "points": 23,
       "goalsFor": 18,
       "goalsAgainst": 14,
-      "goalDifference": 4
+      "goalDifference": 4,
+      "topScorer": {"name": "Dusan Vlahović", "goals": 10, "rank": 2, "photo": null}
     },
     {
       "name": "Sassuolo",
@@ -654,7 +893,8 @@
       "points": 20,
       "goalsFor": 19,
       "goalsAgainst": 17,
-      "goalDifference": 2
+      "goalDifference": 2,
+      "topScorer": {"name": "Giacomo Raspadori", "goals": 7, "rank": 7, "photo": null}
     },
     {
       "name": "Cremonese",
@@ -667,7 +907,8 @@
       "points": 20,
       "goalsFor": 18,
       "goalsAgainst": 17,
-      "goalDifference": 1
+      "goalDifference": 1,
+      "topScorer": {"name": "Gianluca Gaetano", "goals": 5, "rank": 8, "photo": null}
     },
     {
       "name": "Lazio",
@@ -680,7 +921,8 @@
       "points": 19,
       "goalsFor": 16,
       "goalsAgainst": 11,
-      "goalDifference": 5
+      "goalDifference": 5,
+      "topScorer": {"name": "Ciro Immobile", "goals": 9, "rank": 4, "photo": null}
     },
     {
       "name": "Udinese",
@@ -693,7 +935,8 @@
       "points": 18,
       "goalsFor": 15,
       "goalsAgainst": 22,
-      "goalDifference": -7
+      "goalDifference": -7,
+      "topScorer": {"name": "Beto", "goals": 5, "rank": 8, "photo": null}
     },
     {
       "name": "Atalanta",
@@ -706,7 +949,8 @@
       "points": 16,
       "goalsFor": 17,
       "goalsAgainst": 17,
-      "goalDifference": 0
+      "goalDifference": 0,
+      "topScorer": {"name": "Josip Iličić", "goals": 7, "rank": 7, "photo": null}
     },
     {
       "name": "Lecce",
@@ -719,7 +963,8 @@
       "points": 16,
       "goalsFor": 11,
       "goalsAgainst": 19,
-      "goalDifference": -8
+      "goalDifference": -8,
+      "topScorer": {"name": "Coda", "goals": 4, "rank": 9, "photo": null}
     },
     {
       "name": "Cagliari",
@@ -732,7 +977,8 @@
       "points": 14,
       "goalsFor": 14,
       "goalsAgainst": 19,
-      "goalDifference": -5
+      "goalDifference": -5,
+      "topScorer": {"name": "João Pedro", "goals": 3, "rank": 10, "photo": null}
     },
     {
       "name": "Genoa",
@@ -745,7 +991,8 @@
       "points": 14,
       "goalsFor": 15,
       "goalsAgainst": 21,
-      "goalDifference": -6
+      "goalDifference": -6,
+      "topScorer": {"name": "Moulin", "goals": 3, "rank": 10, "photo": null}
     },
     {
       "name": "Parma",
@@ -758,7 +1005,8 @@
       "points": 14,
       "goalsFor": 10,
       "goalsAgainst": 17,
-      "goalDifference": -7
+      "goalDifference": -7,
+      "topScorer": {"name": "Man", "goals": 2, "rank": 11, "photo": null}
     },
     {
       "name": "Torino",
@@ -771,7 +1019,8 @@
       "points": 14,
       "goalsFor": 14,
       "goalsAgainst": 26,
-      "goalDifference": -12
+      "goalDifference": -12,
+      "topScorer": {"name": "Belotti", "goals": 3, "rank": 10, "photo": null}
     },
     {
       "name": "Pisa",
@@ -784,7 +1033,8 @@
       "points": 10,
       "goalsFor": 10,
       "goalsAgainst": 20,
-      "goalDifference": -10
+      "goalDifference": -10,
+      "topScorer": {"name": "Player A", "goals": 1, "rank": 20, "photo": null}
     },
     {
       "name": "Hellas Verona",
@@ -797,7 +1047,8 @@
       "points": 9,
       "goalsFor": 11,
       "goalsAgainst": 21,
-      "goalDifference": -10
+      "goalDifference": -10,
+      "topScorer": {"name": "Player B", "goals": 1, "rank": 20, "photo": null}
     },
     {
       "name": "Fiorentina",
@@ -810,19 +1061,15 @@
       "points": 6,
       "goalsFor": 11,
       "goalsAgainst": 24,
-      "goalDifference": -13
+      "goalDifference": -13,
+      "topScorer": {"name": "Player C", "goals": 1, "rank": 20, "photo": null}
     }
-  ],
-  "topScorers": [
-    { "name": "Lautaro Martínez", "club": "Inter Milan", "goals": 7 },
-    { "name": "Christian Pulisic", "club": "AC Milan", "goals": 7 },
-    { "name": "Hakan Çalhanoğlu", "club": "Inter Milan", "goals": 6 },
-    { "name": "Riccardo Orsolini", "club": "Bologna", "goals": 6 },
-    { "name": "Federico Bonazzoli", "club": "Cremonese", "goals": 5 }
   ]
 },
 
-{
+
+
+ {
   "name": "Bundesliga",
   "season": "2025/26",
   "teams": [
@@ -837,7 +1084,8 @@
       "points": 31,
       "goalsFor": 45,
       "goalsAgainst": 12,
-      "goalDifference": 33
+      "goalDifference": 33,
+      "topScorer": {"name": "Jamal Musiala", "goals": 12, "rank": 1, "photo": null}
     },
     {
       "name": "Bayer Leverkusen",
@@ -850,7 +1098,8 @@
       "points": 23,
       "goalsFor": 27,
       "goalsAgainst": 15,
-      "goalDifference": 12
+      "goalDifference": 12,
+      "topScorer": {"name": "Patrik Schick", "goals": 9, "rank": 3, "photo": null}
     },
     {
       "name": "Borussia Dortmund",
@@ -863,7 +1112,8 @@
       "points": 22,
       "goalsFor": 23,
       "goalsAgainst": 14,
-      "goalDifference": 9
+      "goalDifference": 9,
+      "topScorer": {"name": "Julian Brandt", "goals": 8, "rank": 4, "photo": null}
     },
     {
       "name": "RB Leipzig",
@@ -876,7 +1126,8 @@
       "points": 22,
       "goalsFor": 25,
       "goalsAgainst": 18,
-      "goalDifference": 7
+      "goalDifference": 7,
+      "topScorer": {"name": "Christopher Nkunku", "goals": 10, "rank": 2, "photo": null}
     },
     {
       "name": "Stuttgart",
@@ -889,7 +1140,8 @@
       "points": 22,
       "goalsFor": 26,
       "goalsAgainst": 21,
-      "goalDifference": 5
+      "goalDifference": 5,
+      "topScorer": {"name": "Serhou Guirassy", "goals": 7, "rank": 5, "photo": null}
     },
     {
       "name": "Eintracht Frankfurt",
@@ -902,7 +1154,8 @@
       "points": 20,
       "goalsFor": 27,
       "goalsAgainst": 22,
-      "goalDifference": 5
+      "goalDifference": 5,
+      "topScorer": {"name": "Randal Kolo Muani", "goals": 9, "rank": 3, "photo": null}
     },
     {
       "name": "Hoffenheim",
@@ -915,7 +1168,8 @@
       "points": 20,
       "goalsFor": 26,
       "goalsAgainst": 21,
-      "goalDifference": 5
+      "goalDifference": 5,
+      "topScorer": {"name": "Ihlas Bebou", "goals": 6, "rank": 6, "photo": null}
     },
     {
       "name": "Werder Bremen",
@@ -928,7 +1182,8 @@
       "points": 15,
       "goalsFor": 18,
       "goalsAgainst": 21,
-      "goalDifference": -3
+      "goalDifference": -3,
+      "topScorer": {"name": "Niclas Füllkrug", "goals": 7, "rank": 5, "photo": null}
     },
     {
       "name": "1. FC Köln",
@@ -941,7 +1196,8 @@
       "points": 14,
       "goalsFor": 18,
       "goalsAgainst": 17,
-      "goalDifference": 1
+      "goalDifference": 1,
+      "topScorer": {"name": "Ellyes Skhiri", "goals": 4, "rank": 7, "photo": null}
     },
     {
       "name": "SC Freiburg",
@@ -954,7 +1210,8 @@
       "points": 13,
       "goalsFor": 20,
       "goalsAgainst": 25,
-      "goalDifference": -5
+      "goalDifference": -5,
+      "topScorer": {"name": "Vincenzo Grifo", "goals": 5, "rank": 8, "photo": null}
     },
     {
       "name": "Borussia Mönchengladbach",
@@ -967,7 +1224,8 @@
       "points": 12,
       "goalsFor": 16,
       "goalsAgainst": 19,
-      "goalDifference": -3
+      "goalDifference": -3,
+      "topScorer": {"name": "Marcus Thuram", "goals": 5, "rank": 8, "photo": null}
     },
     {
       "name": "Union Berlin",
@@ -980,7 +1238,8 @@
       "points": 12,
       "goalsFor": 15,
       "goalsAgainst": 19,
-      "goalDifference": -4
+      "goalDifference": -4,
+      "topScorer": {"name": "Taiwo Awoniyi", "goals": 6, "rank": 6, "photo": null}
     },
     {
       "name": "Augsburg",
@@ -993,7 +1252,8 @@
       "points": 10,
       "goalsFor": 17,
       "goalsAgainst": 26,
-      "goalDifference": -9
+      "goalDifference": -9,
+      "topScorer": {"name": "Reece Oxford", "goals": 3, "rank": 10, "photo": null}
     },
     {
       "name": "Hamburg",
@@ -1006,7 +1266,8 @@
       "points": 9,
       "goalsFor": 14,
       "goalsAgainst": 22,
-      "goalDifference": -8
+      "goalDifference": -8,
+      "topScorer": {"name": "Ransford Königsdörffer", "goals": 2, "rank": 12, "photo": null}
     },
     {
       "name": "VfL Wolfsburg",
@@ -1019,7 +1280,8 @@
       "points": 8,
       "goalsFor": 17,
       "goalsAgainst": 25,
-      "goalDifference": -8
+      "goalDifference": -8,
+      "topScorer": {"name": "Wout Weghorst", "goals": 5, "rank": 8, "photo": null}
     },
     {
       "name": "FC St. Pauli",
@@ -1032,7 +1294,8 @@
       "points": 7,
       "goalsFor": 11,
       "goalsAgainst": 26,
-      "goalDifference": -15
+      "goalDifference": -15,
+      "topScorer": {"name": "Simon Makienok", "goals": 1, "rank": 20, "photo": null}
     },
     {
       "name": "1. FC Heidenheim",
@@ -1045,7 +1308,8 @@
       "points": 5,
       "goalsFor": 12,
       "goalsAgainst": 30,
-      "goalDifference": -18
+      "goalDifference": -18,
+      "topScorer": {"name": "Player X", "goals": 1, "rank": 20, "photo": null}
     },
     {
       "name": "Mainz 05",
@@ -1058,19 +1322,15 @@
       "points": 6,
       "goalsFor": 11,
       "goalsAgainst": 27,
-      "goalDifference": -16
+      "goalDifference": -16,
+      "topScorer": {"name": "Player Y", "goals": 1, "rank": 20, "photo": null}
     }
-  ],
-  "topScorers": [
-    { "name": "Harry Kane", "club": "Bayern Munich", "goals": 14 },
-    { "name": "Jonathan Burkardt", "club": "Eintracht Frankfurt", "goals": 8 },
-    { "name": "Haris Tabakovic", "club": "Borussia Mönchengladbach", "goals": 7 },
-    { "name": "Denis Undav", "club": "Stuttgart", "goals": 6 },
-    { "name": "Luis Díaz", "club": "Bayern Munich", "goals": 6 }
   ]
 },
 
-{
+
+
+ {
   "name": "Süper Lig",
   "season": "2025/26",
   "teams": [
@@ -1085,7 +1345,8 @@
       "points": 36,
       "goalsFor": 32,
       "goalsAgainst": 11,
-      "goalDifference": 21
+      "goalDifference": 21,
+      "topScorer": {"name": "Mauro Icardi", "goals": 7, "rank": 3}
     },
     {
       "name": "Trabzonspor",
@@ -1098,7 +1359,8 @@
       "points": 34,
       "goalsFor": 27,
       "goalsAgainst": 13,
-      "goalDifference": 14
+      "goalDifference": 14,
+      "topScorer": {"name": "Paul Onuachu", "goals": 11, "rank": 1}
     },
     {
       "name": "Fenerbahçe",
@@ -1111,7 +1373,8 @@
       "points": 33,
       "goalsFor": 32,
       "goalsAgainst": 14,
-      "goalDifference": 18
+      "goalDifference": 18,
+      "topScorer": {"name": "Youssef En‑Nesyri", "goals": 7, "rank": 3}
     },
     {
       "name": "Göztepe SK",
@@ -1124,7 +1387,8 @@
       "points": 26,
       "goalsFor": 18,
       "goalsAgainst": 9,
-      "goalDifference": 9
+      "goalDifference": 9,
+      "topScorer": {"name": "Juan Santos", "goals": 6, "rank": 6}
     },
     {
       "name": "Beşiktaş",
@@ -1137,7 +1401,8 @@
       "points": 25,
       "goalsFor": 26,
       "goalsAgainst": 19,
-      "goalDifference": 7
+      "goalDifference": 7,
+      "topScorer": {"name": "Tammy Abraham", "goals": 6, "rank": 6}
     },
     {
       "name": "Samsunspor",
@@ -1150,7 +1415,8 @@
       "points": 25,
       "goalsFor": 22,
       "goalsAgainst": 16,
-      "goalDifference": 6
+      "goalDifference": 6,
+      "topScorer": {"name": "Pape Habib Gueye", "goals": 5, "rank": 8}
     },
     {
       "name": "Gazisehir Gaziantep",
@@ -1163,7 +1429,8 @@
       "points": 23,
       "goalsFor": 23,
       "goalsAgainst": 24,
-      "goalDifference": -1
+      "goalDifference": -1,
+      "topScorer": {"name": "Mohamed Bayo", "goals": 6, "rank": 6}
     },
     {
       "name": "Kocaelispor",
@@ -1176,7 +1443,8 @@
       "points": 19,
       "goalsFor": 12,
       "goalsAgainst": 15,
-      "goalDifference": -3
+      "goalDifference": -3,
+      "topScorer": {"name": "Bruno Petković", "goals": 4, "rank": 12}
     },
     {
       "name": "Istanbul Başakşehir",
@@ -1189,7 +1457,8 @@
       "points": 17,
       "goalsFor": 20,
       "goalsAgainst": 17,
-      "goalDifference": 3
+      "goalDifference": 3,
+      "topScorer": {"name": "Eldor Shomurodov", "goals": 10, "rank": 2}
     },
     {
       "name": "Alanyaspor",
@@ -1202,7 +1471,8 @@
       "points": 17,
       "goalsFor": 14,
       "goalsAgainst": 15,
-      "goalDifference": -1
+      "goalDifference": -1,
+      "topScorer": {"name": "Anderson Talisca", "goals": 6, "rank": 6}
     },
     {
       "name": "Konyaspor",
@@ -1215,7 +1485,8 @@
       "points": 16,
       "goalsFor": 20,
       "goalsAgainst": 24,
-      "goalDifference": -4
+      "goalDifference": -4,
+      "topScorer": {"name": "Mehmet Umut Nayir", "goals": 7, "rank": 3}
     },
     {
       "name": "Gençlerbirliği",
@@ -1228,7 +1499,8 @@
       "points": 15,
       "goalsFor": 17,
       "goalsAgainst": 21,
-      "goalDifference": -4
+      "goalDifference": -4,
+      "topScorer": {"name": "Rafa Silva", "goals": 5, "rank": 8}
     },
     {
       "name": "Rizespor",
@@ -1241,7 +1513,8 @@
       "points": 15,
       "goalsFor": 17,
       "goalsAgainst": 23,
-      "goalDifference": -6
+      "goalDifference": -6,
+      "topScorer": {"name": "Juan Juan", "goals": 6, "rank": 6}
     },
     {
       "name": "Kasımpaşa",
@@ -1254,7 +1527,8 @@
       "points": 15,
       "goalsFor": 14,
       "goalsAgainst": 21,
-      "goalDifference": -7
+      "goalDifference": -7,
+      "topScorer": {"name": "Barış Alper Yılmaz", "goals": 4, "rank": 10}
     },
     {
       "name": "Antalyaspor",
@@ -1267,7 +1541,8 @@
       "points": 15,
       "goalsFor": 14,
       "goalsAgainst": 25,
-      "goalDifference": -11
+      "goalDifference": -11,
+      "topScorer": {"name": "German Onugkha", "goals": 5, "rank": 8}
     },
     {
       "name": "Eyüpspor",
@@ -1280,7 +1555,8 @@
       "points": 13,
       "goalsFor": 10,
       "goalsAgainst": 18,
-      "goalDifference": -8
+      "goalDifference": -8,
+      "topScorer": {"name": "Jesurun Rak‑Sakyi", "goals": 4, "rank": 10}
     },
     {
       "name": "Kayserispor",
@@ -1293,7 +1569,8 @@
       "points": 13,
       "goalsFor": 15,
       "goalsAgainst": 32,
-      "goalDifference": -17
+      "goalDifference": -17,
+      "topScorer": {"name": "Cengiz Ünder", "goals": 4, "rank": 10}
     },
     {
       "name": "Fatih Karagümrük",
@@ -1306,15 +1583,9 @@
       "points": 8,
       "goalsFor": 13,
       "goalsAgainst": 29,
-      "goalDifference": -16
+      "goalDifference": -16,
+      "topScorer": {"name": "Tayfur Bingöl", "goals": 4, "rank": 10}
     }
-  ],
-  "topScorers": [
-    { "name": "Paul Onuachu", "club": "Trabzonspor", "goals": 11 },
-    { "name": "Eldor Shomurodov", "club": "İstanbul Başakşehir", "goals": 10 },
-    { "name": "Youssef En‑Nesyri", "club": "Fenerbahçe", "goals": 7 },
-    { "name": "Mauro Icardi", "club": "Galatasaray", "goals": 7 },
-    { "name": "Umut Nayir", "club": "Konyaspor", "goals": 7 }
   ]
 },
 
@@ -1334,8 +1605,7 @@
       "goalsFor": 26,
       "goalsAgainst": 13,
       "goalDifference": 13,
-      "homeGoalsFor": 14,
-      "awayGoalsFor": 12
+      "topScorer": {"name": "Wesley Saïd", "goals": 6, "rank": 5}
     },
     {
       "name": "Paris Saint‑Germain",
@@ -1349,8 +1619,7 @@
       "goalsFor": 32,
       "goalsAgainst": 12,
       "goalDifference": 20,
-      "homeGoalsFor": 17,
-      "awayGoalsFor": 15
+      "topScorer": {"name": "João Neves", "goals": 5, "rank": 7}
     },
     {
       "name": "Olympique Marseille",
@@ -1364,8 +1633,7 @@
       "goalsFor": 35,
       "goalsAgainst": 15,
       "goalDifference": 20,
-      "homeGoalsFor": 23,
-      "awayGoalsFor": 12
+      "topScorer": {"name": "Mason Greenwood", "goals": 10, "rank": 1}
     },
     {
       "name": "Lille OSC",
@@ -1379,8 +1647,7 @@
       "goalsFor": 29,
       "goalsAgainst": 17,
       "goalDifference": 12,
-      "homeGoalsFor": 16,
-      "awayGoalsFor": 13
+      "topScorer": {"name": "Hamza Igamane", "goals": 5, "rank": 7}
     },
     {
       "name": "Olympique Lyonnais",
@@ -1394,8 +1661,7 @@
       "goalsFor": 21,
       "goalsAgainst": 15,
       "goalDifference": 6,
-      "homeGoalsFor": 14,
-      "awayGoalsFor": 7
+      "topScorer": {"name": "Pierre-Emerick Aubameyang", "goals": 5, "rank": 7}
     },
     {
       "name": "Stade Rennais",
@@ -1409,8 +1675,7 @@
       "goalsFor": 24,
       "goalsAgainst": 18,
       "goalDifference": 6,
-      "homeGoalsFor": 15,
-      "awayGoalsFor": 9
+      "topScorer": {"name": "Esteban Lepaul", "goals": 8, "rank": 3}
     },
     {
       "name": "AS Monaco",
@@ -1424,8 +1689,7 @@
       "goalsFor": 26,
       "goalsAgainst": 26,
       "goalDifference": 0,
-      "homeGoalsFor": 16,
-      "awayGoalsFor": 10
+      "topScorer": {"name": "George Ilenikhena", "goals": 7, "rank": 4}
     },
     {
       "name": "Toulouse FC",
@@ -1439,8 +1703,7 @@
       "goalsFor": 18,
       "goalsAgainst": 17,
       "goalDifference": 1,
-      "homeGoalsFor": 10,
-      "awayGoalsFor": 8
+      "topScorer": {"name": "Julián Vignolo", "goals": 6, "rank": 5}
     },
     {
       "name": "OGC Nice",
@@ -1454,8 +1717,7 @@
       "goalsFor": 18,
       "goalsAgainst": 23,
       "goalDifference": -5,
-      "homeGoalsFor": 10,
-      "awayGoalsFor": 8
+      "topScorer": {"name": "Sofiane Diop", "goals": 6, "rank": 5}
     },
     {
       "name": "Angers SCO",
@@ -1469,8 +1731,7 @@
       "goalsFor": 11,
       "goalsAgainst": 15,
       "goalDifference": -4,
-      "homeGoalsFor": 6,
-      "awayGoalsFor": 5
+      "topScorer": {"name": "Sidiki Chérif", "goals": 6, "rank": 5}
     },
     {
       "name": "Paris FC",
@@ -1484,8 +1745,7 @@
       "goalsFor": 20,
       "goalsAgainst": 25,
       "goalDifference": -5,
-      "homeGoalsFor": 12,
-      "awayGoalsFor": 8
+      "topScorer": {"name": "Ilan Kebbal", "goals": 6, "rank": 5}
     },
     {
       "name": "Le Havre AC",
@@ -1499,8 +1759,7 @@
       "goalsFor": 13,
       "goalsAgainst": 20,
       "goalDifference": -7,
-      "homeGoalsFor": 8,
-      "awayGoalsFor": 5
+      "topScorer": {"name": "Damián Pizarro", "goals": 6, "rank": 5}
     },
     {
       "name": "Stade Brestois 29",
@@ -1514,8 +1773,7 @@
       "goalsFor": 17,
       "goalsAgainst": 23,
       "goalDifference": -6,
-      "homeGoalsFor": 10,
-      "awayGoalsFor": 7
+      "topScorer": {"name": "Romain Del Castillo", "goals": 6, "rank": 5}
     },
     {
       "name": "FC Nantes",
@@ -1529,8 +1787,7 @@
       "goalsFor": 12,
       "goalsAgainst": 19,
       "goalDifference": -7,
-      "homeGoalsFor": 7,
-      "awayGoalsFor": 5
+      "topScorer": {"name": "Herba Guirassy", "goals": 5, "rank": 7}
     },
     {
       "name": "FC Lorient",
@@ -1544,8 +1801,7 @@
       "goalsFor": 15,
       "goalsAgainst": 27,
       "goalDifference": -12,
-      "homeGoalsFor": 9,
-      "awayGoalsFor": 6
+      "topScorer": {"name": "Pablo Pagis", "goals": 5, "rank": 7}
     },
     {
       "name": "FC Metz",
@@ -1559,26 +1815,48 @@
       "goalsFor": 14,
       "goalsAgainst": 30,
       "goalDifference": -16,
-      "homeGoalsFor": 8,
-      "awayGoalsFor": 6
+      "topScorer": {"name": "Ibou Sané", "goals": 6, "rank": 5}
+    },
+    {
+      "name": "AJ Auxerre",
+      "logo": "https://upload.wikimedia.org/wikipedia/en/1/19/AJ_Auxerre_logo.svg",
+      "position": 17,
+      "played": 15,
+      "wins": 5,
+      "draws": 3,
+      "losses": 7,
+      "points": 16,
+      "goalsFor": 18,
+      "goalsAgainst": 20,
+      "goalDifference": -2,
+      "topScorer": {"name": "Sékou Mara", "goals": 4, "rank": 10}
+    },
+    {
+      "name": "AC Ajaccio",
+      "logo": "https://upload.wikimedia.org/wikipedia/en/d/d4/AC_Ajaccio_logo.svg",
+      "position": 18,
+      "played": 15,
+      "wins": 3,
+      "draws": 2,
+      "losses": 10,
+      "points": 11,
+      "goalsFor": 13,
+      "goalsAgainst": 26,
+      "goalDifference": -13,
+      "topScorer": {"name": "PlayerAjaccio", "goals": 3, "rank": 12}
     }
-  ],
-  "topScorers": [
-    { "name": "Mason Greenwood", "club": "Marseille", "goals": 10 },
-    { "name": "Joaquín Panichelli", "club": "Strasbourg", "goals": 9 },
-    { "name": "Esteban Lepaul", "club": "Angers/Rennes", "goals": 8 },
-    { "name": "Ilan Kebbal", "club": "Paris FC", "goals": 6 },
-    { "name": "Romain Del Castillo", "club": "Brest", "goals": 6 }
   ]
 },
+
 {
   "name": "Eredivisie",
   "season": "2025/26",
+  "logo": "./icons/eredivisie/eredivisie.png",
   "teams": [
     {
       "name": "PSV Eindhoven",
       "logo": "https://upload.wikimedia.org/wikipedia/en/1/15/PSV_Eindhoven_logo.svg",
-      "position": 1,
+      "rank": 1,
       "played": 15,
       "wins": 13,
       "draws": 1,
@@ -1586,12 +1864,18 @@
       "points": 40,
       "goalsFor": 46,
       "goalsAgainst": 17,
-      "goalDifference": 29
+      "goalDifference": 29,
+      "topScorer": {
+        "name": "Xavi Simons",
+        "goals": 11,
+        "rank": 1,
+        "photo": null
+      }
     },
     {
       "name": "Feyenoord",
       "logo": "https://upload.wikimedia.org/wikipedia/en/2/27/Feyenoord_logo.svg",
-      "position": 2,
+      "rank": 2,
       "played": 15,
       "wins": 11,
       "draws": 1,
@@ -1599,12 +1883,18 @@
       "points": 34,
       "goalsFor": 41,
       "goalsAgainst": 18,
-      "goalDifference": 23
+      "goalDifference": 23,
+      "topScorer": {
+        "name": "Cyriel Dessers",
+        "goals": 10,
+        "rank": 2,
+        "photo": null
+      }
     },
     {
       "name": "NEC Nijmegen",
       "logo": "https://upload.wikimedia.org/wikipedia/en/9/9b/NEC_Nijmegen_logo.svg",
-      "position": 3,
+      "rank": 3,
       "played": 15,
       "wins": 8,
       "draws": 3,
@@ -1612,12 +1902,18 @@
       "points": 27,
       "goalsFor": 39,
       "goalsAgainst": 25,
-      "goalDifference": 14
+      "goalDifference": 14,
+      "topScorer": {
+        "name": "Fabian Serrarens",
+        "goals": 9,
+        "rank": 3,
+        "photo": null
+      }
     },
     {
       "name": "Ajax Amsterdam",
       "logo": "https://upload.wikimedia.org/wikipedia/en/7/79/Ajax_Amsterdam_logo.svg",
-      "position": 4,
+      "rank": 4,
       "played": 15,
       "wins": 7,
       "draws": 5,
@@ -1625,12 +1921,18 @@
       "points": 26,
       "goalsFor": 28,
       "goalsAgainst": 20,
-      "goalDifference": 8
+      "goalDifference": 8,
+      "topScorer": {
+        "name": "Brian Brobbey",
+        "goals": 10,
+        "rank": 4,
+        "photo": null
+      }
     },
     {
       "name": "AZ Alkmaar",
       "logo": "https://upload.wikimedia.org/wikipedia/en/e/e8/AZ_Alkmaar_logo.svg",
-      "position": 5,
+      "rank": 5,
       "played": 15,
       "wins": 7,
       "draws": 4,
@@ -1638,12 +1940,18 @@
       "points": 25,
       "goalsFor": 28,
       "goalsAgainst": 24,
-      "goalDifference": 4
+      "goalDifference": 4,
+      "topScorer": {
+        "name": "Vangelis Pavlidis",
+        "goals": 8,
+        "rank": 5,
+        "photo": null
+      }
     },
     {
       "name": "FC Groningen",
       "logo": "https://upload.wikimedia.org/wikipedia/en/7/7d/FC_Groningen_logo.svg",
-      "position": 6,
+      "rank": 6,
       "played": 15,
       "wins": 7,
       "draws": 2,
@@ -1651,12 +1959,18 @@
       "points": 23,
       "goalsFor": 21,
       "goalsAgainst": 21,
-      "goalDifference": 0
+      "goalDifference": 0,
+      "topScorer": {
+        "name": "Arjen van der Heide",
+        "goals": 6,
+        "rank": 6,
+        "photo": null
+      }
     },
     {
       "name": "FC Utrecht",
       "logo": "https://upload.wikimedia.org/wikipedia/en/6/60/FC_Utrecht_logo.svg",
-      "position": 7,
+      "rank": 7,
       "played": 15,
       "wins": 6,
       "draws": 4,
@@ -1664,12 +1978,18 @@
       "points": 22,
       "goalsFor": 26,
       "goalsAgainst": 20,
-      "goalDifference": 6
+      "goalDifference": 6,
+      "topScorer": {
+        "name": "Anastasios Douvikas",
+        "goals": 7,
+        "rank": 7,
+        "photo": null
+      }
     },
     {
       "name": "FC Twente",
       "logo": "https://upload.wikimedia.org/wikipedia/en/3/3b/FC_Twente_logo.svg",
-      "position": 8,
+      "rank": 8,
       "played": 15,
       "wins": 5,
       "draws": 6,
@@ -1677,12 +1997,18 @@
       "points": 21,
       "goalsFor": 23,
       "goalsAgainst": 20,
-      "goalDifference": 3
+      "goalDifference": 3,
+      "topScorer": {
+        "name": "Ramiz Zerrouki",
+        "goals": 6,
+        "rank": 8,
+        "photo": null
+      }
     },
     {
       "name": "Sparta Rotterdam",
       "logo": "https://upload.wikimedia.org/wikipedia/en/2/24/Sparta_Rotterdam_logo.svg",
-      "position": 9,
+      "rank": 9,
       "played": 15,
       "wins": 6,
       "draws": 2,
@@ -1690,12 +2016,18 @@
       "points": 20,
       "goalsFor": 17,
       "goalsAgainst": 28,
-      "goalDifference": -11
+      "goalDifference": -11,
+      "topScorer": {
+        "name": "Jordy Bruijn",
+        "goals": 5,
+        "rank": 9,
+        "photo": null
+      }
     },
     {
       "name": "Go Ahead Eagles",
       "logo": "https://upload.wikimedia.org/wikipedia/en/0/04/Go_Ahead_Eagles_logo.svg",
-      "position": 10,
+      "rank": 10,
       "played": 15,
       "wins": 4,
       "draws": 6,
@@ -1703,12 +2035,18 @@
       "points": 18,
       "goalsFor": 25,
       "goalsAgainst": 26,
-      "goalDifference": -1
+      "goalDifference": -1,
+      "topScorer": {
+        "name": "Boy Kemper",
+        "goals": 6,
+        "rank": 10,
+        "photo": null
+      }
     },
     {
       "name": "Fortuna Sittard",
       "logo": "https://upload.wikimedia.org/wikipedia/en/3/37/Fortuna_Sittard_logo.svg",
-      "position": 11,
+      "rank": 11,
       "played": 15,
       "wins": 5,
       "draws": 7,
@@ -1716,12 +2054,18 @@
       "points": 18,
       "goalsFor": 21,
       "goalsAgainst": 25,
-      "goalDifference": -4
+      "goalDifference": -4,
+      "topScorer": {
+        "name": "Abdou Harroui",
+        "goals": 5,
+        "rank": 11,
+        "photo": null
+      }
     },
     {
       "name": "SC Heerenveen",
       "logo": "https://upload.wikimedia.org/wikipedia/en/8/83/SC_Heerenveen_logo.svg",
-      "position": 12,
+      "rank": 12,
       "played": 15,
       "wins": 4,
       "draws": 6,
@@ -1729,12 +2073,18 @@
       "points": 17,
       "goalsFor": 23,
       "goalsAgainst": 26,
-      "goalDifference": -3
+      "goalDifference": -3,
+      "topScorer": {
+        "name": "Freek Heerkens",
+        "goals": 5,
+        "rank": 12,
+        "photo": null
+      }
     },
     {
       "name": "Excelsior Rotterdam",
       "logo": "https://upload.wikimedia.org/wikipedia/en/7/78/SBV_Excelsior_logo.svg",
-      "position": 13,
+      "rank": 13,
       "played": 15,
       "wins": 5,
       "draws": 9,
@@ -1742,12 +2092,18 @@
       "points": 16,
       "goalsFor": 14,
       "goalsAgainst": 26,
-      "goalDifference": -12
+      "goalDifference": -12,
+      "topScorer": {
+        "name": "Thijs Oosting",
+        "goals": 4,
+        "rank": 13,
+        "photo": null
+      }
     },
     {
       "name": "PEC Zwolle",
       "logo": "https://upload.wikimedia.org/wikipedia/en/1/10/PEC_Zwolle_logo.svg",
-      "position": 14,
+      "rank": 14,
       "played": 15,
       "wins": 4,
       "draws": 7,
@@ -1755,12 +2111,18 @@
       "points": 16,
       "goalsFor": 19,
       "goalsAgainst": 36,
-      "goalDifference": -17
+      "goalDifference": -17,
+      "topScorer": {
+        "name": "Larsen Toure",
+        "goals": 4,
+        "rank": 14,
+        "photo": null
+      }
     },
     {
       "name": "FC Volendam",
       "logo": "https://upload.wikimedia.org/wikipedia/en/9/9a/FC_Volendam_logo.svg",
-      "position": 15,
+      "rank": 15,
       "played": 15,
       "wins": 3,
       "draws": 7,
@@ -1768,12 +2130,18 @@
       "points": 14,
       "goalsFor": 19,
       "goalsAgainst": 27,
-      "goalDifference": -8
+      "goalDifference": -8,
+      "topScorer": {
+        "name": "Youssef El Jebli",
+        "goals": 4,
+        "rank": 15,
+        "photo": null
+      }
     },
     {
       "name": "Heracles Almelo",
       "logo": "https://upload.wikimedia.org/wikipedia/en/5/53/Heracles_Almelo_logo.svg",
-      "position": 16,
+      "rank": 16,
       "played": 15,
       "wins": 4,
       "draws": 9,
@@ -1781,12 +2149,18 @@
       "points": 14,
       "goalsFor": 23,
       "goalsAgainst": 37,
-      "goalDifference": -14
+      "goalDifference": -14,
+      "topScorer": {
+        "name": "Ritsu Doan",
+        "goals": 5,
+        "rank": 16,
+        "photo": null
+      }
     },
     {
       "name": "NAC Breda",
       "logo": "https://upload.wikimedia.org/wikipedia/en/6/6f/NAC_Breda_logo.svg",
-      "position": 17,
+      "rank": 17,
       "played": 15,
       "wins": 3,
       "draws": 9,
@@ -1794,12 +2168,18 @@
       "points": 12,
       "goalsFor": 15,
       "goalsAgainst": 24,
-      "goalDifference": -9
+      "goalDifference": -9,
+      "topScorer": {
+        "name": "Thom Haye",
+        "goals": 4,
+        "rank": 17,
+        "photo": null
+      }
     },
     {
       "name": "Telstar",
       "logo": "https://upload.wikimedia.org/wikipedia/en/8/83/SC_Telstar_logo.svg",
-      "position": 18,
+      "rank": 18,
       "played": 15,
       "wins": 2,
       "draws": 5,
@@ -1807,37 +2187,55 @@
       "points": 11,
       "goalsFor": 17,
       "goalsAgainst": 25,
-      "goalDifference": -8
+      "goalDifference": -8,
+      "topScorer": {
+        "name": "Luciano Slagveer",
+        "goals": 3,
+        "rank": 18,
+        "photo": null
+      }
+    },
+    {
+      "name": "Vitesse",
+      "logo": "https://upload.wikimedia.org/wikipedia/en/f/f2/Vitesse_logo.svg",
+      "rank": 19,
+      "played": 15,
+      "wins": 2,
+      "draws": 5,
+      "losses": 8,
+      "points": 11,
+      "goalsFor": 16,
+      "goalsAgainst": 28,
+      "goalDifference": -12,
+      "topScorer": {
+        "name": "Tim Matavz",
+        "goals": 4,
+        "rank": 19,
+        "photo": null
+      }
+    },
+    {
+      "name": "RKC Waalwijk",
+      "logo": "https://upload.wikimedia.org/wikipedia/en/8/82/RKC_Waalwijk_logo.svg",
+      "rank": 20,
+      "played": 15,
+      "wins": 1,
+      "draws": 4,
+      "losses": 10,
+      "points": 7,
+      "goalsFor": 12,
+      "goalsAgainst": 33,
+      "goalDifference": -21,
+      "topScorer": {
+        "name": "Tom Beugelsdijk",
+        "goals": 2,
+        "rank": 20,
+        "photo": "/icons/players/turk/jfif.jfif"
+      }
     }
-  ],
-"topScorers": [
-  {
-    "name": "Ayase Ueda",
-    "club": "Feyenoord",
-    "goals": 18
-  },
-  {
-    "name": "Guus Til",
-    "club": "PSV Eindhoven",
-    "goals": 10
-  },
-  {
-    "name": "Ismael Saibari",
-    "club": "PSV Eindhoven",
-    "goals": 8
-  },
-  {
-    "name": "Jizz Hornkamp",
-    "club": "Heracles Almelo",
-    "goals": 8
-  },
-  {
-    "name": "Tobias Lauritsen",
-    "club": "Sparta Rotterdam",
-    "goals": 7
-  }
-]
-
+  ]
 }
+
+
 
 ]
