@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Express Generator with Stats</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#4caf50">
+</head>
+<body>
+<div class="container">
+  <h1>Express Generator</h1>
+
+  <!-- Custom selects -->
+  <div class="custom-select-container">
+    <div id="homeSelect" class="custom-select">Uy jamoa</div>
+    <div id="awaySelect" class="custom-select">Mehmon jamoa</div>
+  </div>
+  <ul id="homeDropdown" class="dropdown hidden"></ul>
+  <ul id="awayDropdown" class="dropdown hidden"></ul>
+
+  <!-- Match inputs -->
+  <div class="match-inputs">
+    <div class="strong-radio">
+      <label><input type="radio" name="strongTeam" value="home"> uy jamoa kuchli</label>
+      <label><input type="radio" name="strongTeam" value="away"> Mehmon jamoa kuchli</label>
+    </div>
+    <button id="addMatchBtn">O'yin qo'shish</button>
+    <select id="couponCountSelect">
+      <option value="10">10 ta kupon</option>
+      <option value="20">20 ta kupon</option>
+      <option value="50">50 ta kupon</option>
+      <option value="100">100 kupon</option>
+    </select>
+  </div>
+
+  <!-- Match list -->
+  <div id="matchList"></div>
+
+  <!-- Mini Stats container -->
+  <div id="matchStatsContainer"></div>
+
+  <!-- Generate button -->
+  <button id="generateBtn">Kupon tayyorlash</button>
+
+  <!-- Coupons container -->
+  <div id="couponsContainer"></div>
+</div>
+
+<script src="./app.js"></script>
+ <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log("Service Worker registered"))
+        .catch(err => console.error("Service Worker registration failed", err));
+    }
+  </script>
+</body>
+</html>

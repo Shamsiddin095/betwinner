@@ -1,0 +1,21 @@
+{
+  "name": "Express Generator",
+  "short_name": "ExpressGen",
+  "description": "Football match & coupon generator with stats",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#eef6ff",
+  "theme_color": "#4caf50",
+  "icons": [
+    {
+      "src": "./icons/icon192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
