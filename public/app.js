@@ -314,84 +314,70 @@ function renderMiniStats(match, statsContainer) {
   matchDiv.appendChild(awayDiv);
   statsContainer.appendChild(matchDiv);
 }
+document.getElementById('updateScoreBtn').addEventListener('click', openModal);
 
-// ================= UPDATE TEAMSCORE =================
-document.getElementById('updateScoreBtn').addEventListener('click', () => {
-  if (matches.length === 0) { alert("O'yinlar qo'shilgan emas"); return; }
+document.getElementById('updateScoreBtn').addEventListener('click', async (event) => {
+  event.preventDefault(); // Formani yuborishni to'xtatish
 
-  matches.forEach((match) => {
-    const homeGoals = parseInt(document.querySelector(`#match-${match.home}-${match.away}-homeGoals`).value);
-    const awayGoals = parseInt(document.querySelector(`#match-${match.home}-${match.away}-awayGoals`).value);
+  const homeGoals = parseInt(document.getElementById('homeGoals').value);
+  const awayGoals = parseInt(document.getElementById('awayGoals').value);
 
-    // O'yinlar uchun gol tahrir qilish
-    match.homeGoals = homeGoals;
-    match.awayGoals = awayGoals;
-
-    // Jamoa statslarini yangilash
-    updateTeamStats(match);
-  });
-
-  // Statlarni yangilash va ko'rsatish
-  renderStats();
-  alert("Statslar yangilandi!");
+  // MongoDB'ga ma'lumot yuborish
+  try {
+    const res = await fetch('/api/update', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    homeTeam: selectedHomeTeam.name,
+    awayTeam: selectedAwayTeam.name,
+    homeGoals,
+    awayGoals,
+  }),
 });
 
-// ================= UPDATE TEAM STATS =================
-function updateTeamStats(match) {
-  const homeTeam = leagues[0]?.teams.find(t => t.name === match.home);
-  const awayTeam = leagues[0]?.teams.find(t => t.name === match.away);
+    const data = await res.json();
+    console.log(data.message);
 
-  if (homeTeam && awayTeam) {
-    // Home team stats
-    homeTeam.goalsFor += match.homeGoals;
-    homeTeam.goalsAgainst += match.awayGoals;
-    homeTeam.played += 1;
-    homeTeam.wins += match.homeGoals > match.awayGoals ? 1 : 0;
-    homeTeam.losses += match.homeGoals < match.awayGoals ? 1 : 0;
-    homeTeam.draws += match.homeGoals === match.awayGoals ? 1 : 0;
-    homeTeam.points += homeTeam.wins * 3 + homeTeam.draws;
+    // Modalni yopish
+    document.getElementById('updateScoreModal').style.display = 'none';
 
-    // Away team stats
-    awayTeam.goalsFor += match.awayGoals;
-    awayTeam.goalsAgainst += match.homeGoals;
-    awayTeam.played += 1;
-    awayTeam.wins += match.awayGoals > match.homeGoals ? 1 : 0;
-    awayTeam.losses += match.awayGoals < match.homeGoals ? 1 : 0;
-    awayTeam.draws += match.homeGoals === match.awayGoals ? 1 : 0;
-    awayTeam.points += awayTeam.wins * 3 + awayTeam.draws;
-
-    // Goal difference calculation
-    homeTeam.goalDifference = homeTeam.goalsFor - homeTeam.goalsAgainst;
-    awayTeam.goalDifference = awayTeam.goalsFor - awayTeam.goalsAgainst;
-  }
-}
-
-// O'yin natijalarini MongoDB'ga yuborish
-async function updateMatchInDatabase(match) {
-  try {
-    const res = await fetch("/api/update", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        homeTeam: match.home,
-        awayTeam: match.away,
-        homeGoals: match.homeGoals,
-        awayGoals: match.awayGoals
-      })
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      console.log("MongoDB yangilandi:", data);
-    } else {
-      console.error("Error yangilashda:", res.statusText);
-    }
+    // Statlarni yangilash
+    updateTeamStats(selectedHomeTeam.name, selectedAwayTeam.name, homeGoals, awayGoals);
   } catch (error) {
-    console.error("Xato:", error);
+    console.error('Error:', error);
   }
+});
+
+document.getElementById('closeModal').addEventListener('click', () => {
+  document.getElementById('updateScoreModal').style.display = 'none';
+});
+
+// Modalni ochish
+function openModal() {
+  document.getElementById('updateScoreModal').style.display = 'block';
 }
+
+// Statlarni yangilash
+function updateTeamStats(homeTeam, awayTeam, homeGoals, awayGoals) {
+  // O'zgarishlarni jamoalar ro'yxatida yangilash
+  leagues.forEach(league => {
+    league.teams.forEach(team => {
+      if (team.name === homeTeam) {
+        team.goalsFor += homeGoals;
+        team.goalsAgainst += awayGoals;
+      }
+      if (team.name === awayTeam) {
+        team.goalsFor += awayGoals;
+        team.goalsAgainst += homeGoals;
+      }
+    });
+  });
+  renderDropdown("homeSelect", "homeDropdown");
+  renderDropdown("awaySelect", "awayDropdown");
+}
+
 
 
 // ================= COUPONS GENERATION =================
