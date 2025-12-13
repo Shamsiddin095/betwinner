@@ -240,7 +240,7 @@
     },
     {
       "name": "Burnley",
-        "logo": "/icons/primer-liga/burnly.png",
+      "logo": "/icons/primer-liga/burnly.png",
       "position": 19,
       "played": 15,
       "wins": 3,
@@ -266,32 +266,35 @@
     }
   ],
 "topScorers": [
-  { "name": "Erling Haaland", "club": "Manchester City", "goals": 15, "rank": 1, "photo": "/icons/players/holand.jfif" },
-  { "name": "Igor Thiago", "club": "Brentford", "goals": 11, "rank": 2, "photo": "/icons/players/igor-tiago.jfif" },
-  { "name": "Danny Welbeck", "club": "Brighton & Hove Albion", "goals": 7, "rank": 3, "photo": "/icons/players/welbak.jfif" },
-  { "name": "Jean‑Philippe Mateta", "club": "Crystal Palace", "goals": 7, "rank": 3, "photo": "/icons/players/jean-mateta.jfif" },
-  { "name": "Antoine Semenyo", "club": "Bournemouth", "goals": 6, "rank": 5, "photo": "/icons/players/antoine.jfif" },
-  { "name": "Richarlison", "club": "Tottenham Hotspur", "goals": 6, "rank": 5, "photo": "/icons/players/richailson.jfif" },
-  { "name": "Phil Foden", "club": "Manchester City", "goals": 6, "rank": 5, "photo": "/icons/players/foden.jfif" },
-  { "name": "Bryan Mbeumo", "club": "Manchester United", "goals": 6, "rank": 5, "photo": "/icons/players/Mbeumo.jfif" },
-  { "name": "Hugo Ekitike", "club": "Liverpool", "goals": 5, "rank": 9, "photo": "/icons/players/Ekitike.jfif" },
-  { "name": "Bruno Guimaraes", "club": "Newcastle United", "goals": 5, "rank": 9, "photo": "/icons/players/Bruno Guimaraes.jfif" },
-  { "name": "Zian Flemming", "club": "Burnley", "goals": 5, "rank": 9, "photo": "/icons/players/Zian Flemming.jfif" },
-  { "name": "Pedro Neto", "club": "Chelsea", "goals": 5, "rank": 9, "photo": "/icons/players/Neto.jfif" },
-  { "name": "Joao Pedro", "club": "Chelsea", "goals": 4, "rank": 13, "photo": "/icons/players/Joao Pedro.jfif" },
+  { "name": "Erling Haaland", "club": "Manchester City", "goals": 15, "rank": 1, "photo": "/icons/players/primer-liga/holand.jfif" },
+  { "name": "Igor Thiago", "club": "Brentford", "goals": 11, "rank": 2, "photo": "/icons/players/primer-liga/igor-tiago.jfif" },
+  { "name": "Danny Welbeck", "club": "Brighton & Hove Albion", "goals": 7, "rank": 3, "photo": "/icons/players/primer-liga/welbak.jfif" },
+  { "name": "Jean‑Philippe Mateta", "club": "Crystal Palace", "goals": 7, "rank": 3, "photo": "/icons/players/primer-liga/jean-mateta.jfif" },
+  { "name": "Antoine Semenyo", "club": "Bournemouth", "goals": 6, "rank": 5, "photo": "/icons/players/primer-liga/antoine.jfif" },
+  { "name": "Richarlison", "club": "Tottenham Hotspur", "goals": 6, "rank": 5, "photo": "/icons/players/primer-liga/richailson.jfif" },
+  { "name": "Phil Foden", "club": "Manchester City", "goals": 6, "rank": 5, "photo": "/icons/players/primer-liga/foden.jfif" },
+  { "name": "Bryan Mbeumo", "club": "Manchester United", "goals": 6, "rank": 5, "photo": "/icons/players/primer-liga/Mbeumo.jfif" },
+  { "name": "Hugo Ekitike", "club": "Liverpool", "goals": 5, "rank": 9, "photo": "/icons/players/primer-liga/Ekitike.jfif" },
+  { "name": "Bruno Guimaraes", "club": "Newcastle United", "goals": 5, "rank": 9, "photo": "/icons/players/primer-liga/Bruno Guimaraes.jfif" },
+  { "name": "Zian Flemming", "club": "Burnley", "goals": 5, "rank": 9, "photo": "/icons/players/primer-liga/Zian Flemming.jfif" },
+  { "name": "Pedro Neto", "club": "Chelsea", "goals": 5, "rank": 9, "photo": "/icons/players/primer-liga/Neto.jfif" },
+  { "name": "Joao Pedro", "club": "Chelsea", "goals": 4, "rank": 13, "photo": "/icons/players/primer-liga/Joao Pedro.jfif" },
   { "name": "Eberechi Eze", "club": "Arsenal", "goals": 4, "rank": 13, "photo": "/icons/players/primer-liga/Eberechi Eze.jfif" },
-  { "name": "Mohamed Salah", "club": "Liverpool", "goals": 4, "rank": 13, "photo": "/icons/players/Salah.jfif" },
-  { "name": "Wilson Isidor", "club": "Sunderland", "goals": 4, "rank": 13, "photo": "/icons/players/Isidor.jfif" },
-  { "name": "Iliman Ndiaye", "club": "Everton", "goals": 4, "rank": 13, "photo": "/icons/players/Iliman Ndiaye.jfif" },
-  { "name": "Enzo Fernández", "club": "Chelsea", "goals": 4, "rank": 13, "photo": "/icons/players/Enzo Fernández.jfif" },
-  { "name": "Callum Wilson", "club": "West Ham United", "goals": 4, "rank": 13, "photo": "/icons/players/Callum Wilson.jfif" }
+  { "name": "Mohamed Salah", "club": "Liverpool", "goals": 4, "rank": 13, "photo": "/icons/players/primer-liga/Salah.jfif" },
+  { "name": "Wilson Isidor", "club": "Sunderland", "goals": 4, "rank": 13, "photo": "/icons/players/primer-liga/Isidor.jfif" },
+  { "name": "Iliman Ndiaye", "club": "Everton", "goals": 4, "rank": 13, "photo": "/icons/players/primer-liga/Iliman Ndiaye.jfif" },
+  { "name": "Enzo Fernández", "club": "Chelsea", "goals": 4, "rank": 13, "photo": "/icons/players/primer-liga/Enzo Fernández.jfif" },
+  { "name": "Callum Wilson", "club": "West Ham United", "goals": 4, "rank": 13, "photo": "/icons/players/primer-liga/Callum Wilson.jfif" }
 ]
+
+
 
 },
 
 {
   "name": "La Liga",
   "season": "2025/26",
+  "logo": "/icons/primer-liga/primer-liga.png",
   "teams": [
     {
       "name": "Barcelona",

@@ -293,6 +293,29 @@ label {
   object-fit: cover;
   border: 1px solid #ccc;
 }
+.remove-match-btn {
+  display: block;  /* Tugma ko'rinishi uchun */
+  margin-top: 10px;
+  padding: 5px;
+  background-color: #f44336;  /* Tugmaning qizil rangi */
+  color: white;
+  border: none;
+  cursor: pointer;
+  width: 100%;  /* Kenglikni to'ldirish */
+  font-size: 14px;  /* Matn hajmini o'zgartirish */
+  border-radius: 6px;
+  text-align: center;
+}
+
+.remove-match-btn:hover {
+  background-color: #d32f2f;
+}
+
+.hidden {
+  display: none;
+}
+
+
 
 /* Responsive */
 @media (max-width: 600px) {
