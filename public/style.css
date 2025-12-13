@@ -9,7 +9,7 @@
 
 /* Container */
 .container {
-    background: #d1dcd1;
+    background: #9ac29a;
   max-width: 800px;
   margin: 20px auto;
   padding: 10px;
@@ -308,7 +308,7 @@ label {
 }
 
 .remove-match-btn:hover {
-  background-color: #d32f2f;
+  background-color: #34cd7b;
 }
 
 .hidden {
