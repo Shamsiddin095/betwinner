@@ -278,6 +278,10 @@ function renderMiniStats(match, statsContainer) {
   const homePerc = calcPercents(homeTeam);
   const awayPerc = calcPercents(awayTeam);
 
+  // Gollar farqi to'g'ri hisoblanayotganiga ishonch hosil qilish
+  const homeGoalDifference = homeTeam.goalsFor - homeTeam.goalsAgainst;
+  const awayGoalDifference = awayTeam.goalsFor - awayTeam.goalsAgainst;
+
   // Home jamoa
   const homeDiv = document.createElement("div");
   homeDiv.classList.add("team-mini-stats");
@@ -285,6 +289,11 @@ function renderMiniStats(match, statsContainer) {
     <strong>${homeTeam.name}</strong> (Turnir jadvali: ${homeTeam.position || '-'})<br>
     Urilgan gollar: ${homeTeam.goalsFor || 0} <br>
     O‘tkazilgan gollar: ${homeTeam.goalsAgainst || 0} <br>
+    Gollar farqi: ${homeGoalDifference} <br> <!-- Gollar farqini to'g'ri ko'rsatish -->
+    O‘yinlar soni: ${homeTeam.played || 0} <br>
+    Yutishlar soni: ${homeTeam.wins || 0} <br>
+    Duranglar soni: ${homeTeam.draws || 0} <br>
+    Mag'lubiyatlar soni: ${homeTeam.losses || 0} <br>
     Eng ko‘p gol urgan o‘yinchi: ${homeTeam.topScorer
       ? `<img src="${homeTeam.topScorer.photo || ''}" width="30"> ${homeTeam.topScorer.name} (${homeTeam.topScorer.goals})${homeTeam.topScorer.rank ? ` — #${homeTeam.topScorer.rank}` : ''}`
       : 'N/A'} <br>
@@ -301,6 +310,11 @@ function renderMiniStats(match, statsContainer) {
     <strong>${awayTeam.name}</strong> (Turnir jadvali: ${awayTeam.position || '-'})<br>
     Urilgan gollar: ${awayTeam.goalsFor || 0} <br>
     O‘tkazilgan gollar: ${awayTeam.goalsAgainst || 0} <br>
+    Gollar farqi: ${awayGoalDifference} <br> <!-- Gollar farqini to'g'ri ko'rsatish -->
+    O‘yinlar soni: ${awayTeam.played || 0} <br>
+    Yutishlar soni: ${awayTeam.wins || 0} <br>
+    Duranglar soni: ${awayTeam.draws || 0} <br>
+    Mag'lubiyatlar soni: ${awayTeam.losses || 0} <br>
     Eng ko‘p gol urgan o‘yinchi: ${awayTeam.topScorer
       ? `<img src="${awayTeam.topScorer.photo || ''}" width="30"> ${awayTeam.topScorer.name} (${awayTeam.topScorer.goals})${awayTeam.topScorer.rank ? ` — #${awayTeam.topScorer.rank}` : ''}`
       : 'N/A'} <br>
@@ -314,28 +328,52 @@ function renderMiniStats(match, statsContainer) {
   matchDiv.appendChild(awayDiv);
   statsContainer.appendChild(matchDiv);
 }
-document.getElementById('updateScoreBtn').addEventListener('click', openModal);
 
-document.getElementById('updateScoreBtn').addEventListener('click', async (event) => {
+
+// Modalni ochish
+// Modalni ochish
+// Modalni ochish
+// ================= OPEN MODAL =================
+document.getElementById('updateScoreForm').addEventListener('submit', async (event) => {
   event.preventDefault(); // Formani yuborishni to'xtatish
 
-  const homeGoals = parseInt(document.getElementById('homeGoals').value);
-  const awayGoals = parseInt(document.getElementById('awayGoals').value);
+  const updatedMatches = matches.map(match => {
+    // Goals inputlarini tekshirish
+    const homeGoals = parseInt(document.getElementById(`homeGoals-${match.home}-${match.away}`).value);
+    const awayGoals = parseInt(document.getElementById(`awayGoals-${match.home}-${match.away}`).value);
 
-  // MongoDB'ga ma'lumot yuborish
+    // Agar gol qiymatlari noto'g'ri bo'lsa, foydalanuvchini ogohlantirish
+    if (isNaN(homeGoals) || isNaN(awayGoals)) {
+      alert("Iltimos, gol qiymatlarini to'g'ri kiriting.");
+      return null; // O'yin noto'g'ri qiymatlar bilan yuborilmasin
+    }
+
+    return {
+      homeTeam: match.home,
+      awayTeam: match.away,
+      homeGoals,
+      awayGoals
+    };
+  }).filter(match => match !== null); // Null bo'lgan matchlarni olib tashlash
+
+  if (updatedMatches.length === 0) {
+    alert("Barcha o'yinlar yangilandi!");
+    return;
+  }
+
   try {
-    const res = await fetch('/api/update', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    homeTeam: selectedHomeTeam.name,
-    awayTeam: selectedAwayTeam.name,
-    homeGoals,
-    awayGoals,
-  }),
-});
+    // Bir nechta o'yinni yangilash uchun POST so'rovi yuborish
+    const res = await fetch('/api/updateAll', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ matches: updatedMatches }),
+    });
+
+    if (!res.ok) {
+      throw new Error('Serverda xatolik yuz berdi');
+    }
 
     const data = await res.json();
     console.log(data.message);
@@ -344,39 +382,130 @@ document.getElementById('updateScoreBtn').addEventListener('click', async (event
     document.getElementById('updateScoreModal').style.display = 'none';
 
     // Statlarni yangilash
-    updateTeamStats(selectedHomeTeam.name, selectedAwayTeam.name, homeGoals, awayGoals);
+    updatedMatches.forEach(match => {
+      updateTeamStats(match.homeTeam, match.awayTeam, match.homeGoals, match.awayGoals);
+    });
+
+    alert("Barcha o'yinlar yangilandi!");
   } catch (error) {
     console.error('Error:', error);
+    alert("Serverda xatolik yuz berdi.");
   }
 });
 
-document.getElementById('closeModal').addEventListener('click', () => {
-  document.getElementById('updateScoreModal').style.display = 'none';
+// Modalni ochish va saqlash tugmasi bilan bog'lanishni tekshirish
+document.getElementById('OpenModalUpdate').addEventListener('click', () => {
+  const updateScoreModal = document.getElementById('updateScoreModal');
+  updateScoreModal.style.display = 'block'; // Modalni ko'rsatish
+
+  const updateForm = document.getElementById('updateScoreForm');
+  updateForm.innerHTML = ''; // Modalni tozalash
+
+  matches.forEach(match => {
+    const matchDiv = document.createElement('div');
+    matchDiv.className = 'match-update-item';
+    matchDiv.innerHTML = `
+      <div class="team-container">
+        <div class="team-info">
+          <img src="${match.homeLogo}" alt="${match.home} logo" class="team-logo">
+          <strong>${match.home}</strong>
+        </div>
+
+        <div class="score-input">
+          <select id="homeGoals-${match.home}-${match.away}" name="homeGoals" required>
+            ${[...Array(13).keys()].map(i => `<option value="${i}">${i}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="team-container">
+        <div class="score-input">
+          <select id="awayGoals-${match.home}-${match.away}" name="awayGoals" required>
+            ${[...Array(13).keys()].map(i => `<option value="${i}">${i}</option>`).join('')}
+          </select>
+        </div>
+        <div class="team-info">
+          <img src="${match.awayLogo}" alt="${match.away} logo" class="team-logo">
+          <strong>${match.away}</strong>
+        </div>
+      </div>
+    `;
+    updateForm.appendChild(matchDiv);
+  });
 });
 
-// Modalni ochish
-function openModal() {
-  document.getElementById('updateScoreModal').style.display = 'block';
-}
+
+// Modalni yopish
+document.getElementById('closeModal').addEventListener('click', () => {
+  document.getElementById('updateScoreModal').style.display = 'none'; // Modalni yopish
+});
+
+// Saqlash tugmasini tekshirish
+document.getElementById('updateScoreSubmitBtn').addEventListener('click', (event) => {
+  event.preventDefault(); // Formani yuborishni to'xtatish
+  document.getElementById('updateScoreForm').dispatchEvent(new Event('submit'));
+});
+
+
 
 // Statlarni yangilash
+// Statlarni yangilash funksiyasi
+// Statlarni yangilash funksiyasi
 function updateTeamStats(homeTeam, awayTeam, homeGoals, awayGoals) {
-  // O'zgarishlarni jamoalar ro'yxatida yangilash
+  // Iterate through all the leagues
   leagues.forEach(league => {
     league.teams.forEach(team => {
+      // Home team stats update
       if (team.name === homeTeam) {
+        // Update played matches
+        team.played += 1;
+        // Update goals for and goals against
         team.goalsFor += homeGoals;
         team.goalsAgainst += awayGoals;
+        // Update goal difference
+        team.goalDifference = team.goalsFor - team.goalsAgainst;
+
+        // Update wins, draws, losses
+        if (homeGoals > awayGoals) {
+          team.wins += 1;
+          team.points += 3; // 3 points for a win
+        } else if (homeGoals === awayGoals) {
+          team.draws += 1;
+          team.points += 1; // 1 point for a draw
+        } else {
+          team.losses += 1;
+        }
       }
+
+      // Away team stats update
       if (team.name === awayTeam) {
+        // Update played matches
+        team.played += 1;
+        // Update goals for and goals against
         team.goalsFor += awayGoals;
         team.goalsAgainst += homeGoals;
+        // Update goal difference
+        team.goalDifference = team.goalsFor - team.goalsAgainst;
+
+        // Update wins, draws, losses
+        if (awayGoals > homeGoals) {
+          team.wins += 1;
+          team.points += 3; // 3 points for a win
+        } else if (homeGoals === awayGoals) {
+          team.draws += 1;
+          team.points += 1; // 1 point for a draw
+        } else {
+          team.losses += 1;
+        }
       }
     });
   });
+
+  // Re-render the dropdown lists to reflect the updated stats
   renderDropdown("homeSelect", "homeDropdown");
   renderDropdown("awaySelect", "awayDropdown");
 }
+
 
 
 

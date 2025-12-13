@@ -12,24 +12,33 @@
 <div class="container">
   <h1>Express Generator</h1>
   <!-- Update Teamscore button -->
-<button id="updateScoreBtn">Teamscore Yangilash</button>
+<!-- Modalni ochish tugmasi -->
+<button id="OpenModalUpdate">Teamscore Yangilash</button>
+
+<!-- Modal -->
+<!-- Modal -->
+<!-- Modal -->
 <div id="updateScoreModal" class="modal">
   <div class="modal-content">
     <span id="closeModal" class="close">&times;</span>
-    <h2>O'yin natijalarini yangilash</h2>
+<button type="submit" id="updateScoreSubmitBtn">saqlash</button>
+   
+
     <form id="updateScoreForm">
-      <div class="form-group">
-        <label for="homeGoals">Home Team Goals:</label>
-        <input type="number" id="homeGoals" name="homeGoals" min="0" max="10" required>
+      <div id="selectedTeamsContainer">
+        <!-- O'yinlarni yangilash uchun elementlar avtomatik tarzda qo'shiladi -->
       </div>
-      <div class="form-group">
-        <label for="awayGoals">Away Team Goals:</label>
-        <input type="number" id="awayGoals" name="awayGoals" min="0" max="10" required>
-      </div>
-      <button type="submit" id="updateScoreBtn">Update Score</button>
+
+      
     </form>
   </div>
 </div>
+
+
+
+
+
+
 
   <!-- Custom selects -->
   <div class="custom-select-container">
