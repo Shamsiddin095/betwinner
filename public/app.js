@@ -181,7 +181,7 @@ function renderMiniStats(homeTeam, awayTeam) {
     const homePerc = calcPercents(homeTeam);
     const awayPerc = calcPercents(awayTeam);
 
-    // Home
+    // Home jamoa
     const homeDiv = document.createElement("div");
     homeDiv.classList.add("team-mini-stats");
     homeDiv.innerHTML = `
@@ -189,7 +189,7 @@ function renderMiniStats(homeTeam, awayTeam) {
       Urilgan gollar: ${homeTeam.goalsFor || 0} <br>
       O‘tkazilgan gollar: ${homeTeam.goalsAgainst || 0} <br>
       Eng ko‘p gol urgan o‘yinchi: ${homeTeam.topScorer 
-          ? `<img src="${homeTeam.topScorer.photo || ''}" width="30"> ${homeTeam.topScorer.name} (${homeTeam.topScorer.goals}) — #${homeTeam.topScorer.rank || '-'}`
+          ? `<img src="${homeTeam.topScorer.photo || ''}" width="30"> ${homeTeam.topScorer.name} (${homeTeam.topScorer.goals})${homeTeam.topScorer.rank ? ` — #${homeTeam.topScorer.rank}` : ''}`
           : 'N/A'} <br>
       <div class="progress-container">
         <div class="progress-bar" style="width:${homePerc.attackPercent}%; background-color:${homePerc.attackColor}">Gol urish: ${homePerc.attackPercent.toFixed(0)}%</div>
@@ -197,7 +197,7 @@ function renderMiniStats(homeTeam, awayTeam) {
       </div>
     `;
 
-    // Away
+    // Away jamoa
     const awayDiv = document.createElement("div");
     awayDiv.classList.add("team-mini-stats");
     awayDiv.innerHTML = `
@@ -205,7 +205,7 @@ function renderMiniStats(homeTeam, awayTeam) {
       Urilgan gollar: ${awayTeam.goalsFor || 0} <br>
       O‘tkazilgan gollar: ${awayTeam.goalsAgainst || 0} <br>
       Eng ko‘p gol urgan o‘yinchi: ${awayTeam.topScorer 
-          ? `<img src="${awayTeam.topScorer.photo || ''}" width="30"> ${awayTeam.topScorer.name} (${awayTeam.topScorer.goals}) — #${awayTeam.topScorer.rank || '-'}`
+          ? `<img src="${awayTeam.topScorer.photo || ''}" width="30"> ${awayTeam.topScorer.name} (${awayTeam.topScorer.goals})${awayTeam.topScorer.rank ? ` — #${awayTeam.topScorer.rank}` : ''}`
           : 'N/A'} <br>
       <div class="progress-container">
         <div class="progress-bar" style="width:${awayPerc.attackPercent}%; background-color:${awayPerc.attackColor}">Gol urish: ${awayPerc.attackPercent.toFixed(0)}%</div>
