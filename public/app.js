@@ -5,7 +5,7 @@ let selectedAwayTeam = null;
 let leagueData = { teams: [], topScorers: [] };
 
 // ================= FETCH LEAGUES =================
-fetch("http://localhost:5100/api/leagues")
+fetch("/api/leagues")
   .then(res => res.json())
   .then(data => {
     leagues = data;
