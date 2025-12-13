@@ -45,7 +45,7 @@
     },
     {
       "name": "Crystal Palace",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/0/0c/Crystal_Palace_FC_logo.svg",
+      "logo": "/icons/krestall-pales.png",
       "position": 4,
       "played": 15,
       "wins": 7,
@@ -110,7 +110,7 @@
     },
     {
       "name": "Sunderland",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/2/2d/Sunderland_AFC.svg",
+      "logo": "/icons/sunderland.png",
       "position": 9,
       "played": 15,
       "wins": 6,

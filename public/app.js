@@ -5,22 +5,46 @@ let selectedAwayTeam = null;
 let leagueData = { teams: [], topScorers: [] };
 
 // ================= FETCH LEAGUES =================
-fetch("/api/leagues")
-  .then(res => res.json())
+async function loadLeagues() {
+  try {
+    // 1️⃣ Avval serverdan urinib ko‘ramiz
+    const res = await fetch("/api/leagues", { cache: "no-store" });
+    if (!res.ok) throw new Error("API ishlamadi");
+
+    const data = await res.json();
+    console.log("Leagues API dan yuklandi");
+    return data;
+
+  } catch (err) {
+    console.warn("API ishlamadi, static JSON ishlatilmoqda", err);
+
+    // 2️⃣ Agar server yiqilsa — static JSON
+    const res = await fetch("/leagues.json");
+    const data = await res.json();
+    return data;
+  }
+}
+
+
+loadLeagues()
   .then(data => {
     leagues = data;
     leagueData.teams = data[0]?.teams || [];
     leagueData.topScorers = data[0]?.topScorers || [];
+
     renderDropdown("homeSelect", "homeDropdown");
     renderDropdown("awaySelect", "awayDropdown");
   })
-  .catch(err => console.error(err));
+  .catch(err => {
+    console.error("Hech qayerdan liga yuklanmadi", err);
+    alert("Liga ma’lumotlari yuklanmadi");
+  });
 
 // ================= RENDER DROPDOWN =================
 function renderDropdown(selectId, dropdownId) {
   const box = document.getElementById(selectId);
   const list = document.getElementById(dropdownId);
-
+list.innerHTML = "";
   box.addEventListener("click", e => {
     document.querySelectorAll('.dropdown').forEach(d => { if(d!==list) d.classList.add('hidden'); });
     list.classList.toggle("hidden");
