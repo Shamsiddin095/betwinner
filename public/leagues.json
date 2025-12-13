@@ -2,11 +2,11 @@
   {
   "name": "Premier League",
   "season": "2025/26",
-  "logo": "https://upload.wikimedia.org/wikipedia/en/f/f2/Premier_League_Logo.svg",
+     "logo": "./icons/primer-liga/primer-liga.png",
   "teams": [
     {
       "name": "Arsenal",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg",
+      "logo": "./icons/primer-liga/arsenal.png",
       "position": 1,
       "played": 15,
       "wins": 10,
@@ -19,7 +19,7 @@
     },
     {
       "name": "Manchester City",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg",
+      "logo": "./icons/primer-liga/man-sity.png",
       "position": 2,
       "played": 15,
       "wins": 10,
@@ -32,7 +32,7 @@
     },
     {
       "name": "Aston Villa",
-      "logo": "/icons/aston-villa.jfif",
+      "logo": "./icons/primer-liga/aston-villa.jfif",
       "position": 3,
       "played": 15,
       "wins": 9,
@@ -45,7 +45,7 @@
     },
     {
       "name": "Crystal Palace",
-      "logo": "/icons/krestall-pales.png",
+      "logo": "./icons/primer-liga/krestall-pales.png",
       "position": 4,
       "played": 15,
       "wins": 7,
@@ -58,7 +58,7 @@
     },
     {
       "name": "Chelsea",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/c/cc/Chelsea_FC.svg",
+        "logo": "./icons/primer-liga/chelsia.png",
       "position": 5,
       "played": 15,
       "wins": 7,
@@ -71,7 +71,7 @@
     },
     {
       "name": "Manchester United",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg",
+      "logo": "./icons/primer-liga/man-yuneted.png",
       "position": 6,
       "played": 15,
       "wins": 7,
@@ -84,7 +84,7 @@
     },
     {
       "name": "Everton",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/7/7c/Everton_FC_logo.svg",
+       "logo": "./icons/primer-liga/everton.png",
       "position": 7,
       "played": 15,
       "wins": 7,
@@ -97,7 +97,7 @@
     },
     {
       "name": "Brighton & Hove Albion",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/f/fd/Brighton_%26_Hove_Albion_logo.svg",
+     "logo": "./icons/primer-liga/brayton-albion.png",
       "position": 8,
       "played": 15,
       "wins": 6,
@@ -110,7 +110,7 @@
     },
     {
       "name": "Sunderland",
-      "logo": "/icons/sunderland.png",
+      "logo": "./icons/primer-liga/sunderland.png",
       "position": 9,
       "played": 15,
       "wins": 6,
@@ -123,7 +123,7 @@
     },
     {
       "name": "Liverpool",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg",
+      "logo": "./icons/primer-liga/leverpool.png",
       "position": 10,
       "played": 15,
       "wins": 7,
@@ -136,7 +136,7 @@
     },
     {
       "name": "Tottenham Hotspur",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/b/b4/Tottenham_Hotspur.svg",
+     "logo": "./icons/primer-liga/tottenham.png",
       "position": 11,
       "played": 15,
       "wins": 6,
@@ -149,7 +149,7 @@
     },
     {
       "name": "Newcastle United",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/5/56/Newcastle_United_Logo.svg",
+      "logo": "./icons/primer-liga/new-castle.png",
       "position": 12,
       "played": 15,
       "wins": 6,
@@ -162,7 +162,7 @@
     },
     {
       "name": "Bournemouth",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/5/52/AFC_Bournemouth_logo.svg",
+      "logo": "./icons/primer-liga/Bournemouth.jfif",
       "position": 13,
       "played": 15,
       "wins": 5,
@@ -175,7 +175,7 @@
     },
     {
       "name": "Brentford",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/0/01/Brentford_FC_crest.svg",
+      "logo": "./icons/primer-liga/brenford.png",
       "position": 14,
       "played": 15,
       "wins": 6,
@@ -188,7 +188,7 @@
     },
     {
       "name": "Fulham",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/e/e0/Fulham_FC_%28shield%29.svg",
+        "logo": "./icons/primer-liga/fulham.png",
       "position": 15,
       "played": 15,
       "wins": 5,
@@ -201,7 +201,7 @@
     },
     {
       "name": "Leeds United",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/0/0c/Leeds_United_Logo.png",
+       "logo": "./icons/primer-liga/leds-united.png",
       "position": 16,
       "played": 15,
       "wins": 4,
@@ -214,7 +214,7 @@
     },
     {
       "name": "Nottingham Forest",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/4/4c/Nottingham_Forest_logo.svg",
+        "logo": "./icons/primer-liga/forest.png",
       "position": 17,
       "played": 15,
       "wins": 4,
@@ -227,7 +227,7 @@
     },
     {
       "name": "West Ham United",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/c/c2/West_Ham_United_FC_logo.svg",
+        "logo": "./icons/primer-liga/west-ham.png",
       "position": 18,
       "played": 15,
       "wins": 3,
@@ -240,7 +240,7 @@
     },
     {
       "name": "Burnley",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/8/88/Burnley_FC_badge.svg",
+        "logo": "./icons/primer-liga/burnly.png",
       "position": 19,
       "played": 15,
       "wins": 3,
@@ -253,7 +253,7 @@
     },
     {
       "name": "Wolves",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/f/fc/Wolverhampton_Wanderers.svg",
+        "logo": "./icons/primer-liga/wolves.png",
       "position": 20,
       "played": 15,
       "wins": 0,
@@ -266,7 +266,7 @@
     }
   ],
   "topScorers": [
-    { "name": "Erling Haaland", "club": "Manchester City", "goals": 15 },
+    { "name": "Erling Haaland", "club": "Manchester City", "goals": 15 ,"photo": "./icons/players/holand.jfif"},
     { "name": "Igor Thiago", "club": "Brentford", "goals": 11 },
     { "name": "Jean‑Philippe Mateta", "club": "Crystal Palace", "goals": 7 },
     { "name": "Danny Welbeck", "club": "Brighton & Hove Albion", "goals": 7 },
