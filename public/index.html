@@ -9,19 +9,20 @@
   <title>Express Generator with Stats</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./bet-row.css">
 </head>
 <body>
   <div class="container">
-    <h1>Express Generator</h1>
-
+ 
+<a href="./aniqhisob.html">B  <span class="aniq1">o</span> <span class="aniq2">S</span></a>
     <!-- Modalni ochish tugmasi -->
-    <button id="OpenModalUpdate">Teamscore Yangilash</button>
+    <button id="OpenModalUpdate">➕ ⚽</button>
 
     <!-- Modal -->
     <div id="updateScoreModal" class="modal">
-      <button type="submit" id="updateScoreSubmitBtn">Saqlash</button>
+      <button type="submit" id="updateScoreSubmitBtn">💾</button>
       <div class="modal-content">
-        <span id="closeModal" class="close">&times;</span>
+        <span id="closeModal" class="close">❌</span>
         <form id="updateScoreForm">
           <div id="selectedTeamsContainer">
             <!-- O'yinlarni yangilash uchun elementlar avtomatik tarzda qo'shiladi -->
@@ -34,36 +35,41 @@
 
     <!-- Custom selects -->
     <div class="custom-select-container">
-      <div id="homeSelect" class="custom-select">Uy jamoa</div>
-      <div id="awaySelect" class="custom-select">Mehmon jamoa</div>
+      <div id="homeSelect" class="custom-select">
+  <span class="team-emoji">🏠</span>
+
+</div>
+<div id="awaySelect" class="custom-select">
+  <span class="team-emoji">✈️</span>
+  
+</div>
+
     </div>
 
     <ul id="homeDropdown" class="dropdown hidden"></ul>
     <ul id="awayDropdown" class="dropdown hidden"></ul>
 
-    <!-- Match inputs -->
+   
+
+    <!-- Match list -->
+    <div id="matchList">
+       <!-- Match inputs -->
     <div class="match-inputs">
-      <button id="addMatchBtn">O'yin qo'shish</button>
       <select id="couponCountSelect">
-  <option value="10">10 ta kupon</option>
-  <option value="20">20 ta kupon</option>
-  <option value="50">50 ta kupon</option>
-  <option value="100">100 ta kupon</option>
-  <option value="200">200 ta kupon</option>
-  <option value="400">400 ta kupon</option> 
-  <option value="600">600 ta kupon</option> 
-  <option value="600">800 ta kupon</option>
+  <option value="10">10</option>
+  <option value="20">20</option>
+  <option value="50">50</option>
+  <option value="100">100</option>
+  
 </select>
 
     </div>
-
-    <!-- Match list -->
-    <div id="matchList"></div>
+    </div>
 
     <!-- Mini Stats container -->
     <div id="matchStatsContainer"></div>
 <!-- Kupon yaratish tugmasi -->
-<button id="generateCouponBtn">Kupon yaratish</button>
+<button id="generateCouponBtn">📝 Generator</button>
 
     <!-- Coupons container -->
     <div id="couponsContainer"></div>

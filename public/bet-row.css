@@ -1,0 +1,116 @@
+/* Kuponlar uchun asosiy uslub */
+
+
+.coupon {
+    
+  margin: 10px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #f4f4f4;
+  box-shadow: 5px 10px 2px 5px solid rgb(255, 251, 251);
+  
+}
+
+
+  .bet-row {
+    font-size: 14px;
+    background-color: rgba(253, 251, 255, 0.99);
+    border-radius: 10px;
+    padding: 2px;
+    margin-top: 5px;
+    display: flex;
+    flex-direction: column;
+    width: 300px;
+    
+
+  }
+.div-logo-name{
+    display: flex;
+    gap: 5px;
+    padding: 5px;
+
+}
+.div-logo-name strong{
+
+    font-weight: 500;
+   
+}
+  .bet-row .team-logo {
+    width: 25px;
+    height: 25px;
+  }
+
+  .bet-description {
+    font-size: 12px;
+    background: transparent;
+    color: grey;
+    font-weight: bolds;
+  }
+  .div-outcome{
+    width: 96%;
+    margin: 0 auto;
+    padding: 10px;
+    border-radius: 5px;
+    background-color: #eeeeeebe;
+  }
+@media (max-width: 768px) {
+  .coupon {
+    margin: 5px;
+    padding: 5px;
+   
+    
+  }
+    .bet-row {
+    font-size: 14px;
+    background-color: rgba(253, 251, 255, 0.99);
+    padding: 2px;
+    margin-top: 5px;
+    display: flex;
+    flex-direction: column;
+    width: 300px;
+    
+
+  }
+.div-logo-name{
+    display: flex;
+    gap: 5px;
+    padding: 5px;
+
+}
+.div-logo-name strong{
+    font-weight: normal;
+   
+}
+  .bet-row .team-logo {
+    width: 25px;
+    height: 25px;
+  }
+
+  .bet-description {
+    font-size: 12px;
+    background: transparent;
+    color: grey;
+  }
+  .div-outcome{
+    width: 96%;
+    margin: 0 auto;
+    padding: 10px;
+    border-radius: 5px;
+    background-color: #e4e4e4;
+  }
+
+ 
+}
+
+/* Boshqa elementlar uchun responsive qoidalar */
+@media (max-width: 480px) {
+  .bet-row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .team-logo {
+    width: 25px;
+  }
+}
