@@ -1,4 +1,4 @@
-let leagues = [];
+  let leagues = [];
 let matches = [];
 let selectedHomeTeam = null;
 let selectedAwayTeam = null;
@@ -7,24 +7,21 @@ let leagueData = { teams: [], topScorers: [] };
 // ================= FETCH LEAGUES =================
 async function loadLeagues() {
   try {
-    // 1️⃣ Avval serverdan urinib ko‘ramiz
     const res = await fetch("/api/leagues", { cache: "no-store" });
-    if (!res.ok) throw new Error("API ishlamadi");
+    if (!res.ok) throw new Error("API not working");
 
     const data = await res.json();
-    console.log("Leagues API dan yuklandi");
+    console.log("Leagues loaded from API");
     return data;
 
   } catch (err) {
-    console.warn("API ishlamadi, static JSON ishlatilmoqda", err);
+    console.warn("API not working, using static JSON", err);
 
-    // 2️⃣ Agar server yiqilsa — static JSON
     const res = await fetch("./leagues.json");
     const data = await res.json();
     return data;
   }
 }
-
 
 loadLeagues()
   .then(data => {
@@ -36,17 +33,18 @@ loadLeagues()
     renderDropdown("awaySelect", "awayDropdown");
   })
   .catch(err => {
-    console.error("Hech qayerdan liga yuklanmadi", err);
-    alert("Liga ma’lumotlari yuklanmadi");
+    console.error("Failed to load leagues", err);
+    alert("Failed to load league data");
   });
 
 // ================= RENDER DROPDOWN =================
 function renderDropdown(selectId, dropdownId) {
   const box = document.getElementById(selectId);
   const list = document.getElementById(dropdownId);
-list.innerHTML = "";
+  list.innerHTML = "";
+
   box.addEventListener("click", e => {
-    document.querySelectorAll('.dropdown').forEach(d => { if(d!==list) d.classList.add('hidden'); });
+    document.querySelectorAll('.dropdown').forEach(d => { if(d !== list) d.classList.add('hidden'); });
     list.classList.toggle("hidden");
     e.stopPropagation();
   });
@@ -69,8 +67,8 @@ list.innerHTML = "";
         box.dataset.value = t.name;
         box.dataset.logo = t.logo;
 
-        if(selectId === "homeSelect") selectedHomeTeam = {...t};
-        if(selectId === "awaySelect") selectedAwayTeam = {...t};
+        if (selectId === "homeSelect") selectedHomeTeam = { ...t };
+        if (selectId === "awaySelect") selectedAwayTeam = { ...t };
 
         list.classList.add("hidden");
         updateDropdownOptions();
@@ -99,11 +97,19 @@ function updateDropdownOptions() {
 
 // ================= ADD MATCH =================
 document.getElementById('addMatchBtn').addEventListener('click', () => {
-  if(!selectedHomeTeam || !selectedAwayTeam) { alert("Select both home & away team"); return; }
-  if(selectedHomeTeam.name === selectedAwayTeam.name) { alert("Home and Away cannot be same"); return; }
+  if (!selectedHomeTeam || !selectedAwayTeam) {
+    alert("Select both home & away team");
+    return;
+  }
+  if (selectedHomeTeam.name === selectedAwayTeam.name) {
+    alert("Home and Away cannot be the same");
+    return;
+  }
 
   let strong = "";
-  document.getElementsByName('strongTeam').forEach(r => { if(r.checked) strong = r.value; });
+  document.getElementsByName('strongTeam').forEach(r => {
+    if (r.checked) strong = r.value;
+  });
 
   const match = {
     home: selectedHomeTeam.name,
@@ -111,21 +117,192 @@ document.getElementById('addMatchBtn').addEventListener('click', () => {
     homeLogo: selectedHomeTeam.logo,
     awayLogo: selectedAwayTeam.logo,
     strong,
-    homeGoalsRange: [0,1,2,3,4],
-    awayGoalsRange: [0,1,2,3,4]
+    homeGoalsRange: [0, 1, 2, 3, 4,5,6,7],
+    awayGoalsRange: [0, 1, 2, 3, 4,5,6,7]
   };
 
   matches.push(match);
   addMatchToList(match);
   renderMiniStats(selectedHomeTeam, selectedAwayTeam);
+
+  // Avtomatik kupon yaratish
+  generateCoupons();  // Kuponni avtomatik ravishda yaratish
 });
 
 // ================= ADD MATCH TO LIST =================
-// ================= O'YINNI RO'YXATDAN OLIB TASHLASH =================
 // ================= ADD MATCH TO LIST =================
 // ================= ADD MATCH TO LIST =================
-// ================= ADD MATCH TO LIST =================
+function addMatchToList(match) {
+  const list = document.getElementById('matchList');
+  const div = document.createElement('div');
+  div.className = 'match-item';
 
+  div.innerHTML = `
+    <div class="match-teams">
+      <img src="${match.homeLogo}" class="team-logo"> <b>${match.home}</b>
+      <span class="vs-text">vs</span>
+      <img src="${match.awayLogo}" class="team-logo"> <b>${match.away}</b>
+    </div>
+
+    <div class="match-goals">
+      <div class="goal-select">
+       
+        <select class="homeGoalsSelect">${[0,1, 2, 3, 4,5,6,7].map(n => `<option value="${n}">${n}</option>`).join('')}</select> 
+      </div>
+      <div class="goal-select">
+      
+        <select class="awayGoalsSelect">${[0,1, 2, 3, 4,5,6,7].map(n => `<option value="${n}">${n}</option>`).join('')}</select>
+      </div>
+    </div>
+
+    <button class="removeMatchBtn">Remove Match</button>
+    <button class="toggleStatsBtn">Show Stats</button>
+    
+    <div class="mini-stats-container hidden"> 
+      <div id="matchStatsContainer"></div>
+    </div>
+  `;
+
+  list.appendChild(div);
+
+  div.querySelector('.homeGoalsSelect').addEventListener('change', e => {
+    const v = parseInt(e.target.value);
+    match.homeGoalsRange = Array.from({ length: v + 1 }, (_, i) => i);
+    generateCoupons();
+  });
+
+  div.querySelector('.awayGoalsSelect').addEventListener('change', e => {
+    const v = parseInt(e.target.value);
+    match.awayGoalsRange = Array.from({ length: v + 1 }, (_, i) => i);
+    generateCoupons();
+  });
+
+  // Remove match from the list
+  const removeBtn = div.querySelector('.removeMatchBtn');
+  removeBtn.addEventListener('click', () => {
+    removeMatchFromList(div, match);
+  });
+
+  // Toggle stats visibility
+  const statsBtn = div.querySelector('.toggleStatsBtn');
+  const statsContainer = div.querySelector('.mini-stats-container');
+
+  statsBtn.addEventListener('click', () => {
+    statsContainer.classList.toggle('hidden'); // Toggle visibility of mini stats
+
+    if (!statsContainer.classList.contains('hidden')) {
+      statsContainer.innerHTML = ''; // Clear previous stats
+      renderMiniStats(match, statsContainer); // Render the mini stats
+    }
+  });
+}
+
+
+
+// ================= GENERATE COUPONS =================
+// ================= GENERATE COUPONS =================
+// "strong" jamoasini tanlash uchun event listener
+document.querySelectorAll('input[name="strongTeam"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    generateCoupons();  // Strong team tanlanganda kuponlarni qayta yaratish
+  });
+});
+
+function generateCoupons() {
+  if (matches.length === 0) {
+    alert("Add at least one match");
+    return;
+  }
+
+  const container = document.getElementById('couponsContainer');
+  container.innerHTML = '';
+  const total = parseInt(document.getElementById('couponCountSelect').value);
+
+  const allScores = matches.map(m => generateAllPossibleScores(m));
+  let allCoupons = cartesian(allScores);
+
+  // G'azabni tasodifiylashtirish
+  allCoupons.sort(() => Math.random() - 0.5);
+  allCoupons = allCoupons.slice(0, total);
+
+  allCoupons.forEach((coupon, i) => {
+    container.innerHTML += renderCoupon(coupon, i + 1);
+  });
+}
+
+function generateAllPossibleScores(match) {
+  let scores = [];
+
+  // Uy va mehmon jamoalari uchun gol ehtimolliklarini hisoblash
+  const homeWinProb = 0.5;  // Uy jamoasi g'alaba ehtimoli
+  const awayWinProb = 0.2;  // Mehmon jamoasi g'alaba ehtimoli
+  const drawProb = 0.3;     // Durang ehtimoli
+
+  match.homeGoalsRange.forEach(h => {
+    match.awayGoalsRange.forEach(a => {
+      if (h + a <= 6) {
+        let scoreProb = getMatchProbability(h, a, homeWinProb, awayWinProb, drawProb);
+        if (scoreProb) scores.push({ home: h, away: a });
+      }
+    });
+  });
+
+  return scores;
+}
+
+function getMatchProbability(homeGoals, awayGoals, homeWinProb, awayWinProb, drawProb) {
+  // G'alaba, durang va mag'lubiyatni hisoblash
+  if (homeGoals > awayGoals) return homeWinProb;
+  if (homeGoals < awayGoals) return awayWinProb;
+  return drawProb;
+}
+
+
+
+function cartesian(arr) {
+  return arr.reduce((a, b) => {
+    let r = [];
+    a.forEach(x => { b.forEach(y => r.push(x.concat([y]))); });
+    return r;
+  }, [[]]);
+}
+
+function renderCoupon(coupon, num) {
+  let html = `<div class="coupon"><h3>Coupon ${num}</h3>`;
+
+  coupon.forEach((m, matchIndex) => {
+    const matchData = matches[matchIndex];
+    let homeClass = "", awayClass = "", scoreClass = "";
+
+    // G'alaba, durang va mag'lubiyatni hisoblash
+    if (m.home > m.away) {
+      homeClass = "team-win";
+      awayClass = "team-lose";
+      scoreClass = "score-win";
+    } else if (m.home < m.away) {
+      homeClass = "team-lose";
+      awayClass = "team-win";
+      scoreClass = "score-lose";
+    } else {
+      homeClass = "team-draw";
+      awayClass = "team-draw";
+      scoreClass = "score-draw";
+    }
+
+    html += `
+      <div class="team-row">
+        <img src="${matchData.homeLogo}" class="team-logo"/>
+        <span class="${homeClass}">${matchData.home}</span>
+        <strong class="${scoreClass}">${m.home}:${m.away}</strong>
+        <img src="${matchData.awayLogo}" class="team-logo"/>
+        <span class="${awayClass}">${matchData.away}</span>
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+  return html;
+}
 
 
 // ================= REMOVE MATCH =================
@@ -167,88 +344,6 @@ function removeMiniStats(match) {
     }
   });
 }
-
-function regenerateCoupons() {
-  const container = document.getElementById('couponsContainer');
-  container.innerHTML = ''; // Kuponlarni tozalash
-
-  if (matches.length === 0) return; // Agar o'yinlar bo'lmasa, kupon yaratmaydi
-
-  const total = parseInt(document.getElementById('couponCountSelect').value); // Tanlangan kupon soni
-
-  const allScores = matches.map(m => generateAllPossibleScores(m)); // Barcha o'yinlar uchun mumkin bo'lgan natijalar
-  let allCoupons = cartesian(allScores); // Barcha kombinatsiyalarni olish
-  allCoupons.sort(() => Math.random() - 0.5); // Tasodifiy tartiblash
-  allCoupons = allCoupons.slice(0, total); // Tanlangan kupon soniga mos ravishda qisqartirish
-
-  // Kuponlarni ekranga chiqarish
-  allCoupons.forEach((coupon, i) => {
-    container.innerHTML += renderCoupon(coupon, i + 1);
-  });
-}
-
-// ================= ADD MATCH TO LIST =================
-// ================= ADD MATCH TO LIST =================
-function addMatchToList(match) {
-  const list = document.getElementById('matchList');
-  const div = document.createElement('div');
-  div.className = 'match-item';
-
-  div.innerHTML = `
-    <div class="match-teams">
-      <img src="${match.homeLogo}" class="team-logo"> <b>${match.home}</b>
-      <span class="vs-text">vs</span>
-      <img src="${match.awayLogo}" class="team-logo"> <b>${match.away}</b>
-    </div>
-
-    <div class="match-goals">
-      <div class="goal-select">
-        <label>${match.home} Goals:</label>
-        <select class="homeGoalsSelect">${[0,1,2,3,4].map(n=>`<option value="${n}">0-${n}</option>`).join('')}</select>
-      </div>
-      <div class="goal-select">
-        <label>${match.away} Goals:</label>
-        <select class="awayGoalsSelect">${[0,1,2,3,4].map(n=>`<option value="${n}">0-${n}</option>`).join('')}</select>
-      </div>
-    </div>
-    
-    <button class="removeMatchBtn">O'yinni olib tashlash</button>
-    <button class="toggleStatsBtn">Statsni ko'rsatish</button> <!-- Statsni ko'rsatish tugmasi -->
-    
-    <div class="mini-stats-container hidden"> <!-- Mini statsni yashirish uchun container -->
-      <div id="matchStatsContainer"></div>
-    </div>
-  `;
-  
-  list.appendChild(div);
-
-  // O'yinni olib tashlash uchun tugma qo'shish va unga hodisa berish
-  const removeBtn = div.querySelector('.removeMatchBtn');
-  removeBtn.addEventListener('click', () => {
-    removeMatchFromList(div, match);
-  });
-
-  // Stats tugmasini bosganda mini statsni ko'rsatish yoki yashirish
-  const statsBtn = div.querySelector('.toggleStatsBtn');
-  const statsContainer = div.querySelector('.mini-stats-container');
-
-  statsBtn.addEventListener('click', () => {
-  statsContainer.classList.toggle('hidden'); // Mini statsni ko'rsatish yoki yashirish
-  
-  if (!statsContainer.classList.contains('hidden')) {
-    // Mavjud bo'lsa, eski mini statsni olib tashlash
-    statsContainer.innerHTML = ''; // Avvalgi mini statsni tozalash
-
-    // Statsni render qilish
-    renderMiniStats(match, statsContainer); // Jamoalar ma'lumotlarini yuborish
-  }
-});
-
-}
-
-
-
-// ================= RENDER MINI STATS =================
 // ================= RENDER MINI STATS =================
 function renderMiniStats(match, statsContainer) {
   const homeTeam = leagues[0]?.teams.find(t => t.name === match.home);
@@ -287,6 +382,7 @@ function renderMiniStats(match, statsContainer) {
   homeDiv.classList.add("team-mini-stats");
   homeDiv.innerHTML = `
     <strong>${homeTeam.name}</strong> (Turnir jadvali: ${homeTeam.position || '-'})<br>
+     Jami ochkolar: ${homeTeam.points || 0} <br>  <!-- Jami ochkolarni qo'shish -->
     Urilgan gollar: ${homeTeam.goalsFor || 0} <br>
     O‘tkazilgan gollar: ${homeTeam.goalsAgainst || 0} <br>
     Gollar farqi: ${homeGoalDifference} <br> <!-- Gollar farqini to'g'ri ko'rsatish -->
@@ -308,6 +404,7 @@ function renderMiniStats(match, statsContainer) {
   awayDiv.classList.add("team-mini-stats");
   awayDiv.innerHTML = `
     <strong>${awayTeam.name}</strong> (Turnir jadvali: ${awayTeam.position || '-'})<br>
+    Jami ochkolar: ${awayTeam.points || 0} <br>  
     Urilgan gollar: ${awayTeam.goalsFor || 0} <br>
     O‘tkazilgan gollar: ${awayTeam.goalsAgainst || 0} <br>
     Gollar farqi: ${awayGoalDifference} <br> <!-- Gollar farqini to'g'ri ko'rsatish -->
@@ -509,52 +606,4 @@ function updateTeamStats(homeTeam, awayTeam, homeGoals, awayGoals) {
 
 
 
-// ================= COUPONS GENERATION =================
-function generateAllPossibleScores(match) {
-  let scores = [];
-  match.homeGoalsRange.forEach(h => {
-    match.awayGoalsRange.forEach(a => { if(h+a <=6) scores.push({home:h, away:a}); });
-  });
-  return scores;
-}
 
-function cartesian(arr) {
-  return arr.reduce((a,b) => {
-    let r=[]; a.forEach(x => { b.forEach(y => r.push(x.concat([y]))); }); return r;
-  }, [[]]);
-}
-
-document.getElementById('generateBtn').addEventListener('click', () => {
-  if(matches.length===0){ alert("Add at least one match"); return; }
-  const container = document.getElementById('couponsContainer');
-  container.innerHTML = '';
-  const total = parseInt(document.getElementById('couponCountSelect').value);
-
-  const allScores = matches.map(m => generateAllPossibleScores(m));
-  let allCoupons = cartesian(allScores);
-  allCoupons.sort(()=>Math.random()-0.5);
-  allCoupons = allCoupons.slice(0,total);
-
-  allCoupons.forEach((coupon,i)=>{ container.innerHTML += renderCoupon(coupon,i+1); });
-});
-
-function renderCoupon(coupon,num){
-  let html = `<div class="coupon"><h3>Kupon ${num}</h3>`;
-  coupon.forEach((m,matchIndex)=>{
-    const matchData = matches[matchIndex];
-    let homeClass="", awayClass="", scoreClass="";
-    if(m.home > m.away){ homeClass="team-win"; awayClass="team-lose"; scoreClass="score-win"; }
-    else if(m.home < m.away){ homeClass="team-lose"; awayClass="team-win"; scoreClass="score-lose"; }
-    else{ homeClass="team-draw"; awayClass="team-draw"; scoreClass="score-draw"; }
-
-    html += `<div class="team-row">
-               <img src="${matchData.homeLogo}" class="team-logo"/>
-               <span class="${homeClass}">${matchData.home}</span>
-               <strong class="${scoreClass}">${m.home}:${m.away}</strong>
-               <img src="${matchData.awayLogo}" class="team-logo"/>
-               <span class="${awayClass}">${matchData.away}</span>
-             </div>`;
-  });
-  html += `</div>`;
-  return html;
-}
