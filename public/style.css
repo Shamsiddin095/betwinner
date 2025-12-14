@@ -7,13 +7,25 @@
   background: rgb(245, 255, 250);
 }
 
+/* Body va HTML uchun balandlikni belgilash */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
 /* Container */
 .container {
-    background: #ffffff;
+  background: #ffffff;
   max-width: 1200px;
   margin: 20px auto;
   padding: 10px;
   position: relative;
+  min-height: 100vh; /* To'liq ekran balandligi */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
 }
 
 /* Headline */
@@ -78,6 +90,7 @@ h1 {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  justify-content: flex-start; /* To'g'ri joylashish */
   margin-bottom: 15px;
 }
 .match-inputs button, .match-inputs select {
@@ -111,8 +124,6 @@ h1 {
   margin-top: 5px;
 }
 
-
-
 /* Mini stats */
 .mini-match-stats {
   display: flex;
@@ -124,9 +135,11 @@ h1 {
   border-radius: 6px;
   background-color: #eef6ff;
   font-size: 14px;
+  flex-wrap: wrap; /* Barlar tushsa pastga tushadi */
 }
 .team-mini-stats {
-  flex: 1;
+  flex: 1 1 45%; /* Har biri bo'linadi, siqilsa pastga tushadi */
+  min-width: 200px; /* Minimal kenglik */
 }
 
 /* Coupons */
@@ -150,24 +163,6 @@ h1 {
 .score-lose { color: red; font-weight: bold; }
 .score-draw { color: orange; font-weight: bold; }
 
-/* Mini stats */
-.mini-match-stats {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-  padding: 8px;
-  border: 1px solid #bbb;
-  border-radius: 6px;
-  background-color: #eef6ff;
-  font-size: 14px;
-  flex-wrap: wrap; /* barlar tushsa pastga tushadi */
-}
-.team-mini-stats {
-  flex: 1 1 45%; /* har biri bo'linadi, siqilsa pastga tushadi */
-  min-width: 200px; /* minimal kenglik */
-}
-
 /* Progress bar container */
 .progress-container {
   display: flex;
@@ -189,8 +184,7 @@ h1 {
   white-space: nowrap;
 }
 
-
-/* Tugmalar */
+/* Buttons */
 button {
   padding: 8px 14px;
   border: none;
@@ -213,7 +207,7 @@ button:active {
   box-shadow: 0 3px 6px rgba(0,0,0,0.15);
 }
 
-/* Selectlar */
+/* Select elements */
 select {
   padding: 6px 10px;
   border-radius: 6px;
@@ -233,9 +227,9 @@ select:focus {
   box-shadow: 0 0 5px rgba(76,175,80,0.5);
 }
 
-/* Radio tugmalar */
+/* Radio buttons */
 input[type="radio"] {
-  accent-color: #4caf50; /* zamonaviy rang */
+  accent-color: #4caf50; /* Modern color */
   margin-right: 4px;
   cursor: pointer;
 }
@@ -253,8 +247,7 @@ label {
   min-width: 120px;
 }
 
-
-/* ================= LEAGUE TITLE ================= */
+/* League Title */
 .league-title {
   font-weight: 700;
   font-size: 14px;
@@ -277,6 +270,7 @@ label {
   height: 18px;
   object-fit: contain;
 }
+
 .top-scorer {
   display: flex;
   align-items: center;
@@ -291,16 +285,18 @@ label {
   object-fit: cover;
   border: 1px solid #ccc;
 }
+
+/* Remove Match button */
 .remove-match-btn {
-  display: block;  /* Tugma ko'rinishi uchun */
+  display: block;
   margin-top: 10px;
   padding: 5px;
-  background-color: #f44336;  /* Tugmaning qizil rangi */
+  background-color: #f44336;
   color: white;
   border: none;
   cursor: pointer;
-  width: 100%;  /* Kenglikni to'ldirish */
-  font-size: 14px;  /* Matn hajmini o'zgartirish */
+  width: 100%;
+  font-size: 14px;
   border-radius: 6px;
   text-align: center;
 }
@@ -314,15 +310,11 @@ label {
 }
 
 #updateScoreBtn{
-
   color: rgb(254, 254, 254);
   background: rgb(36, 122, 175);
 }
-/* Modalni yashirish va ko'rsatish */
-/* Modalni yashirish va ko'rsatish */
-/* Modalni yashirish va ko'rsatish */
-/* Modalni yashirish va ko'rsatish */
-/* Modalni yashirish va ko'rsatish */
+
+/* Modal */
 .modal {
   display: none; /* Modal boshlanishda yashirin */
   position: fixed; /* Modalni ekran markazida joylashishini ta'minlash */
@@ -331,32 +323,22 @@ label {
   transform: translate(-50%, -50%);
   background-color: rgba(0, 0, 0, 0.5); /* Modal fonining shaffofligi */
   z-index: 1000; /* Modalni boshqa elementlardan yuqoriga qo'yish */
-  width: 100%; /* Kenglikni mobilga moslashtirish */
-  max-width: 600px; /* Maksimal kenglikni belgilash */
+  width: 100%;
+  max-width: 600px;
   padding: 10px;
   box-sizing: border-box;
   border-radius: 8px;
 }
 
-/* Modal ichidagi tarkib */
+/* Modal content */
 .modal-content {
   background-color: #ffffff;
-  padding: 10px;
+  padding: 20px;
   border-radius: 8px;
   overflow: auto;
   display: flex;
-  
-  padding: 5px;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: nowrap; 
-}
-
-/* Match items */
-.match-update-item {
-  display: flex;
-  justify-content: space-between; /* Jamoalarni yonma-yon joylashtirish */
-  margin-bottom: 15px;
+  flex-direction: column;
+  gap: 10px;
 }
 
 /* Team containers */
@@ -364,9 +346,9 @@ label {
   display: flex;
   align-items: center;
   gap: 5px;
-  flex: 1; /* Har bir jamoa teng kenglikda joylashadi */
-  min-width: 150px; /* Jamoalar uchun minimal kenglik */
-  margin-bottom: 10px; /* Jamoalar orasidagi bo'shliq */
+  flex: 1;
+  min-width: 150px;
+  margin-bottom: 10px;
 }
 
 /* Team info and score input */
@@ -386,31 +368,30 @@ label {
 .score-input {
   display: flex;
   align-items: center;
-  justify-content: center; /* Selectlarni markazlashtirish */
+  justify-content: center;
   gap: 2px;
   width: 100%;
 }
 
 /* Selectni pastga qarab ochilishi uchun */
 .score-input select {
- 
   border: 1px solid #ccc;
-  appearance: none; /* Selectga standart qoshni olib tashlash */
+  appearance: none;
   background-color: #fff;
   font-size: 14px;
   cursor: pointer;
   position: relative;
-  z-index: 10; /* Dropdown pastga qarab ochilishini ta'minlash */
+  z-index: 10;
 }
 
 /* Custom arrow qo'shish */
 .score-input select::after {
-  content: '▼'; /* Pastga qarab o'q */
+  content: '▼';
   position: absolute;
   top: 50%;
   right: 10px;
   transform: translateY(-50%);
-  color: #4caf50; /* Yashil rang */
+  color: #4caf50;
   font-size: 16px;
 }
 
@@ -421,7 +402,6 @@ label {
   right: 20px;
   cursor: pointer;
   font-size: 30px;
-  background: none;
   color: rgb(0, 0, 0);
   font-weight: bold;
 }
@@ -433,40 +413,52 @@ label {
   background: white;
   color: black;
 }
+
 /* Responsive */
 @media (max-width: 600px) {
-     .modal {
-    width: 95%; /* Mobilda kenglikni biroz kichraytirish */
-    max-width: none; /* Maximal kenglikni olib tashlash */
+  /* Modal kengligini kengaytirish */
+  .modal {
+    width: 95%;
+    max-width: 95%;
   }
 
+  /* Modal ichidagi elementlarni flex qiling */
   .modal-content {
-    display: block; /* Modal ichidagi elementlarni ustma-ust qilish */
+    display: block;
   }
 
-  /* Mobilda jamoalar va selectlarni yonma-yon joylashishi uchun */
+  /* Jamoalarni joylashtirish uchun flex konteyner */
   .team-container {
-    flex: 1 1 45%; /* Har bir jamoa teng kenglikda joylashadi */
-    min-width: 100px;
-    margin-bottom: 0; /* Bo'shliqni olib tashlash */
+    flex: 1 1 100%;
+    min-width: 120px;
   }
 
-  .score-input {
-    justify-content: space-between; /* Jamoalar orasida joylashishini ta'minlash */
-    width: auto; /* Selectlarni joylashtirish */
-    gap: 10px;
+  /* Select elementlarni kengaytirish */
+  .score-input select {
+    width: 100%;
   }
-  
-  
+
   .team-mini-stats {
     width: 100%;
   }
+
   .progress-bar {
     font-size: 11px;
+    width: 100%;
   }
- 
- 
-  .team-mini-stats {
+
+  /* Tugmalarni kengaytirish */
+  button {
+    width: 100%;
+    padding: 10px 0;
+  }
+
+  /* Custom select container */
+  .custom-select-container {
+    gap: 5px;
+  }
+
+  .custom-select {
     width: 100%;
   }
 }
