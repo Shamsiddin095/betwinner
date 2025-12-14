@@ -1,80 +1,65 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-
-<meta name="theme-color" content="#4caf50">
-<title>Express Generator with Stats</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4caf50">
+  <title>Express Generator with Stats</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="manifest" href="./manifest.json">
-  
 </head>
 <body>
-<div class="container">
-  <h1>Express Generator</h1>
-  <!-- Update Teamscore button -->
-<!-- Modalni ochish tugmasi -->
-<button id="OpenModalUpdate">Teamscore Yangilash</button>
+  <div class="container">
+    <h1>Express Generator</h1>
 
-<!-- Modal -->
-<!-- Modal -->
-<!-- Modal -->
-<div id="updateScoreModal" class="modal">
-  <div class="modal-content">
-    <span id="closeModal" class="close">&times;</span>
-<button type="submit" id="updateScoreSubmitBtn">saqlash</button>
-   
+    <!-- Modalni ochish tugmasi -->
+    <button id="OpenModalUpdate">Teamscore Yangilash</button>
 
-    <form id="updateScoreForm">
-      <div id="selectedTeamsContainer">
-        <!-- O'yinlarni yangilash uchun elementlar avtomatik tarzda qo'shiladi -->
+    <!-- Modal -->
+    <div id="updateScoreModal" class="modal">
+      <div class="modal-content">
+        <span id="closeModal" class="close">&times;</span>
+        <form id="updateScoreForm">
+          <div id="selectedTeamsContainer">
+            <!-- O'yinlarni yangilash uchun elementlar avtomatik tarzda qo'shiladi -->
+          </div>
+          <button type="submit" id="updateScoreSubmitBtn">Saqlash</button>
+        </form>
       </div>
+    </div>
 
-      
-    </form>
+    <!-- Custom selects -->
+    <div class="custom-select-container">
+      <div id="homeSelect" class="custom-select">Uy jamoa</div>
+      <div id="awaySelect" class="custom-select">Mehmon jamoa</div>
+    </div>
+
+    <ul id="homeDropdown" class="dropdown hidden"></ul>
+    <ul id="awayDropdown" class="dropdown hidden"></ul>
+
+    <!-- Match inputs -->
+    <div class="match-inputs">
+      <button id="addMatchBtn">O'yin qo'shish</button>
+      <select id="couponCountSelect">
+        <option value="10">10 ta kupon</option>
+        <option value="20">20 ta kupon</option>
+        <option value="50">50 ta kupon</option>
+        <option value="100">100 kupon</option>
+      </select>
+    </div>
+
+    <!-- Match list -->
+    <div id="matchList"></div>
+
+    <!-- Mini Stats container -->
+    <div id="matchStatsContainer"></div>
+
+    <!-- Coupons container -->
+    <div id="couponsContainer"></div>
   </div>
-</div>
 
-
-  <!-- Custom selects -->
-  <div class="custom-select-container">
-    <div id="homeSelect" class="custom-select">Uy jamoa</div>
-    <div id="awaySelect" class="custom-select">Mehmon jamoa</div>
-  </div>
-  <ul id="homeDropdown" class="dropdown hidden"></ul>
-  <ul id="awayDropdown" class="dropdown hidden"></ul>
-
-  <!-- Match inputs -->
-  <div class="match-inputs">
-   
-    <button id="addMatchBtn">O'yin qo'shish</button>
-    <select id="couponCountSelect">
-      <option value="10">10 ta kupon</option>
-      <option value="20">20 ta kupon</option>
-      <option value="50">50 ta kupon</option>
-      <option value="100">100 kupon</option>
-    </select>
-  </div>
-
-  <!-- Match list -->
-  <div id="matchList">
-   
-
-  </div>
-
-  <!-- Mini Stats container -->
-  <div id="matchStatsContainer"></div>
-
-  <!-- Generate button -->
-  <!-- <button id="generateBtn">Kupon tayyorlash</button> -->
-
-
-  <!-- Coupons container -->
-  <div id="couponsContainer"></div>
-</div>
-
-<script src="./app.js"></script>
- <script>
+  <script src="./app.js"></script>
+  <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js')
         .then(() => console.log("Service Worker registered"))
