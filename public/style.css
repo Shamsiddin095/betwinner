@@ -385,6 +385,7 @@ label {
   justify-content: space-between;
   align-items: center;
   flex-wrap: nowrap;
+ 
 }
 
 /* Match items */
@@ -461,15 +462,10 @@ label {
 }
 
 #updateScoreSubmitBtn {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  background: white;
-  color: black;
+  background: rgb(53, 56, 214);
+  color: rgb(255, 255, 255);
 }
-#couponsContainer{
- 
-}
+
 /* Responsive */
 @media (max-width: 600px) {
   /* Modalni mobilga moslashtirish */

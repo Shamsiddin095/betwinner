@@ -124,11 +124,9 @@ document.getElementById('addMatchBtn').addEventListener('click', () => {
   matches.push(match);
   addMatchToList(match);
   renderMiniStats(selectedHomeTeam, selectedAwayTeam);
-
-  // Avtomatik kupon yaratish
-  generateCoupons();  // Kuponni avtomatik ravishda yaratish
 });
 
+// ================= ADD MATCH TO LIST =================
 // ================= ADD MATCH TO LIST =================
 // ================= ADD MATCH TO LIST =================
 // ================= ADD MATCH TO LIST =================
@@ -146,11 +144,9 @@ function addMatchToList(match) {
 
     <div class="match-goals">
       <div class="goal-select">
-       
         <select class="homeGoalsSelect">${[0,1, 2, 3, 4,5,6,7].map(n => `<option value="${n}">${n}</option>`).join('')}</select> 
       </div>
       <div class="goal-select">
-      
         <select class="awayGoalsSelect">${[0,1, 2, 3, 4,5,6,7].map(n => `<option value="${n}">${n}</option>`).join('')}</select>
       </div>
     </div>
@@ -165,16 +161,15 @@ function addMatchToList(match) {
 
   list.appendChild(div);
 
+  // Remove the automatic coupon generation part here
   div.querySelector('.homeGoalsSelect').addEventListener('change', e => {
     const v = parseInt(e.target.value);
     match.homeGoalsRange = Array.from({ length: v + 1 }, (_, i) => i);
-    generateCoupons();
   });
 
   div.querySelector('.awayGoalsSelect').addEventListener('change', e => {
     const v = parseInt(e.target.value);
     match.awayGoalsRange = Array.from({ length: v + 1 }, (_, i) => i);
-    generateCoupons();
   });
 
   // Remove match from the list
@@ -197,20 +192,16 @@ function addMatchToList(match) {
   });
 }
 
-
-
 // ================= GENERATE COUPONS =================
-// ================= GENERATE COUPONS =================
-// "strong" jamoasini tanlash uchun event listener
-document.querySelectorAll('input[name="strongTeam"]').forEach(radio => {
-  radio.addEventListener('change', () => {
-    generateCoupons();  // Strong team tanlanganda kuponlarni qayta yaratish
-  });
+// "Kupon yaratish" tugmasi bosilganda kupon yaratish
+document.getElementById('generateCouponBtn').addEventListener('click', () => {
+  generateCoupons();  // Faqat tugma bosilganda kuponlarni yaratish
 });
 
+// ================= GENERATE COUPONS =================
 function generateCoupons() {
   if (matches.length === 0) {
-    alert("Add at least one match");
+   console.log("matchlar tozalandi")
     return;
   }
 
@@ -229,6 +220,7 @@ function generateCoupons() {
     container.innerHTML += renderCoupon(coupon, i + 1);
   });
 }
+
 
 function generateAllPossibleScores(match) {
   let scores = [];
@@ -323,7 +315,15 @@ function removeMatchFromList(div, match) {
   regenerateCoupons();
 
   console.log('O\'yin olib tashlandi:', match.home, 'vs', match.away);
+  
+  // Agar o'yinlar ro'yxati bo'sh bo'lsa, kuponlar bo'sh bo'lishi kerak
+  if (matches.length === 0) {
+    const container = document.getElementById('couponsContainer');
+    container.innerHTML = ''; // Kuponlarni tozalash
+    console.log('Kuponlar bo\'shatildi');
+  }
 }
+
 
 function regenerateCoupons() {
   // Kuponlar qayta yaratiladi
