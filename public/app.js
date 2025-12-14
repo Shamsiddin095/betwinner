@@ -98,11 +98,11 @@ function updateDropdownOptions() {
 // ================= ADD MATCH =================
 document.getElementById('addMatchBtn').addEventListener('click', () => {
   if (!selectedHomeTeam || !selectedAwayTeam) {
-    alert("Select both home & away team");
+    alert("jamolarni tanlang!!!!");
     return;
   }
   if (selectedHomeTeam.name === selectedAwayTeam.name) {
-    alert("Home and Away cannot be the same");
+    console.log("ikki jamoa ham bir hilda");
     return;
   }
 
@@ -268,7 +268,7 @@ function cartesian(arr) {
 }
 
 function renderCoupon(coupon, num) {
-  let html = `<div class="coupon"><h3>Coupon ${num}</h3>`;
+  let html = `<div class="coupon"><h3>Express ${num}</h3>`;
 
   coupon.forEach((m, matchIndex) => {
     const matchData = matches[matchIndex];
@@ -294,8 +294,8 @@ function renderCoupon(coupon, num) {
         <img src="${matchData.homeLogo}" class="team-logo"/>
         <span class="${homeClass}">${matchData.home}</span>
         <strong class="${scoreClass}">${m.home}:${m.away}</strong>
-        <img src="${matchData.awayLogo}" class="team-logo"/>
         <span class="${awayClass}">${matchData.away}</span>
+        <img src="${matchData.awayLogo}" class="team-logo"/>
       </div>
     `;
   });
@@ -325,6 +325,10 @@ function removeMatchFromList(div, match) {
   console.log('O\'yin olib tashlandi:', match.home, 'vs', match.away);
 }
 
+function regenerateCoupons() {
+  // Kuponlar qayta yaratiladi
+  generateCoupons();
+}
 // ================= REMOVE MINI STATS =================
 function removeMiniStats(match) {
   const matchStatsContainer = document.getElementById("matchStatsContainer");

@@ -467,7 +467,9 @@ label {
   background: white;
   color: black;
 }
-
+#couponsContainer{
+ 
+}
 /* Responsive */
 @media (max-width: 600px) {
   /* Modalni mobilga moslashtirish */
