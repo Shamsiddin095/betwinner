@@ -36,23 +36,55 @@ a{
   font-size: 30px;
 }
 
-/* Custom select */
+/* Custom select style */
+/* Custom select style */
+/* Custom select style */
 .custom-select-container {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
+  position: relative;
 }
 
-
-
+.custom-select {
+  width: 100%;
+  height: 50px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  font-size: 18px;
+  font-family: Arial, sans-serif;
+  background-color: #f5f5f5;
+  overflow: hidden;
+}
 
 .team-emoji {
-  font-size: 50px;
-  cursor: pointer;
-  
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+  display: inline-block;
 }
+
+.cursor {
+  display: inline-block;
+  width: 10px;
+  height: 20px;
+  background-color: black;
+  margin-left: 3px;
+  opacity: 1;
+  animation: blinkAnimation 0.75s step-end infinite;
+}
+
+/* Blinking cursor animation */
+@keyframes blinkAnimation {
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 
 #OpenModalUpdate{
  border: 1px solid grey;
@@ -75,9 +107,7 @@ a{
   border: none;
   font-size: 20px;
   cursor: pointer;
-  position: absolute;
-  right: 10px;
-  bottom: 0px;
+ 
 }
 
 .dropdown {
@@ -93,9 +123,7 @@ a{
   z-index: 100;
 }
 
-.dropdown.hidden {
-  display: none;
-}
+
 
 .team-item,
 .league-title {
@@ -140,6 +168,8 @@ a{
   margin-bottom: 10px;
   background-color: #f9f9f9;
   position: relative;
+  justify-content: space-between;
+
 }
 
 .match-teams {
@@ -151,15 +181,14 @@ a{
 }
 /* Tugmalar */
 .removeMatchBtn{
-  position: absolute;
-  right: 10px;
   display: flex;
   justify-content: center;
   align-items: center;
-  top: 5px;
   border: none;
   font-size: 20px;
-  
+  position: absolute;
+  right: 10px;
+  top: 10px;
   cursor: pointer;
 }
 .addMatchBtn{

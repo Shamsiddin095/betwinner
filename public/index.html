@@ -35,19 +35,13 @@
 
     <!-- Custom selects -->
     <div class="custom-select-container">
-      <div id="homeSelect" class="custom-select">
-  <span class="team-emoji">🏠</span>
-
-</div>
-<div id="awaySelect" class="custom-select">
-  <span class="team-emoji">✈️</span>
-  
+  <span class="team-emoji"><span class="cursor">|</span></span>
+  <div id="teamSelect" class="custom-select">
+    
+  </div>
 </div>
 
-    </div>
-
-    <ul id="homeDropdown" class="dropdown hidden"></ul>
-    <ul id="awayDropdown" class="dropdown hidden"></ul>
+<ul id="teamDropdown" class="dropdown"></ul>
 
    
 
@@ -60,7 +54,10 @@
   <option value="20">20</option>
   <option value="50">50</option>
   <option value="100">100</option>
-  
+  <option value="100">200</option>
+  <option value="100">300</option>
+  <option value="100">400</option>
+   <option value="100">500</option>
 </select>
 
     </div>
@@ -76,6 +73,7 @@
   </div>
 
   <script src="./app.js"></script>
+  <script src="./swich.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js')

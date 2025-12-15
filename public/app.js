@@ -1,21 +1,23 @@
+
+
 let leagues = [];
 let matches = [];
 let selectedHomeTeam = null;
 let selectedAwayTeam = null;
 let leagueData = { teams: [], topScorers: [] };
 
-// ================= FETCH LEAGUES =================
+// ================= LEAGUELARNI YUKLASH =================
 async function loadLeagues() {
   try {
     const res = await fetch("/api/leagues", { cache: "no-store" });
-    if (!res.ok) throw new Error("API not working");
+    if (!res.ok) throw new Error("API ishlamayapti");
 
     const data = await res.json();
-    console.log("Leagues loaded from API");
+    console.log("Leagues API dan yuklandi");
     return data;
 
   } catch (err) {
-    console.warn("API not working, using static JSON", err);
+    console.warn("API ishlamayapti, statik JSON ishlatilmoqda", err);
 
     const res = await fetch("./leagues.json");
     const data = await res.json();
@@ -29,27 +31,18 @@ loadLeagues()
     leagueData.teams = data[0]?.teams || [];
     leagueData.topScorers = data[0]?.topScorers || [];
 
-    renderDropdown("homeSelect", "homeDropdown");
-    renderDropdown("awaySelect", "awayDropdown");
+    renderDropdown("teamSelect", "teamDropdown");
   })
   .catch(err => {
-    console.error("Failed to load leagues", err);
-    alert("Failed to load league data");
+    console.error("Leagues yuklashda xatolik", err);
+    alert("Leagues ma'lumotlarini yuklashda xatolik");
   });
 
-// ================= RENDER DROPDOWN =================
+// ================= DROPDOWNNI RENDER QILISH =================
 function renderDropdown(selectId, dropdownId) {
   const box = document.getElementById(selectId);
   const list = document.getElementById(dropdownId);
   list.innerHTML = "";
-
-  box.addEventListener("click", e => {
-    document.querySelectorAll('.dropdown').forEach(d => { if(d !== list) d.classList.add('hidden'); });
-    list.classList.toggle("hidden");
-    e.stopPropagation();
-  });
-
-  document.addEventListener('click', () => { list.classList.add('hidden'); });
 
   leagues.forEach(l => {
     const li = document.createElement("li");
@@ -63,20 +56,20 @@ function renderDropdown(selectId, dropdownId) {
       item.innerHTML = `<img src="${t.logo}" class="team-logo"> ${t.name}`;
 
       item.addEventListener("click", ev => {
-        box.innerHTML = `<img src="${t.logo}" class="team-logo"> ${t.name}`;
-        box.dataset.logo = t.logo;
-        box.dataset.value = t.name;
-
-        if (selectId === "homeSelect") selectedHomeTeam = { ...t };
-        if (selectId === "awaySelect") selectedAwayTeam = { ...t };
-
-        list.classList.add("hidden");
-        updateDropdownOptions();
-
-        // Avtomatik match qo'shish
-        if (selectedHomeTeam && selectedAwayTeam) {
-          addMatchToList();
+        // Foydalanuvchi jamoa tanlaganda
+        if (!selectedHomeTeam) {
+          selectedHomeTeam = { ...t };
+          box.innerHTML = `<img src="${t.logo}" class="team-logo"> ${t.name} (Home)`;
+        } else if (!selectedAwayTeam) {
+          selectedAwayTeam = { ...t };
+          box.innerHTML = `<img src="${t.logo}" class="team-logo"> ${t.name} (Away)`;
+          addMatchToList();  // O'yin qo'shish
         }
+
+        // Dropdownni yopish kodini olib tashladik
+        // list.classList.add("hidden"); // Buni olib tashladik, shunda dropdown ochiq qoladi
+
+        updateDropdownOptions();
 
         ev.stopPropagation();
       });
@@ -84,24 +77,33 @@ function renderDropdown(selectId, dropdownId) {
       list.appendChild(item);
     });
   });
+
+  // Bosganda dropdownni ochish
+  box.addEventListener("click", (e) => {
+    // Faqat ochilayotgan dropdownni ko'rsatish
+    document.querySelectorAll('.dropdown').forEach(d => {
+      if (d !== list) {
+        d.classList.add('hidden'); // Boshqa dropdownlarni yashirish
+      }
+    });
+    list.classList.toggle("hidden"); // Bu dropdownni ochish/yiqish
+    e.stopPropagation();
+  });
 }
 
-// ================= UPDATE DROPDOWN OPTIONS =================
+// ================= DROPDOWN OPQALIGI VA TANLASH =================
 function updateDropdownOptions() {
   const homeName = selectedHomeTeam?.name;
   const awayName = selectedAwayTeam?.name;
 
-  document.querySelectorAll('#homeDropdown .team-item').forEach(li => {
-    li.style.opacity = li.textContent.trim() === awayName ? 0.4 : 1;
-    li.style.pointerEvents = li.textContent.trim() === awayName ? 'none' : 'auto';
-  });
-  document.querySelectorAll('#awayDropdown .team-item').forEach(li => {
-    li.style.opacity = li.textContent.trim() === homeName ? 0.4 : 1;
-    li.style.pointerEvents = li.textContent.trim() === homeName ? 'none' : 'auto';
+  // Faqat uy va mehmon jamoalarini ajratib ko'rsatish
+  document.querySelectorAll('#teamDropdown .team-item').forEach(li => {
+    li.style.opacity = li.textContent.trim() === homeName || li.textContent.trim() === awayName ? 0.4 : 1;
+    li.style.pointerEvents = (li.textContent.trim() === homeName || li.textContent.trim() === awayName) ? 'none' : 'auto';
   });
 }
 
-// ================= ADD MATCH =================
+// ================= MATCH QO'SHISH =================
 function addMatchToList() {
   if (!selectedHomeTeam || !selectedAwayTeam) {
     alert("Jamolarni tanlang!");
@@ -132,13 +134,15 @@ function addMatchToList() {
   const div = document.createElement('div');
   div.className = 'match-item';
 
+   const statsBtn = document.createElement('buttonToggle');
+  statsBtn.className = 'toggleStatsBtn';
+  statsBtn.textContent = '👁️ stats';
+
   const removeBtn = document.createElement('button');
   removeBtn.className = 'removeMatchBtn';
   removeBtn.innerHTML = '🗑️';
 
-  const statsBtn = document.createElement('button');
-  statsBtn.className = 'toggleStatsBtn';
-  statsBtn.textContent = '👁️';
+ 
 
   const statsContainer = document.createElement('div');
   statsContainer.className = 'mini-stats-container hidden';
@@ -169,11 +173,8 @@ function addMatchToList() {
     }
   });
 
-// O'yin qo'shilgandan so'ng, ikkita selectni bo'shatish
-document.getElementById("homeSelect").innerHTML = '<span class="team-emoji" style="font-size: 50px;">🏠</span>'; // Uy jamoa uchun
-document.getElementById("awaySelect").innerHTML = '<span class="team-emoji" style="font-size: 50px;">✈️</span>'; // Mehmon jamoa uchun
 
-  
+
   // Tanlangan jamoalarni bo'shatish
   selectedHomeTeam = null;
   selectedAwayTeam = null;
@@ -182,210 +183,88 @@ document.getElementById("awaySelect").innerHTML = '<span class="team-emoji" styl
 
 
 
+
+
+
+
 // ================= GENERATE COUPONS =================
 // "Kupon yaratish" tugmasi bosilganda kupon yaratish
 // Kupon yaratish tugmasi bosilganda
+// Sahifada kupon yaratish tugmasi bosilganda Web Workerni ishga tushurish
 document.getElementById('generateCouponBtn').addEventListener('click', () => {
   generateCoupons();
 });
 
-// Kuponlar yaratish
 function generateCoupons() {
   if (matches.length === 0) {
-    console.log("matchlar tozalandi");
+    console.log("matchlar yo'q");
     return;
   }
 
   const container = document.getElementById('couponsContainer');
-  container.innerHTML = '';
-  const total = parseInt(document.getElementById('couponCountSelect').value);
+  container.innerHTML = '';  // Avvalgi kuponlarni tozalash
 
-  // Har bir match uchun isxodlarni olish
-  const allBets = matches.map(m => generateBetOptions(m));
+  const total = parseInt(document.getElementById('couponCountSelect').value); // Kuponlar soni
 
-  // Barcha kombinatsiyalarni yaratish
-  let allCoupons = cartesian(allBets);
+  // Web Workerni ishga tushurish
+const worker = new Worker('./worker.js');  // Faylni public papkadan chaqiramiz
 
-  // G'azabni tasodifiylashtirish
-  allCoupons.sort(() => Math.random() - 0.5);
-  allCoupons = allCoupons.slice(0, total);
 
-  // Renderingni animatsiya bilan qo‘llab-quvvatlash
-  allCoupons.forEach((coupon, i) => {
-    container.innerHTML += renderCoupon(coupon, i + 1);
-  });
+  // Web Workerga ma'lumot yuborish
+  worker.postMessage({ matches: matches, totalCoupons: total });
 
-  // DOMni yangilashdan keyin qayta render qilish
-  setTimeout(() => {
-    container.style.transition = "opacity 0.5s ease-in-out";
-    container.style.opacity = 1;
-  }, 100);
+  // Web Workerdan natijani olish
+  worker.onmessage = function(e) {
+    const allCoupons = e.data;  // Kuponlar ro'yxati
+
+    // DOMni yangilash uchun fragment yaratish
+    const fragment = document.createDocumentFragment();
+
+    // Kuponlarni fragmentga qo'shish
+    allCoupons.forEach((coupon, i) => {
+      fragment.appendChild(renderCouponElement(coupon, i + 1));
+    });
+
+    // Fragmentni DOMga qo'shish
+    container.appendChild(fragment);
+
+    // DOM yangilanishi uchun animatsiya qo‘shish
+    setTimeout(() => {
+      container.style.transition = "opacity 0.5s ease-in-out";
+      container.style.opacity = 1;
+    }, 100);
+  };
+
+  // Web Workerda xato bo'lsa
+  worker.onerror = function(err) {
+    console.error('Worker xato berdi:', err);
+  };
 }
 
-
-
-function generateBetOptions(match) {
-  let bets = [];
-
-  // G'alaba (Home), G'alaba (Away), Durang
-  bets.push({ 
-    outcome: 'ikkala jamoa gol uradi:Ha', 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,  // Logo qo'shildi
-    awayLogo: match.awayLogo   // Logo qo'shildi
-  });
-  bets.push({ 
-    outcome: "Qo'shaloq imkoniyat:1X", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-  bets.push({ 
-    outcome: "Qo'shaloq imkoniyat:2X", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-
-  // Total 0.5 (Home+Away Goals)
-  bets.push({ 
-    outcome: "Total:(1.5)dan ko'p", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-  bets.push({ 
-    outcome: "1-jamoa taymlarni birida yutadi:Ha", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-
-  // Total 1.5 (Home+Away Goals)
-  bets.push({ 
-    outcome: "2-jamoa taymlarni birida yutadi:Ha", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-  bets.push({ 
-    outcome: "1-ning Individual totali:(0.5) dan Ko'p", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-
-  // Total 2.5 (Home+Away Goals)
-  bets.push({ 
-    outcome: "2-ning Individual totali:(0.5) dan Ko'p", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-  bets.push({ 
-    outcome: "1X2 G'1", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
- bets.push({ 
-      outcome: "1X2 G'2", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-   bets.push({ 
-    outcome: "1-jamoa taymlarni birida yutadi: Ha", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-   bets.push({ 
-    outcome: "1-jamoa taymlarni birida yutadi: Yo'q",
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-   bets.push({ 
-    outcome: "Qo'shaloq imkoniyat: 12", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-   bets.push({ 
-    outcome: "Total 3.5 Oz", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-   bets.push({ 
-    outcome: "Hech bo'lmaganda bitta jamoa uradi: Total (1.5) dan Ko'p:Ha", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-  bets.push({ 
-    outcome: "Penalti bo'lmaydi va O'yindan chetlatish bo'lmaydi:Ha", 
-    home: match.home, 
-    away: match.away, 
-    homeLogo: match.homeLogo,
-    awayLogo: match.awayLogo
-  });
-  return bets;
-}
-
-
-
-
-
-
-
-
-
-function cartesian(arr) {
-  return arr.reduce((a, b) => {
-    let r = [];
-    a.forEach(x => { b.forEach(y => r.push(x.concat([y]))); });
-    return r;
-  }, [[]]);
-}
-
-function renderCoupon(coupon, num) {
+function renderCouponElement(coupon, num) {
   let html = `<div class="coupon"><h3>Express ${num}</h3>`;
 
   coupon.forEach((bet) => {
     html += `
       <div class="bet-row">
-      <div class="div-logo-name">
-        <img src="${bet.homeLogo}" class="team-logo"> <strong>${bet.home}</strong>
-         <span class="vs-team">vs</span>
-        <strong>${bet.away}</strong> <img src="${bet.awayLogo}" class="team-logo">
+        <div class="div-logo-name">
+          <img src="${bet.homeLogo}" class="team-logo"> <strong>${bet.home}</strong>
+          <span class="vs-team">vs</span>
+          <strong>${bet.away}</strong> <img src="${bet.awayLogo}" class="team-logo">
         </div>
         <div class="div-outcome">
-        <span class="bet-description">${bet.outcome}</span>
+          <span class="bet-description">${bet.outcome}</span>
         </div>
       </div>
     `;
   });
 
   html += `</div>`;
-  return html;
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  return div;
 }
+
 
 
 
