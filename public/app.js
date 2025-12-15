@@ -206,9 +206,8 @@ function generateCoupons() {
 
   const total = parseInt(document.getElementById('couponCountSelect').value); // Kuponlar soni
 
-  // Web Workerni ishga tushurish
-const worker = new Worker('./worker.js');  // Faylni public papkadan chaqiramiz
-
+  // Web Workerni ishga tushirish
+  const worker = new Worker('./worker.js');
 
   // Web Workerga ma'lumot yuborish
   worker.postMessage({ matches: matches, totalCoupons: total });
@@ -240,6 +239,7 @@ const worker = new Worker('./worker.js');  // Faylni public papkadan chaqiramiz
     console.error('Worker xato berdi:', err);
   };
 }
+
 
 function renderCouponElement(coupon, num) {
   let html = `<div class="coupon"><h3>Express ${num}</h3>`;

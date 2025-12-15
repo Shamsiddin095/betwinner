@@ -7,18 +7,22 @@ let leagueData = { teams: [], topScorers: [] };
 // ================= FETCH LEAGUES =================
 async function loadLeagues() {
   try {
-    const res = await fetch("/api/leagues", { cache: "no-store" });
-    if (!res.ok) throw new Error("API not working");
+    const res = await fetch("http://localhost:5100/api/leagues", { cache: "no-store" });
+    if (!res.ok) throw new Error("API ishlamayapti");
 
     const data = await res.json();
-    console.log("Leagues loaded from API");
+    console.log("Leagues API dan yuklandi");
     return data;
 
   } catch (err) {
-    console.warn("API not working, using static JSON", err);
+    console.warn("API ishlamayapti, statik JSON ishlatilmoqda", err);
 
-    const res = await fetch("./leagues.json");
-    const data = await res.json();
+    const response = await fetch("/leagues.json");  // serverga nisbatan yo'l
+    if (!response.ok) {
+      console.error("Statik fayl yuklanmadi", response.statusText);
+      return [];
+    }
+    const data = await response.json();
     return data;
   }
 }

@@ -14,7 +14,7 @@ async function loadJSON() {
     const db = client.db(dbName);
     const collection = db.collection("leagues");
 
-    const data = JSON.parse(fs.readFileSync("./public/leagues.json", "utf-8"));
+    const data = JSON.parse(fs.readFileSync("./test-liga.json", "utf-8"));
 
     await collection.deleteMany({});
     await collection.insertMany(data);
