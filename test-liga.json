@@ -3,7 +3,7 @@
     "league": {
       "name": "Premier League",
       "season": "2025/26",
-      "logo": "./primer-liga/logos/logo-liga.png"
+      "logo": "./primer-liga/logos/primer-liga.png"
     },
     "teams": [
       {
@@ -95,7 +95,7 @@
       },
       {
         "name": "Manchester City",
-        "logo": "./primer-liga/logos/man-city.png",
+        "logo": "./primer-liga/logos/man-sity.png",
         "position": 2,
         "played": 14,
         "wins": 9,
