@@ -1,0 +1,671 @@
+[
+  {
+    "league": "premier-liga",
+    "team": "Liverpool",
+    "issues": [
+      {
+        "field": "points",
+        "current": 26,
+        "expected": 30,
+        "difference": -4
+      },
+      {
+        "field": "position",
+        "current": 7,
+        "expected": 5
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Barcelona",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "6-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Real Madrid",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 39 !== 41 (12*3 + 5)"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Villarreal",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Atletico Madrid",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "6-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Espanyol",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Real Betis",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 25 !== 23 (6*3 + 5)"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Athletic Bilbao",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Celta Vigo",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 23 !== 18 (5*3 + 3)"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Sevilla",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Getafe",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Elche",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 19 !== 16 (4*3 + 4)"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Alavés",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Rayo Vallecano",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Mallorca",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Real Sociedad",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Valencia",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 16 !== 18 (5*3 + 3)"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Osasuna",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Girona",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Real Oviedo",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 11 !== 16 (3*3 + 7)"
+      }
+    ]
+  },
+  {
+    "league": "la-liga",
+    "team": "Levante",
+    "issues": [
+      {
+        "field": "TopPlayers",
+        "issue": "1-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "2-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "3-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "4-o'yinchida ma'lumotlar to'liq emas"
+      },
+      {
+        "field": "TopPlayers",
+        "issue": "5-o'yinchida ma'lumotlar to'liq emas"
+      }
+    ]
+  },
+  {
+    "league": "bundesliga",
+    "team": "RB Leipzig",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 29 !== 31 (9*3 + 4)"
+      }
+    ]
+  },
+  {
+    "league": "bundesliga",
+    "team": "TSG Hoffenheim",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 26 !== 29 (8*3 + 5)"
+      }
+    ]
+  },
+  {
+    "league": "bundesliga",
+    "team": "Bayer Leverkusen",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 26 !== 28 (8*3 + 4)"
+      }
+    ]
+  },
+  {
+    "league": "bundesliga",
+    "team": "Eintracht Frankfurt",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 24 !== 21 (6*3 + 3)"
+      }
+    ]
+  },
+  {
+    "league": "bundesliga",
+    "team": "Freiburg",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 22 !== 20 (5*3 + 5)"
+      }
+    ]
+  },
+  {
+    "league": "bundesliga",
+    "team": "Köln",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 20 !== 18 (5*3 + 3)"
+      }
+    ]
+  },
+  {
+    "league": "bundesliga",
+    "team": "Borussia Mönchengladbach",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 19 !== 16 (4*3 + 4)"
+      }
+    ]
+  },
+  {
+    "league": "bundesliga",
+    "team": "Werder Bremen",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 18 !== 16 (4*3 + 4)"
+      }
+    ]
+  },
+  {
+    "league": "bundesliga",
+    "team": "VfL Wolfsburg",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 18 !== 20 (5*3 + 5)"
+      }
+    ]
+  },
+  {
+    "league": "serie-a",
+    "team": "AC Milan",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 32 !== 30 (9*3 + 3)"
+      }
+    ]
+  }
+]

@@ -6,7 +6,7 @@ import { MongoClient } from "mongodb";
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 5800;
+const port = process.env.PORT || 5500;
 
 app.use(cors());
 app.use(express.json());

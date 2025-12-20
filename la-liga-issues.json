@@ -1,0 +1,734 @@
+[
+  {
+    "teamID": 201,
+    "teamName": "Barcelona",
+    "issues": [
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Lewandowski"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Pedri"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Gavi"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "De Jong"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Araujo"
+      },
+      {
+        "field": "TopPlayers[5].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Kounde"
+      }
+    ]
+  },
+  {
+    "teamID": 202,
+    "teamName": "Real Madrid",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 39 !== 41 (hisoblangan: 6*3 + 2 + 6*3 + 3)",
+        "current": 39,
+        "expected": 41
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Karim Benzema"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Vinicius Jr."
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Luka Modric"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Toni Kroos"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Thibaut Courtois"
+      }
+    ]
+  },
+  {
+    "teamID": 203,
+    "teamName": "Villarreal",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 35 !== 36 (hisoblangan: 5*3 + 2 + 6*3 + 1)",
+        "current": 35,
+        "expected": 36
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Gerard Moreno"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Arnaut Danjuma"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Manu Trigueros"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Raul Albiol"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Geronimo Rulli"
+      }
+    ]
+  },
+  {
+    "teamID": 204,
+    "teamName": "Atletico Madrid",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 34 !== 33 (hisoblangan: 5*3 + 2 + 5*3 + 1)",
+        "current": 34,
+        "expected": 33
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Antoine Griezmann"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Joao Felix"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Marcos Llorente"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Koke"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Jose Maria Gimenez"
+      },
+      {
+        "field": "TopPlayers[5].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Jan Oblak"
+      }
+    ]
+  },
+  {
+    "teamID": 205,
+    "teamName": "Espanyol",
+    "issues": [
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Raúl de Tomás"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Javi Puado"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Sergi Darder"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "David López"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Fernando Calero"
+      }
+    ]
+  },
+  {
+    "teamID": 206,
+    "teamName": "Real Betis",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 25 !== 23 (hisoblangan: 4*3 + 2 + 2*3 + 3)",
+        "current": 25,
+        "expected": 23
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Nabil Fekir"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Juanmi"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Sergio Canales"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Aitor Ruibal"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Claudio Bravo"
+      }
+    ]
+  },
+  {
+    "teamID": 207,
+    "teamName": "Athletic Bilbao",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 23 !== 24 (hisoblangan: 4*3 + 2 + 3*3 + 1)",
+        "current": 23,
+        "expected": 24
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Iñaki Williams"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Raúl García"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Unai López"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Iker Muniain"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Yeray Álvarez"
+      }
+    ]
+  },
+  {
+    "teamID": 208,
+    "teamName": "Celta Vigo",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 23 !== 18 (hisoblangan: 3*3 + 2 + 2*3 + 1)",
+        "current": 23,
+        "expected": 18
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Iago Aspas"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Fran Beltrán"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Brais Méndez"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Denis Suárez"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Javi Galán"
+      }
+    ]
+  },
+  {
+    "teamID": 209,
+    "teamName": "Sevilla",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 20 !== 21 (hisoblangan: 3*3 + 3 + 3*3 + 0)",
+        "current": 20,
+        "expected": 21
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Youssef En-Nesyri"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Ivan Rakitić"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Lucas Ocampos"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Jules Koundé"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Diego Carlos"
+      }
+    ]
+  },
+  {
+    "teamID": 210,
+    "teamName": "Getafe",
+    "issues": [
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Enes Ünal"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Marc Cucurella"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Mauro Arambarri"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Damián Suárez"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "David Soria"
+      }
+    ]
+  },
+  {
+    "teamID": 211,
+    "teamName": "Elche",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 19 !== 16 (hisoblangan: 2*3 + 3 + 2*3 + 1)",
+        "current": 19,
+        "expected": 16
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Tete Morente"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Lucas Pérez"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Gonzalo Verdú"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Jose Ángel Esmorís Tasende"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Edgar Badia"
+      }
+    ]
+  },
+  {
+    "teamID": 212,
+    "teamName": "Alavés",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 18 !== 17 (hisoblangan: 3*3 + 2 + 1*3 + 3)",
+        "current": 18,
+        "expected": 17
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Joselu"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Luis Rioja"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Víctor Laguardia"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Fernando Pacheco"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Rubén Duarte"
+      }
+    ]
+  },
+  {
+    "teamID": 213,
+    "teamName": "Rayo Vallecano",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 18 !== 17 (hisoblangan: 3*3 + 2 + 1*3 + 3)",
+        "current": 18,
+        "expected": 17
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Raúl de Tomás"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Isi Palazón"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Alvaro García"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Stole Dimitrievski"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Fran García"
+      }
+    ]
+  },
+  {
+    "teamID": 214,
+    "teamName": "Mallorca",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 18 !== 17 (hisoblangan: 3*3 + 2 + 1*3 + 3)",
+        "current": 18,
+        "expected": 17
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Vedat Muriqi"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Antonio Raíllo"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Ivo Grbić"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Daniel Rodríguez"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Raúl de Tomás"
+      }
+    ]
+  },
+  {
+    "teamID": 215,
+    "teamName": "Real Sociedad",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 16 !== 15 (hisoblangan: 2*3 + 2 + 2*3 + 1)",
+        "current": 16,
+        "expected": 15
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Mikel Oyarzabal"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "David Silva"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Alexander Isak"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Asier Illarramendi"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Januzaj"
+      }
+    ]
+  },
+  {
+    "teamID": 220,
+    "teamName": "Valencia",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 16 !== 18 (hisoblangan: 3*3 + 2 + 2*3 + 1)",
+        "current": 16,
+        "expected": 18
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Carlos Soler"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Gonçalo Guedes"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Hugo Duro"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "José Gayà"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Jaume Doménech"
+      }
+    ]
+  },
+  {
+    "teamID": 230,
+    "teamName": "Osasuna",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 15 !== 16 (hisoblangan: 3*3 + 2 + 1*3 + 2)",
+        "current": 15,
+        "expected": 16
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Chimy Ávila"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Jonathan Calleri"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Oier Sanjurjo"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "David García"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Sergio Herrera"
+      }
+    ]
+  },
+  {
+    "teamID": 240,
+    "teamName": "Girona",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 15 !== 14 (hisoblangan: 2*3 + 3 + 1*3 + 2)",
+        "current": 15,
+        "expected": 14
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Cristian Stuani"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Portu"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Aleix García"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Santi Bueno"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Juanpe"
+      }
+    ]
+  },
+  {
+    "teamID": 270,
+    "teamName": "Real Oviedo",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 11 !== 16 (hisoblangan: 2*3 + 4 + 1*3 + 3)",
+        "current": 11,
+        "expected": 16
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Sergio Bermejo"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Diego Hernández"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "José Ángel"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Alberto Rodríguez"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Fernando Pacheco"
+      }
+    ]
+  },
+  {
+    "teamID": 271,
+    "teamName": "Levante",
+    "issues": [
+      {
+        "field": "points",
+        "issue": "Ochkolar mos kelmaydi: 9 !== 10 (hisoblangan: 2*3 + 3 + 0*3 + 1)",
+        "current": 9,
+        "expected": 10
+      },
+      {
+        "field": "TopPlayers[0].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "José Luis Morales"
+      },
+      {
+        "field": "TopPlayers[1].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Enis Bardhi"
+      },
+      {
+        "field": "TopPlayers[2].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Aitor Fernández"
+      },
+      {
+        "field": "TopPlayers[3].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Rubén Vezo"
+      },
+      {
+        "field": "TopPlayers[4].goals",
+        "issue": "\"gols\" maydoni \"goals\" bo'lishi kerak",
+        "playerName": "Nikola Vukčević"
+      }
+    ]
+  }
+]

@@ -7,8 +7,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Express Generator with Stats</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
     <link rel="manifest" href="./manifest.json" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>"
+    />
   </head>
   <body>
     <div class="container">
@@ -20,8 +24,14 @@
       <!-- Modal -->
       <!-- Modal -->
       <div id="updateScoreModal" class="modal">
-        <button type="submit" id="updateScoreSubmitBtn">💾</button>
         <div class="modal-content">
+          <button
+            type="submit"
+            id="updateScoreSubmitBtn"
+            class="update-submit-btn"
+          >
+            💾
+          </button>
           <span id="closeModal" class="close">❌</span>
           <form id="updateScoreForm">
             <div id="selectedTeamsContainer">
@@ -31,28 +41,21 @@
         </div>
       </div>
 
+      <!-- Loading Spinner -->
+      <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Jamoalar yuklanmoqda...</p>
+      </div>
+
       <!-- Custom selects -->
       <!-- Custom selects -->
-      <div class="custom-select-container">
-        <div id="teamSelect" class="custom-select">Jamoa tanlang</div>
+      <div class="custom-select-container" style="display: none">
+        <div id="teamSelect" class="custom-select"></div>
       </div>
 
       <ul id="teamDropdown" class="dropdown visible"></ul>
       <!-- Match list -->
       <div id="matchList"></div>
-      <!-- Match inputs -->
-      <div class="match-inputs">
-        <select id="couponCountSelect">
-          <option value="10">10 ta kupon</option>
-          <option value="20">20 ta kupon</option>
-          <option value="50">50 ta kupon</option>
-          <option value="100">100 ta kupon</option>
-          <option value="200">200 ta kupon</option>
-          <option value="400">400 ta kupon</option>
-          <option value="600">600 ta kupon</option>
-          <option value="600">800 ta kupon</option>
-        </select>
-      </div>
 
       <!-- Mini Stats container -->
       <div id="matchStatsContainer"></div>
@@ -67,12 +70,45 @@
 
     <script>
       if ("serviceWorker" in navigator) {
+        // Service Worker ni yangilash
         navigator.serviceWorker
-          .register("./sw.js")
-          .then(() => console.log("Service Worker registered"))
+          .register("./sw.js", { updateViaCache: "none" })
+          .then((registration) => {
+            console.log("Service Worker registered");
+
+            // Service Worker yangilanishini tekshirish
+            registration.addEventListener("updatefound", () => {
+              console.log("Service Worker yangilanishi topildi!");
+              const newWorker = registration.installing;
+              newWorker.addEventListener("statechange", () => {
+                if (newWorker.state === "activated") {
+                  console.log(
+                    "Yangi Service Worker aktiv! Sahifa qayta yuklanadi..."
+                  );
+                  // Sahifani qayta yuklash
+                  window.location.reload();
+                }
+              });
+            });
+
+            // Har 60 soniyada yangilanishni tekshirish
+            setInterval(() => {
+              registration.update();
+            }, 60000);
+          })
           .catch((err) =>
             console.error("Service Worker registration failed", err)
           );
+
+        // Eski service worker larni o'chirish
+        navigator.serviceWorker.getRegistrations().then((registrations) => {
+          registrations.forEach((reg) => {
+            if (reg.scope.includes("v1")) {
+              reg.unregister();
+              console.log("Eski Service Worker o'chirildi");
+            }
+          });
+        });
       }
     </script>
   </body>
