@@ -1,85 +1,79 @@
 <!DOCTYPE html>
 <html lang="uz">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#4caf50">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4caf50" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Express Generator with Stats</title>
-  <link rel="stylesheet" href="./style.css">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./bet-row.css">
-</head>
-<body>
-  <div class="container">
- 
-<a href="./aniqhisob.html">B  <span class="aniq1">o</span> <span class="aniq2">S</span></a>
-    <!-- Modalni ochish tugmasi -->
-    <button id="OpenModalUpdate">➕ ⚽</button>
+    <title>Express Generator with Stats</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="./manifest.json" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Express Generator</h1>
 
-    <!-- Modal -->
-    <div id="updateScoreModal" class="modal">
-      <button type="submit" id="updateScoreSubmitBtn">💾</button>
-      <div class="modal-content">
-        <span id="closeModal" class="close">❌</span>
-        <form id="updateScoreForm">
-          <div id="selectedTeamsContainer">
-            <!-- O'yinlarni yangilash uchun elementlar avtomatik tarzda qo'shiladi -->
-          </div>
-          
-        </form>
-        
+      <!-- Modalni ochish tugmasi -->
+      <button id="OpenModalUpdate">➕ ⚽</button>
+
+      <!-- Modal -->
+      <!-- Modal -->
+      <div id="updateScoreModal" class="modal">
+        <button type="submit" id="updateScoreSubmitBtn">💾</button>
+        <div class="modal-content">
+          <span id="closeModal" class="close">❌</span>
+          <form id="updateScoreForm">
+            <div id="selectedTeamsContainer">
+              <!-- O'yinlarni yangilash uchun elementlar avtomatik tarzda qo'shiladi -->
+            </div>
+          </form>
+        </div>
       </div>
+
+      <!-- Custom selects -->
+      <!-- Custom selects -->
+      <div class="custom-select-container">
+        <div id="teamSelect" class="custom-select">Jamoa tanlang</div>
+      </div>
+
+      <ul id="teamDropdown" class="dropdown visible"></ul>
+      <!-- Match list -->
+      <div id="matchList"></div>
+      <!-- Match inputs -->
+      <div class="match-inputs">
+        <select id="couponCountSelect">
+          <option value="10">10 ta kupon</option>
+          <option value="20">20 ta kupon</option>
+          <option value="50">50 ta kupon</option>
+          <option value="100">100 ta kupon</option>
+          <option value="200">200 ta kupon</option>
+          <option value="400">400 ta kupon</option>
+          <option value="600">600 ta kupon</option>
+          <option value="600">800 ta kupon</option>
+        </select>
+      </div>
+
+      <!-- Mini Stats container -->
+      <div id="matchStatsContainer"></div>
+      <!-- Kupon yaratish tugmasi -->
+      <button id="generateCouponBtn">📝 Generator</button>
+
+      <!-- Coupons container -->
+      <div id="couponsContainer"></div>
     </div>
 
-    <!-- Custom selects -->
-    <div class="custom-select-container">
-  <span class="team-emoji"><span class="cursor">|</span></span>
-  <div id="teamSelect" class="custom-select">
-    
-  </div>
-</div>
+    <script src="./main.js"></script>
 
-<ul id="teamDropdown" class="dropdown"></ul>
-
-   
-
-    <!-- Match list -->
-    <div id="matchList">
-       <!-- Match inputs -->
-    <div class="match-inputs">
-      <select id="couponCountSelect">
-  <option value="10">10</option>
-  <option value="20">20</option>
-  <option value="50">50</option>
-  <option value="100">100</option>
-  <option value="100">200</option>
-  <option value="100">300</option>
-  <option value="100">400</option>
-   <option value="100">500</option>
-</select>
-
-    </div>
-    </div>
-
-    <!-- Mini Stats container -->
-    <div id="matchStatsContainer"></div>
-<!-- Kupon yaratish tugmasi -->
-<button id="generateCouponBtn">📝 Generator</button>
-
-    <!-- Coupons container -->
-    <div id="couponsContainer"></div>
-  </div>
-
-  <script src="./app.js"></script>
-  <script src="./swich.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => console.log("Service Worker registered"))
-        .catch(err => console.error("Service Worker registration failed", err));
-    }
-  </script>
-</body>
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .register("./sw.js")
+          .then(() => console.log("Service Worker registered"))
+          .catch((err) =>
+            console.error("Service Worker registration failed", err)
+          );
+      }
+    </script>
+  </body>
 </html>

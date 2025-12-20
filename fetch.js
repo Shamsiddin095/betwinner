@@ -12,16 +12,23 @@ async function loadJSON() {
   try {
     await client.connect();
     const db = client.db(dbName);
-    const collection = db.collection("leagues");
+    const collection = db.collection("teams");
 
-    const data = JSON.parse(fs.readFileSync("./test-liga.json", "utf-8"));
+    // JSON faylni o'qish va to'g'ri formatda olish
+    const data = JSON.parse(fs.readFileSync("./public/teams.json", "utf-8"));
 
+    // Jamoalar massivini bitta hujjatga joylash
+    const leagueData = {
+      teams: data.teams // teams massivini bitta hujjat sifatida saqlaymiz
+    };
+
+    // Hozirgi ma'lumotlarni o'chirib, yangi ma'lumotni joylash
     await collection.deleteMany({});
-    await collection.insertMany(data);
+    await collection.insertOne(leagueData); // Insert bitta hujjat
 
-    console.log("Leagues JSON MongoDB ga yuklandi!");
+    console.log("teams JSON MongoDB ga yuklandi!");
   } catch (err) {
-    console.error(err);
+    console.error("Xatolik yuz berdi:", err);
   } finally {
     await client.close();
   }

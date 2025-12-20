@@ -3,7 +3,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: "Segoe UI", sans-serif;
   background: rgb(245, 255, 250);
 }
 
@@ -17,97 +17,33 @@
   max-width: 1200px; /* Maksimal kenglikni belgilash */
 }
 
-
-a{
-  position: absolute;
-  right: 10px;
-  top: 0;
-  font-size: 20px;
-  font-weight: bold;
-  color: blue;
-  cursor: pointer;
-}
-.aniq1{
-  font-size: 25px;
-  color: red;
-}
-.aniq2{
-  color: green;
-  font-size: 30px;
+/* Headline */
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
 }
 
-/* Custom select style */
-/* Custom select style */
-/* Custom select style */
+/* Custom select */
 .custom-select-container {
-  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  width: 100%;
 }
 
 .custom-select {
-  width: 100%;
-  height: 50px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid #5a4747;
+  border-radius: 6px;
+  cursor: pointer;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 10px;
-  font-size: 18px;
-  font-family: Arial, sans-serif;
-  background-color: #f5f5f5;
-  overflow: hidden;
-}
-
-.team-emoji {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333;
-  display: inline-block;
-}
-
-.cursor {
-  display: inline-block;
-  width: 10px;
-  height: 20px;
-  background-color: black;
-  margin-left: 3px;
-  opacity: 1;
-  animation: blinkAnimation 0.75s step-end infinite;
-}
-
-/* Blinking cursor animation */
-@keyframes blinkAnimation {
-  50% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-
-#OpenModalUpdate{
- border: 1px solid grey;
-  font-size: 20px;
-  cursor: pointer;
-
-
-}
-#generateCouponBtn{
-  border: none;
-  box-shadow: 5px 2px 5px 5px solid grey;
-  background: rgb(142, 142, 255);
-  color: white;
-  padding: 5px;
-  border-radius: 5px;
-  cursor: pointer;
-  
-}
-.toggleStatsBtn{
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
- 
+  gap: 8px;
+  background-color: #fff;
 }
 
 .dropdown {
@@ -121,9 +57,12 @@ a{
   overflow-y: auto;
   background-color: #fff;
   z-index: 100;
+  width: 100%;
 }
 
-
+.dropdown.hidden {
+  display: none;
+}
 
 .team-item,
 .league-title {
@@ -153,47 +92,108 @@ a{
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 15px;
-  width: 30px;
-
 }
-.couponCountSelect {
-  width: 30px;
+
+.match-inputs button,
+.match-inputs select {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  cursor: pointer;
 }
 
 /* Match list */
 .match-item {
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  margin-bottom: 10px;
-  background-color: #f9f9f9;
+  padding: 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
   position: relative;
-  justify-content: space-between;
+  overflow: hidden;
+}
 
+.match-item:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Cross-league match dizayn */
+.match-item.cross-league-match {
+  border: 2px solid #ff6b35;
+  background: linear-gradient(135deg, #fff5f0 0%, #ffffff 100%);
+  position: relative;
+}
+
+.cross-league-match::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ff6b35 0%, #f7931e 50%, #ff6b35 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.cross-league-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+  color: white;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.cross-league-badge::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.3) 0%,
+    transparent 70%
+  );
+  animation: fire-glow 2s ease-in-out infinite;
+}
+
+.cross-league-badge .fire-icon {
+  font-size: 18px;
+  animation: fire-flicker 1.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px rgba(255, 107, 53, 0.8));
+  z-index: 1;
+  position: relative;
 }
 
 .match-teams {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 10px;
-  
+}
 
-}
-/* Tugmalar */
-.removeMatchBtn{
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border: none;
-  font-size: 20px;
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  cursor: pointer;
-}
-.addMatchBtn{
-  position: absolute;
-}
 .vs-text {
   font-weight: bold;
   margin: 0 5px;
@@ -223,7 +223,50 @@ a{
 }
 
 /* Coupons */
+.coupon {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 10px;
+  background-color: #fefefe;
+}
 
+.team-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.team-win {
+  color: green;
+  font-weight: bold;
+}
+
+.team-lose {
+  color: red;
+  font-weight: bold;
+}
+
+.team-draw {
+  color: orange;
+  font-weight: bold;
+}
+
+.score-win {
+  color: green;
+  font-weight: bold;
+}
+
+.score-lose {
+  color: red;
+  font-weight: bold;
+}
+
+.score-draw {
+  color: orange;
+  font-weight: bold;
+}
 
 /* Mini stats */
 .mini-match-stats {
@@ -265,6 +308,128 @@ a{
   white-space: nowrap;
 }
 
+/* Tugmalar */
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+button:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+button:active {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-icon {
+  font-size: 18px;
+  line-height: 1;
+  z-index: 1;
+  position: relative;
+}
+
+.btn-text {
+  z-index: 1;
+  position: relative;
+}
+
+/* Match actions container */
+.match-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+/* Remove match button */
+.removeMatchBtn {
+  background: linear-gradient(135deg, #f44336, #e57373);
+  flex: 1;
+  min-width: 120px;
+}
+
+.removeMatchBtn:hover {
+  background: linear-gradient(135deg, #d32f2f, #ef5350);
+}
+
+/* Toggle stats button */
+.toggleStatsBtn {
+  background: linear-gradient(135deg, #2196f3, #64b5f6);
+  flex: 1;
+  min-width: 120px;
+}
+
+.toggleStatsBtn:hover {
+  background: linear-gradient(135deg, #1976d2, #42a5f5);
+}
+
+/* Generator button */
+#generateCouponBtn {
+  background: linear-gradient(135deg, #4caf50, #81c784);
+  width: 100%;
+  margin: 15px 0;
+  padding: 14px 20px;
+  font-size: 16px;
+}
+
+#generateCouponBtn:hover {
+  background: linear-gradient(135deg, #388e3c, #66bb6a);
+}
+
+/* Open modal button */
+#OpenModalUpdate {
+  background: linear-gradient(135deg, #ff9800, #ffb74d);
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 28px;
+  box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
+  z-index: 999;
+}
+
+#OpenModalUpdate:hover {
+  background: linear-gradient(135deg, #f57c00, #ffa726);
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: 0 10px 30px rgba(255, 152, 0, 0.5);
+}
 
 /* Selectlar */
 select {
@@ -274,7 +439,6 @@ select {
   cursor: pointer;
   background-color: #fff;
   transition: all 0.2s ease;
-  
 }
 
 select:hover {
@@ -346,53 +510,308 @@ label {
   border: 1px solid #ccc;
 }
 
+.remove-match-btn {
+  display: block; /* Tugma ko'rinishi uchun */
+  margin-top: 10px;
+  padding: 5px;
+  background-color: #f44336; /* Tugmaning qizil rangi */
+  color: white;
+  border: none;
+  cursor: pointer;
+  width: 100%; /* Kenglikni to'ldirish */
+  font-size: 14px; /* Matn hajmini o'zgartirish */
+  border-radius: 6px;
+  text-align: center;
+}
 
+.remove-match-btn:hover {
+  background-color: #34cd7b;
+}
 
 .hidden {
   display: none;
 }
 
+/* Mini stats container */
+.mini-stats-container {
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  flex-wrap: wrap;
+}
+
+.mini-stats-container.hidden {
+  display: none !important;
+}
+
+.mini-stats-container .team-mini-stats {
+  flex: 1 1 45%;
+  min-width: 250px;
+  padding: 10px;
+  background-color: #fff;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+.mini-stats-container .stats-header {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #4caf50;
+  color: #333;
+}
+
+.mini-stats-container .stats-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mini-stats-container .stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.mini-stats-container .stat-label {
+  font-size: 13px;
+  color: #666;
+  flex: 1;
+}
+
+.mini-stats-container .stat-value {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.mini-stats-container .stat-value.green {
+  color: #2e7d32;
+  background-color: #e8f5e9;
+}
+
+.mini-stats-container .stat-value.yellow {
+  color: #f57c00;
+  background-color: #fff3e0;
+}
+
+.mini-stats-container .stat-value.red {
+  color: #c62828;
+  background-color: #ffebee;
+}
+
+.mini-stats-container .points-diff {
+  flex: 1 1 100%;
+  margin-top: 10px;
+  background-color: #e3f2fd;
+  border-color: #2196f3;
+}
+
 #updateScoreBtn {
   color: rgb(254, 254, 254);
   background: rgb(36, 122, 175);
-  padding: 5px;
 }
 
 /* Modalni yashirish va ko'rsatish */
 .modal {
   display: none; /* Modal boshlanishda yashirin */
   position: fixed; /* Modalni ekran markazida joylashishini ta'minlash */
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: rgba(0, 0, 0, 0.5); /* Modal fonining shaffofligi */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6); /* Modal fonining shaffofligi */
   z-index: 1000; /* Modalni boshqa elementlardan yuqoriga qo'yish */
-  width: 100%; /* Kenglikni mobilga moslashtirish */
-  max-width: 600px; /* Maksimal kenglikni belgilash */
-  padding: 10px;
+  padding: 20px;
   box-sizing: border-box;
-  border-radius: 8px;
+  overflow-y: auto;
+  backdrop-filter: blur(4px);
 }
 
 /* Modal ichidagi tarkib */
 .modal-content {
   background-color: #ffffff;
-  padding: 10px;
-  border-radius: 8px;
+  padding: 25px;
+  border-radius: 16px;
   overflow: auto;
+  max-height: 90vh;
   display: flex;
-  padding: 5px;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: nowrap;
- 
+  flex-direction: column;
+  gap: 20px;
+  margin: 0 auto;
+  max-width: 700px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  position: relative;
+  margin-top: 40px;
 }
 
 /* Match items */
 .match-update-item {
-  display: flex;
-  justify-content: space-between; /* Jamoalarni yonma-yon joylashtirish */
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 20px;
+  background-color: #f9f9f9;
+}
+
+.match-update-header {
+  text-align: center;
   margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #4caf50;
+}
+
+.match-update-header h3 {
+  margin: 0;
+  color: #333;
+  font-size: 18px;
+}
+
+.score-section {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin: 15px 0;
+  padding: 15px;
+  background-color: #fff;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+.team-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.team-score select {
+  width: 80px;
+  padding: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+  border: 2px solid #4caf50;
+  border-radius: 6px;
+}
+
+.players-section {
+  margin-top: 15px;
+  padding: 10px;
+  background-color: #fff;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+.players-section h4 {
+  margin: 0 0 10px 0;
+  color: #4caf50;
+  font-size: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.players-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.player-input-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.player-input-row.player-blocked {
+  background-color: #ffebee;
+  border-left: 4px solid #f44336;
+  opacity: 0.7;
+}
+
+.player-input-row.player-blocked .stat-input:disabled,
+.player-input-row.player-blocked .stat-checkbox:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.blocked-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background-color: #ffcdd2;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.unblock-checkbox {
+  accent-color: #4caf50;
+}
+
+.player-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 150px;
+}
+
+.player-photo-small {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #ddd;
+}
+
+.player-stats-inputs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.stat-input-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.stat-input-group label {
+  font-size: 11px;
+  color: #666;
+  font-weight: 500;
+}
+
+.stat-input {
+  width: 50px;
+  padding: 4px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.stat-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
 }
 
 /* Team containers */
@@ -440,7 +859,7 @@ label {
 
 /* Custom arrow qo'shish */
 .score-input select::after {
-  content: '▼'; /* Pastga qarab o'q */
+  content: "▼"; /* Pastga qarab o'q */
   position: absolute;
   top: 50%;
   right: 10px;
@@ -452,59 +871,372 @@ label {
 /* Modalning yopilish tugmasi */
 #closeModal {
   position: absolute;
-  top: 2px;
-  right: 10px;
+  top: 15px;
+  right: 15px;
   cursor: pointer;
-  font-size: 20px;
-  background: none;
+  font-size: 24px;
+  background: linear-gradient(135deg, #f44336, #e57373);
+  color: #ffffff;
   font-weight: bold;
-}
-
-#updateScoreSubmitBtn {
-  font-size: 20px;
-  margin-bottom: 5px;
   border: none;
-  background: none;
-  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+  transition: all 0.3s ease;
+  z-index: 10;
 }
 
-/* Responsive */
-@media (max-width: 600px) {
-  /* Modalni mobilga moslashtirish */
+#closeModal:hover {
+  background: linear-gradient(135deg, #d32f2f, #ef5350);
+  transform: rotate(90deg) scale(1.1);
+  box-shadow: 0 6px 20px rgba(244, 67, 54, 0.4);
+}
+
+/* Update modal buttons */
+.modal #updateScoreSubmitBtn {
+  background: linear-gradient(135deg, #2196f3, #64b5f6);
+  color: #ffffff;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 12px;
+  width: calc(100% - 50px);
+  margin: 20px auto 0;
+  box-shadow: 0 6px 20px rgba(33, 150, 243, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: sticky;
+  bottom: 20px;
+  z-index: 100;
+}
+
+.modal #updateScoreSubmitBtn:hover {
+  background: linear-gradient(135deg, #1976d2, #42a5f5);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(33, 150, 243, 0.4);
+}
+
+.modal #updateScoreSubmitBtn:active {
+  transform: translateY(0);
+}
+
+#closeModal {
+  background: linear-gradient(135deg, #f44336, #e57373);
+  color: #ffffff;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  padding: 0;
+  box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+}
+
+#closeModal:hover {
+  background: linear-gradient(135deg, #d32f2f, #ef5350);
+  transform: rotate(90deg);
+}
+
+/* Fire icon animation */
+.fire-icon {
+  font-size: 18px;
+  animation: fire-flicker 1.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px rgba(255, 107, 53, 0.8));
+  z-index: 1;
+  position: relative;
+}
+
+@keyframes fire-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(1.1) rotate(2deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(0.95) rotate(-1deg);
+    opacity: 0.95;
+  }
+  75% {
+    transform: scale(1.05) rotate(1deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes fire-glow {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.1);
+    opacity: 0.5;
+  }
+}
+
+/* Custom select mobil uchun */
+.custom-select {
+  width: 100%;
+}
+
+/* Responsive dizayn */
+@media (max-width: 768px) {
+  .container {
+    width: 100%;
+    padding: 10px;
+    margin: 10px auto;
+  }
+
+  /* Custom select mobil uchun 100% kenglik */
+  .custom-select-container {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .custom-select {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px; /* iOS da zoom oldini olish uchun */
+  }
+
+  /* Dropdown mobil uchun */
+  .dropdown {
+    width: 100%;
+    max-height: 300px;
+  }
+
+  /* Match itemlar mobil uchun */
+  .match-item {
+    padding: 12px;
+  }
+
+  .match-teams {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .match-goals {
+    flex-direction: row;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 10px;
+  }
+
+  .goal-select select {
+    width: 80px;
+    padding: 10px;
+    font-size: 18px; /* iOS da zoom oldini olish uchun */
+  }
+
+  /* Buttonlar mobil uchun */
+  .match-actions {
+    flex-direction: column;
+  }
+
+  .match-actions button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    margin-bottom: 0;
+  }
+
+  #generateCouponBtn {
+    padding: 14px;
+    font-size: 16px;
+  }
+
+  #OpenModalUpdate {
+    width: 56px;
+    height: 56px;
+    bottom: 15px;
+    right: 15px;
+    font-size: 24px;
+  }
+
+  /* Selectlar mobil uchun 100% kenglik */
+  .match-inputs {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .match-inputs select {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px; /* iOS da zoom oldini olish uchun */
+  }
+
+  /* Mini stats container mobil uchun */
+  .mini-stats-container {
+    flex-direction: column;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .mini-stats-container .team-mini-stats {
+    width: 100%;
+    min-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  /* Stats header mobil uchun */
+  .mini-stats-container .stats-header {
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  .cross-league-header {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+
+  .fire-icon {
+    font-size: 18px;
+  }
+
+  /* Couponlar mobil uchun */
+  .coupon {
+    padding: 10px;
+  }
+
+  .team-row {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  /* Modal mobil uchun */
   .modal {
-    width: 95%;
-    max-width: none;
+    width: 100%;
+    padding: 10px;
   }
 
   .modal-content {
-    display: block;
+    max-height: 95vh;
+    border-radius: 12px;
+    padding: 20px 15px;
+    margin-top: 20px;
   }
 
+  .modal #updateScoreSubmitBtn {
+    width: calc(100% - 30px);
+    padding: 14px;
+    font-size: 16px;
+  }
+
+  #closeModal {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+    top: 10px;
+    right: 10px;
+  }
+
+  .match-update-item {
+    padding: 12px;
+  }
+
+  .score-section {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .team-score {
+    width: 100%;
+  }
+
+  .team-score select {
+    width: 100%;
+    max-width: 150px;
+  }
+
+  .players-section {
+    padding: 10px;
+  }
+
+  .player-input-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .player-stats-inputs {
+    width: 100%;
+    justify-content: space-around;
+  }
+
+  /* Progress bar mobil uchun */
+  .progress-bar {
+    font-size: 10px;
+    height: 16px;
+    line-height: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 24px;
+    margin-bottom: 15px;
+  }
+
+  .custom-select {
+    padding: 14px;
+  }
+
+  .match-teams b {
+    font-size: 14px;
+  }
+
+  .vs-text {
+    font-size: 12px;
+  }
+
+  .team-logo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .mini-stats-container .stat-label {
+    font-size: 12px;
+  }
+
+  .mini-stats-container .stat-value {
+    font-size: 13px;
+  }
+
+  .cross-league-header {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .fire-icon {
+    font-size: 16px;
+  }
+}
+
+/* Modalni mobilga moslashtirish */
+@media (max-width: 600px) {
   .team-container {
-    flex: 1 1 45%; /* Jamoalar uchun kenglik */
-    min-width: 100px;
-    margin-bottom: 0;
+    flex: 1 1 100%;
+    min-width: 100%;
+    margin-bottom: 10px;
   }
 
   .score-input {
     justify-content: space-between;
-    width: auto;
-    gap: 10px;
-  }
-
-  .team-mini-stats {
     width: 100%;
-  }
-
-  .progress-bar {
-    font-size: 11px;
-  }
-  .container {
-    width: 100%;
-    padding: 15px;
-  }
-   .match-inputs {
-    flex-direction: column;
     gap: 10px;
   }
 }
