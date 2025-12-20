@@ -5,7 +5,8 @@
     { "src": "public/**/*", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "/api/$1.js" },
+    { "src": "/api/teams", "dest": "/api/teams.js" },
+    { "src": "/api/updateAll", "dest": "/api/updateAll.js" },
     { "src": "/(.*)", "dest": "/public/$1" }
   ]
 }

@@ -13,7 +13,8 @@ async function loadTeams(forceFromServer = false) {
     const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 soniya timeout
 
     // Vercel environment uchun API URL
-    const apiUrl = window.location.origin + "/api/teams";
+  const apiUrl = "/api/teams";  // noto'g'ri URLni tuzatish
+
     const res = await fetch(apiUrl, {
       cache: "no-store",
       signal: controller.signal,
@@ -55,7 +56,7 @@ async function loadTeams(forceFromServer = false) {
 
     // TEST: Local JSON yuklashni comment qildik
     // Faqat test uchun - agar server ishlamasa, local JSON dan yuklash
-    /*
+    
     try {
       const response = await fetch("./teams.json", { cache: "no-store" });
       if (!response.ok) {
@@ -75,7 +76,7 @@ async function loadTeams(forceFromServer = false) {
     } catch (localErr) {
       console.error("Local JSON yuklanmadi:", localErr);
     }
-    */
+    
 
     // Agar server ishlamasa, bo'sh array qaytarish
     console.error("❌ Server ishlamayapti va local JSON comment qilingan!");
@@ -1814,7 +1815,7 @@ document
     try {
       // Bir nechta o'yinni yangilash uchun POST so'rovi yuborish
       // Vercel environment uchun API URL
-      const apiUrl = window.location.origin + "/api/updateAll";
+      const apiUrl =  "/api/updateAll";
       const res = await fetch(apiUrl, {
         method: "POST",
         headers: {
