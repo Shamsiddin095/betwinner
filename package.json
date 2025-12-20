@@ -1,12 +1,12 @@
 {
-  "name": "express-generator-api",
+  "name": "football-express",
   "version": "1.0.0",
   "description": "Express server for football express generator",
-  "main": "api/leagues.js",
+  "main": "/",
   "type": "module",
   "scripts": {
-    "start": "node api/sleagues.js",
-    "dev": "nodemon api/leagues.js"
+    "start": "node api/server.js",
+    "dev": "nodemon api/server.js"
   },
   "keywords": [
     "express",
