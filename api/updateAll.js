@@ -227,6 +227,21 @@ export default async function handler(req, res) {
 
   const uri = process.env.MONGO_URI;
   const dbName = process.env.DB_NAME;
+
+  // Environment variables tekshiruvi
+  if (!uri || !dbName) {
+    console.error("Environment variables topilmadi:", {
+      MONGO_URI: uri ? "mavjud" : "yo'q",
+      DB_NAME: dbName ? "mavjud" : "yo'q",
+    });
+    return res.status(500).json({
+      message:
+        "Server konfiguratsiyasi noto'g'ri: MongoDB environment variables topilmadi",
+      error:
+        "MONGO_URI va DB_NAME environment variables Vercel dashboard da o'rnatilishi kerak",
+    });
+  }
+
   const client = new MongoClient(uri);
 
   try {
