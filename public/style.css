@@ -236,25 +236,51 @@ h1 {
 .custom-select {
   flex: 1;
   min-width: 250px;
-  padding: 14px 18px;
-  border: 3px solid #000000;
-  border-radius: 12px;
+  padding: 16px 20px;
+  border: none;
+  border-radius: 16px;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+  gap: 12px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
   font-weight: 600;
   color: #000000;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.custom-select::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 235, 59, 0.15),
+    transparent
+  );
+  transition: left 0.5s ease;
 }
 
 .custom-select:hover {
-  border-color: #ffeb3b;
-  background: linear-gradient(135deg, #ffffff 0%, #fff9c4 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(135deg, #fff9c4 0%, #ffeb3b 100%);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(255, 235, 59, 0.3);
+}
+
+.custom-select:hover::before {
+  left: 100%;
+}
+
+.custom-select:active {
+  transform: translateY(-1px) scale(0.98);
+  box-shadow: 0 4px 12px rgba(255, 235, 59, 0.25);
 }
 
 .custom-select:empty::before {
@@ -266,43 +292,89 @@ h1 {
 .dropdown {
   position: relative;
   list-style: none;
-  padding: 10px;
-  margin-top: 10px;
-  border: 3px solid #000000;
-  border-radius: 12px;
-  max-height: 300px;
+  padding: 12px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 20px;
+  max-height: 400px;
   overflow-y: auto;
-  background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+  overflow-x: hidden;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
   z-index: 100;
   width: 100%;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
 }
 
 .dropdown.hidden {
   display: none;
 }
 
+/* Custom scrollbar for dropdown */
+.dropdown::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dropdown::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+}
+
+.dropdown::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #ffeb3b 0%, #fdd835 100%);
+  border-radius: 10px;
+}
+
+.dropdown::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #fdd835 0%, #ffeb3b 100%);
+}
+
 .team-item,
 .league-title {
-  padding: 12px 15px;
+  padding: 16px 18px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   cursor: pointer;
-  border-radius: 8px;
-  margin-bottom: 4px;
-  transition: all 0.2s ease;
-  border-left: 3px solid transparent;
+  border-radius: 14px;
+  margin-bottom: 8px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: none;
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.team-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 235, 59, 0.2),
+    transparent
+  );
+  transition: left 0.5s ease;
+}
+
+.team-item:hover::before {
+  left: 100%;
 }
 
 .league-title {
-  background: linear-gradient(135deg, #000000 0%, #424242 100%);
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
   color: #ffeb3b;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  border-left: 4px solid #ffeb3b;
-  margin-top: 8px;
+  letter-spacing: 1.5px;
+  margin-top: 12px;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: none;
 }
 
 .league-title:first-child {
@@ -310,19 +382,41 @@ h1 {
 }
 
 .team-item:hover {
-  background: linear-gradient(135deg, #ffeb3b 0%, #fff9c4 100%);
+  background: linear-gradient(135deg, #fff9c4 0%, #ffeb3b 100%);
   color: #000000;
-  border-left: 4px solid #000000;
   font-weight: 600;
-  transform: translateX(5px);
+  transform: translateX(8px) scale(1.02);
+  box-shadow: 0 6px 20px rgba(255, 235, 59, 0.4);
+}
+
+.team-item:active {
+  transform: translateX(4px) scale(0.98);
+  box-shadow: 0 2px 8px rgba(255, 235, 59, 0.3);
+}
+
+/* Mobile touch feedback */
+.team-item:active,
+.team-item:focus-visible {
+  outline: none;
+  background: linear-gradient(135deg, #fff9c4 0%, #ffeb3b 100%);
 }
 
 .team-logo,
 .league-logo {
-  width: 25px;
-  height: 25px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   border-radius: 50%;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  padding: 2px;
+}
+
+.team-item:hover .team-logo {
+  transform: scale(1.15) rotate(5deg);
+  box-shadow: 0 4px 12px rgba(255, 235, 59, 0.5);
+  border: 2px solid #ffeb3b;
 }
 
 /* Match inputs */
@@ -751,109 +845,254 @@ h1 {
 /* Coupons */
 /* ================= COUPONS INFO HEADER ================= */
 .coupons-info-header {
-  background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
-  border: 3px solid #000000;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 25px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border: none;
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 30px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
   text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.coupons-info-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #ffeb3b 0%, #fdd835 50%, #ffeb3b 100%);
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
 }
 
 .coupons-count-badge {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   background: linear-gradient(135deg, #ffeb3b 0%, #fdd835 100%);
-  padding: 12px 24px;
-  border-radius: 25px;
+  padding: 16px 32px;
+  border-radius: 50px;
   border: 3px solid #000000;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  margin-bottom: 15px;
+  box-shadow: 0 6px 20px rgba(255, 235, 59, 0.4);
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+.coupons-count-badge::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.4) 0%,
+    transparent 70%
+  );
+  animation: rotate 3s linear infinite;
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .coupons-count-number {
-  font-size: 32px;
+  font-size: 42px;
   font-weight: 900;
   color: #000000;
-  text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.5);
+  text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.6);
+  position: relative;
+  z-index: 1;
+  letter-spacing: -1px;
 }
 
 .coupons-count-label {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 800;
   color: #000000;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
+  position: relative;
+  z-index: 1;
 }
 
 .coupons-warning {
   background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
   border: 2px solid #f39c12;
-  border-radius: 8px;
-  padding: 12px 20px;
+  border-radius: 12px;
+  padding: 14px 24px;
   color: #856404;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
-  margin-top: 10px;
+  margin-top: 12px;
   display: inline-block;
+  box-shadow: 0 4px 12px rgba(243, 156, 18, 0.2);
+  position: relative;
+  z-index: 1;
 }
 
 .coupons-success {
   background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
   border: 2px solid #28a745;
-  border-radius: 8px;
-  padding: 12px 20px;
+  border-radius: 12px;
+  padding: 14px 24px;
   color: #155724;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
-  margin-top: 10px;
+  margin-top: 12px;
   display: inline-block;
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.2);
+  position: relative;
+  z-index: 1;
 }
 
 .coupon {
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  padding: 8px;
-  margin-bottom: 10px;
-  background-color: #fefefe;
+  border: none;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.coupon::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ffeb3b 0%, #fdd835 50%, #ffeb3b 100%);
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.coupon:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.coupon h3 {
+  margin: 0 0 12px 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #000000;
+  text-align: center;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #ffeb3b 0%, #fdd835 100%);
+  border-radius: 12px;
+  border: 2px solid #000000;
+  box-shadow: 0 2px 8px rgba(255, 235, 59, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .team-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-bottom: 4px;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+  transition: all 0.2s ease;
+}
+
+.team-row:hover {
+  background: linear-gradient(135deg, #fff9c4 0%, #ffffff 100%);
+  border-color: #ffeb3b;
+  transform: translateX(4px);
+}
+
+.team-row .team-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #ffffff;
+  padding: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.team-row span {
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.team-row strong {
+  font-size: 18px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+  border: 2px solid #000000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+  min-width: 60px;
+  text-align: center;
 }
 
 .team-win {
-  color: green;
-  font-weight: bold;
+  color: #2e7d32;
+  font-weight: 700;
 }
 
 .team-lose {
-  color: red;
-  font-weight: bold;
+  color: #c62828;
+  font-weight: 700;
 }
 
 .team-draw {
-  color: orange;
-  font-weight: bold;
+  color: #ef6c00;
+  font-weight: 700;
 }
 
 .score-win {
-  color: green;
-  font-weight: bold;
+  color: #2e7d32;
+  background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%) !important;
+  border-color: #2e7d32 !important;
 }
 
 .score-lose {
-  color: red;
-  font-weight: bold;
+  color: #c62828;
+  background: linear-gradient(135deg, #ffcdd2 0%, #ef9a9a 100%) !important;
+  border-color: #c62828 !important;
 }
 
 .score-draw {
-  color: orange;
-  font-weight: bold;
+  color: #ef6c00;
+  background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%) !important;
+  border-color: #ef6c00 !important;
 }
 
 /* Mini stats */
@@ -958,10 +1197,11 @@ button:active {
 /* Match actions container */
 .match-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   gap: 8px;
   margin-top: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 /* Remove match button */
@@ -970,17 +1210,17 @@ button:active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border: 2px solid #000000;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 700;
+  gap: 4px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: 0.3px;
   min-width: auto;
   flex: 0 0 auto;
 }
@@ -997,11 +1237,11 @@ button:active {
 }
 
 .removeMatchBtn .btn-icon {
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .removeMatchBtn .btn-text {
-  font-size: 12px;
+  font-size: 10px;
 }
 
 /* Toggle stats button */
@@ -1017,42 +1257,90 @@ button:active {
 }
 
 .toggleStatsBtn .btn-icon {
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .toggleStatsBtn .btn-text {
-  font-size: 12px;
+  font-size: 10px;
+}
+
+/* Coupons container */
+#couponsContainer {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
 }
 
 /* Generator button */
 #generateCouponBtn {
   background: linear-gradient(135deg, #000000 0%, #424242 50%, #ffeb3b 100%);
   width: auto;
-  min-width: 250px;
-  max-width: 400px;
+  min-width: 280px;
+  max-width: 450px;
   margin: 30px auto;
-  padding: 16px 40px;
-  font-size: 18px;
-  font-weight: 700;
+  padding: 18px 48px;
+  font-size: 20px;
+  font-weight: 800;
   color: #ffffff;
   border: 3px solid #000000;
   border-radius: 50px;
   display: block;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s ease;
+  letter-spacing: 2px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+#generateCouponBtn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transition: left 0.5s ease;
 }
 
 #generateCouponBtn:hover {
-  background: linear-gradient(135deg, #ffeb3b 0%, #424242 50%, #000000 100%);
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(135deg, #ffeb3b 0%, #fdd835 50%, #000000 100%);
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 12px 32px rgba(255, 235, 59, 0.5);
   border-color: #ffeb3b;
 }
 
+#generateCouponBtn:hover::before {
+  left: 100%;
+}
+
 #generateCouponBtn:active {
-  transform: translateY(-1px) scale(1.02);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 20px rgba(255, 235, 59, 0.4);
+}
+
+#generateCouponBtn:hover {
+  background: linear-gradient(135deg, #ffeb3b 0%, #fdd835 50%, #000000 100%);
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 12px 32px rgba(255, 235, 59, 0.5);
+  border-color: #ffeb3b;
+}
+
+#generateCouponBtn:hover::before {
+  left: 100%;
+}
+
+#generateCouponBtn:active {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 20px rgba(255, 235, 59, 0.4);
 }
 
 /* Open modal button */
@@ -1777,6 +2065,63 @@ label {
 }
 
 /* Match items */
+/* Match date input container */
+.match-date-input-container {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 12px;
+  border: 2px solid #e0e0e0;
+}
+
+.match-date-label {
+  display: block;
+  font-weight: 600;
+  font-size: 16px;
+  color: #333;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.match-date-input {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 16px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  text-align: center;
+  transition: all 0.3s ease;
+  background-color: #ffffff;
+  color: #333;
+  font-weight: 500;
+}
+
+.match-date-input:focus {
+  outline: none;
+  border-color: #4caf50;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+.match-date-input.date-input-error {
+  border-color: #f44336;
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.match-date-input.date-input-error:focus {
+  border-color: #f44336;
+  box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.1);
+}
+
+.match-date-error {
+  display: none;
+  color: #f44336;
+  font-size: 14px;
+  margin-top: 8px;
+  text-align: center;
+  font-weight: 500;
+}
+
 .match-update-item {
   border: 2px solid #ddd;
   border-radius: 8px;
@@ -2221,7 +2566,24 @@ label {
   /* Dropdown mobil uchun */
   .dropdown {
     width: 100%;
-    max-height: 300px;
+    max-height: 350px;
+    padding: 10px;
+    border-radius: 16px;
+  }
+
+  .team-item {
+    padding: 14px 16px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+  }
+
+  .team-item:hover {
+    transform: translateX(4px) scale(1.01);
+  }
+
+  .team-logo {
+    width: 28px;
+    height: 28px;
   }
 
   /* Match itemlar mobil uchun */
@@ -2231,28 +2593,37 @@ label {
 
   .match-teams {
     flex-direction: row;
-    gap: 8px;
-    padding: 10px;
+    gap: 4px;
+    padding: 8px;
     align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    width: 100%;
   }
 
   .match-teams .team-wrapper {
-    gap: 4px;
-    flex: 0 0 auto;
-    min-width: 60px;
+    flex-direction: row;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 35%;
+    align-items: center;
   }
 
   .match-teams .team-logo {
-    width: 38px;
-    height: 38px;
-    padding: 3px;
+    width: 28px;
+    height: 28px;
+    padding: 2px;
+    flex-shrink: 0;
   }
 
   .match-teams b {
-    font-size: 12px;
-    max-width: 90px;
+    font-size: 11px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
   }
 
   .vs-text {
@@ -2268,20 +2639,30 @@ label {
   }
 
   .match-teams .match-goals {
-    gap: 8px;
+    gap: 4px;
     padding: 0;
     margin: 0;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .match-teams .score-separator {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 2px;
   }
 
   .goal-select select {
-    padding: 5px 8px;
-    font-size: 18px;
-    min-width: 50px;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
+    padding: 4px 2px;
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 35px;
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
     background: #f8f9fa;
-    border: 2px solid #e0e0e0;
+    border: 1px solid #e0e0e0;
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
@@ -2340,26 +2721,27 @@ label {
   }
 
   .match-actions {
-    justify-content: center;
-    gap: 6px;
-    margin-top: 10px;
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: 8px;
   }
 
   .removeMatchBtn,
   .toggleStatsBtn {
-    padding: 6px 12px;
-    font-size: 11px;
-    gap: 4px;
+    padding: 5px 10px;
+    font-size: 10px;
+    gap: 3px;
+    border-radius: 10px;
   }
 
   .removeMatchBtn .btn-text,
   .toggleStatsBtn .btn-text {
-    font-size: 10px;
+    font-size: 9px;
   }
 
   .removeMatchBtn .btn-icon,
   .toggleStatsBtn .btn-icon {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .match-goals {
@@ -2411,14 +2793,28 @@ label {
 
   /* Buttonlar mobil uchun */
   .match-actions {
-    flex-direction: column;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: 6px;
   }
 
   .match-actions button {
-    width: 100%;
-    padding: 12px;
-    font-size: 16px;
+    width: auto;
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    font-size: 9px;
     margin-bottom: 0;
+    border-radius: 8px;
+    gap: 2px;
+  }
+
+  .match-actions .btn-text {
+    font-size: 8px;
+  }
+
+  .match-actions .btn-icon {
+    font-size: 10px;
   }
 
   #generateCouponBtn {
@@ -2569,42 +2965,75 @@ label {
   }
 
   /* Coupons info header mobil */
+  #couponsContainer {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
   .coupons-info-header {
-    padding: 15px;
+    padding: 18px;
     margin-bottom: 20px;
+    border-radius: 16px;
   }
 
   .coupons-count-badge {
-    padding: 10px 18px;
+    padding: 12px 20px;
     gap: 8px;
-    flex-direction: column;
+    flex-direction: row;
   }
 
   .coupons-count-number {
-    font-size: 24px;
+    font-size: 32px;
   }
 
   .coupons-count-label {
-    font-size: 14px;
+    font-size: 16px;
+    letter-spacing: 1px;
   }
 
   .coupons-warning,
   .coupons-success {
     font-size: 14px;
-    padding: 10px 15px;
+    padding: 12px 16px;
     display: block;
     width: 100%;
+    border-radius: 10px;
   }
 
   /* Couponlar mobil uchun */
   .coupon {
-    padding: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+  }
+
+  .coupon h3 {
+    font-size: 16px;
+    padding: 6px 12px;
+    margin-bottom: 10px;
   }
 
   .team-row {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+
+  .team-row .team-logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .team-row span {
+    font-size: 12px;
+  }
+
+  .team-row strong {
+    font-size: 16px;
+    padding: 3px 10px;
+    min-width: 50px;
   }
 
   /* Modal mobil uchun */
@@ -2684,8 +3113,70 @@ label {
     padding: 14px;
   }
 
+  /* Dropdown kichik ekranlar uchun */
+  .dropdown {
+    max-height: 300px;
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .team-item {
+    padding: 12px 14px;
+    margin-bottom: 5px;
+    border-radius: 10px;
+    gap: 10px;
+  }
+
+  .team-item:hover {
+    transform: translateX(3px) scale(1.005);
+  }
+
+  .team-logo {
+    width: 26px;
+    height: 26px;
+  }
+
+  .league-title {
+    padding: 12px 14px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .match-teams {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .match-teams .team-wrapper {
+    flex-direction: row;
+    gap: 4px;
+    max-width: 32%;
+  }
+
+  .match-teams .team-logo {
+    width: 24px;
+    height: 24px;
+  }
+
   .match-teams b {
-    font-size: 14px;
+    font-size: 10px;
+  }
+
+  .match-teams .match-goals {
+    gap: 3px;
+  }
+
+  .match-teams .goal-select select {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    font-size: 12px;
+    padding: 2px;
+  }
+
+  .match-teams .score-separator {
+    font-size: 12px;
+    margin: 0 1px;
   }
 
   .vs-text {

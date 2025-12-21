@@ -4,19 +4,6 @@ import { MongoClient } from "mongodb";
 async function getTeams() {
   const uri = process.env.MONGO_URI;
   const dbName = process.env.DB_NAME;
-
-  // Environment variables tekshiruvi
-  if (!uri || !dbName) {
-    const error = new Error(
-      "MONGO_URI va DB_NAME environment variables topilmadi. Vercel dashboard da o'rnatilishi kerak."
-    );
-    console.error("Environment variables topilmadi:", {
-      MONGO_URI: uri ? "mavjud" : "yo'q",
-      DB_NAME: dbName ? "mavjud" : "yo'q",
-    });
-    throw error;
-  }
-
   const client = new MongoClient(uri);
 
   try {

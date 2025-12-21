@@ -273,13 +273,19 @@ export default async function handler(req, res) {
     });
     const newMatchday = maxMatchday + 1;
 
-    // Joriy sana
-    const today = new Date();
-    const matchDate = `${today.getDate().toString().padStart(2, "0")}.${(
-      today.getMonth() + 1
-    )
-      .toString()
-      .padStart(2, "0")}.${today.getFullYear()}`;
+    // Sana - agar clientdan kelgan bo'lsa, uni ishlatish, aks holda joriy sana
+    let matchDate;
+    if (req.body.matchDate) {
+      matchDate = req.body.matchDate;
+    } else {
+      // Fallback: joriy sana
+      const today = new Date();
+      matchDate = `${today.getDate().toString().padStart(2, "0")}.${(
+        today.getMonth() + 1
+      )
+        .toString()
+        .padStart(2, "0")}.${today.getFullYear()}`;
+    }
 
     // Har bir o'yinni qayta ishlash
     for (const matchData of matches) {

@@ -12,8 +12,8 @@ async function loadTeams(forceFromServer = false) {
   const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 soniya timeout
 
   try {
-    // Vercel environment uchun API URL
-    const apiUrl = "/api/teams"; // noto'g'ri URLni tuzatish
+    // API URL - nisbiy URL ishlatamiz (localhost va production uchun ishlaydi)
+    const apiUrl = "/api/teams";
 
     const res = await fetch(apiUrl, {
       cache: "no-store",
@@ -2848,21 +2848,73 @@ document
       return;
     }
 
+    // Sana validatsiyasi submit vaqtida
+    const matchDateInput = document.getElementById("matchDateInput");
+    const matchDateError = document.getElementById("matchDateError");
+    const inputValue = matchDateInput?.value.trim() || "";
+
+    if (!inputValue) {
+      alert("Iltimos, o'yin sanasini kiriting.");
+      matchDateInput?.focus();
+      return;
+    }
+
+    const datePattern = /^(\d{2})\.(\d{2})\.(\d{4})$/;
+    if (!datePattern.test(inputValue)) {
+      alert("Sana formati noto'g'ri. Iltimos, DD.MM.YYYY formatida kiriting.");
+      matchDateInput?.focus();
+      return;
+    }
+
+    // Sana qiymatlarini tekshirish
+    const [, day, month, year] = inputValue.match(datePattern);
+    const inputDate = new Date(
+      parseInt(year),
+      parseInt(month) - 1,
+      parseInt(day)
+    );
+    const todayDate = new Date();
+    todayDate.setHours(0, 0, 0, 0);
+
+    // To'g'ri sana ekanligini tekshirish
+    if (
+      inputDate.getDate() !== parseInt(day) ||
+      inputDate.getMonth() !== parseInt(month) - 1 ||
+      inputDate.getFullYear() !== parseInt(year)
+    ) {
+      alert("Sana noto'g'ri kiritilgan. Iltimos, to'g'ri sanani kiriting.");
+      matchDateInput?.focus();
+      return;
+    }
+
+    // Kelajakdagi sana tekshiruvi
+    if (inputDate > todayDate) {
+      alert(
+        "Sana kelajakda bo'lishi mumkin emas. Iltimos, hozirgi yoki o'tgan sanani kiriting."
+      );
+      matchDateInput?.focus();
+      return;
+    }
+
+    // Sana qiymatini matches ga qo'shish
+    const matchDate = inputValue;
+
     try {
       // Bir nechta o'yinni yangilash uchun POST so'rovi yuborish
-      // Vercel environment uchun API URL
+      // API URL - nisbiy URL ishlatamiz (localhost va production uchun ishlaydi)
       const apiUrl = "/api/updateAll";
       console.log("Update so'rovi yuborilmoqda:", {
         url: apiUrl,
         matchesCount: updatedMatches.length,
         matches: updatedMatches.map((m) => `${m.homeTeam} vs ${m.awayTeam}`),
+        matchDate: matchDate,
       });
       const res = await fetch(apiUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ matches: updatedMatches }),
+        body: JSON.stringify({ matches: updatedMatches, matchDate: matchDate }),
       });
 
       if (!res.ok) {
@@ -3097,6 +3149,105 @@ document
     }
 
     updateForm.innerHTML = ""; // Modalni tozalash
+
+    // Hozirgi sanani default qiymat sifatida olish (DD.MM.YYYY formatida)
+    const today = new Date();
+    const defaultDate = `${today.getDate().toString().padStart(2, "0")}.${(
+      today.getMonth() + 1
+    )
+      .toString()
+      .padStart(2, "0")}.${today.getFullYear()}`;
+
+    // Sana input qo'shish
+    const dateInputContainer = document.createElement("div");
+    dateInputContainer.className = "match-date-input-container";
+    dateInputContainer.innerHTML = `
+      <label for="matchDateInput" class="match-date-label">
+        📅 O'yin sanasi (DD.MM.YYYY)
+      </label>
+      <input 
+        type="text" 
+        id="matchDateInput" 
+        name="matchDate" 
+        class="match-date-input" 
+        value="${defaultDate}"
+        placeholder="DD.MM.YYYY"
+        pattern="\\d{2}\\.\\d{2}\\.\\d{4}"
+        required
+      />
+      <span id="matchDateError" class="match-date-error"></span>
+    `;
+    updateForm.appendChild(dateInputContainer);
+
+    // Sana validatsiyasi
+    const matchDateInput = document.getElementById("matchDateInput");
+    const matchDateError = document.getElementById("matchDateError");
+
+    matchDateInput.addEventListener("input", function (e) {
+      const inputValue = e.target.value.trim();
+      const datePattern = /^(\d{2})\.(\d{2})\.(\d{4})$/;
+
+      // Sana formatini tekshirish
+      if (!datePattern.test(inputValue)) {
+        if (inputValue.length > 0) {
+          e.target.classList.add("date-input-error");
+          matchDateError.textContent = "Sana formati noto'g'ri (DD.MM.YYYY)";
+          matchDateError.style.display = "block";
+        } else {
+          e.target.classList.remove("date-input-error");
+          matchDateError.style.display = "none";
+        }
+        return;
+      }
+
+      // Sana qiymatlarini tekshirish
+      const [, day, month, year] = inputValue.match(datePattern);
+      const inputDate = new Date(
+        parseInt(year),
+        parseInt(month) - 1,
+        parseInt(day)
+      );
+      const todayDate = new Date();
+      todayDate.setHours(0, 0, 0, 0);
+
+      // To'g'ri sana ekanligini tekshirish
+      if (
+        inputDate.getDate() !== parseInt(day) ||
+        inputDate.getMonth() !== parseInt(month) - 1 ||
+        inputDate.getFullYear() !== parseInt(year)
+      ) {
+        e.target.classList.add("date-input-error");
+        matchDateError.textContent = "Sana noto'g'ri kiritilgan";
+        matchDateError.style.display = "block";
+        return;
+      }
+
+      // Kelajakdagi sana tekshiruvi
+      if (inputDate > todayDate) {
+        e.target.classList.add("date-input-error");
+        matchDateError.textContent = "Sana kelajakda bo'lishi mumkin emas";
+        matchDateError.style.display = "block";
+      } else {
+        e.target.classList.remove("date-input-error");
+        matchDateError.style.display = "none";
+      }
+    });
+
+    // Formatlash (DD.MM.YYYY)
+    matchDateInput.addEventListener("keyup", function (e) {
+      let value = e.target.value.replace(/\D/g, ""); // Faqat raqamlarni qoldirish
+      if (value.length > 8) value = value.slice(0, 8);
+
+      let formatted = "";
+      for (let i = 0; i < value.length; i++) {
+        if (i === 2 || i === 4) formatted += ".";
+        formatted += value[i];
+      }
+
+      if (formatted !== e.target.value) {
+        e.target.value = formatted;
+      }
+    });
 
     console.log("🔍 Modal ochilganda matches soni:", matches.length);
     console.log("🔍 Matches:", matches);
