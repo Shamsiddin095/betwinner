@@ -3154,9 +3154,23 @@ async function showRegistrationModal() {
           let errorMessage = "Noma'lum xatolik";
           try {
             const errorText = await response.text();
+            console.log("Error response text:", errorText);
+
             if (errorText) {
-              const errorData = JSON.parse(errorText);
-              errorMessage = errorData.message || errorMessage;
+              // JSON formatida bo'lishi mumkinligini tekshirish
+              if (errorText.trim().startsWith("{")) {
+                try {
+                  const errorData = JSON.parse(errorText);
+                  errorMessage =
+                    errorData.message || errorData.error || errorMessage;
+                } catch (jsonError) {
+                  // JSON emas, oddiy text
+                  errorMessage = errorText.substring(0, 200); // Birinchi 200 belgi
+                }
+              } else {
+                // Oddiy text formatida
+                errorMessage = errorText.substring(0, 200); // Birinchi 200 belgi
+              }
             }
           } catch (parseError) {
             console.error("Error response parsing xatolik:", parseError);

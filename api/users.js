@@ -1,5 +1,4 @@
 import { MongoClient } from "mongodb";
-import fetch from "node-fetch";
 
 // Environment variables tekshiruvi
 const uri = process.env.MONGO_URI;
@@ -121,8 +120,7 @@ function formatCouponMessage(coupon, savedDate, updatedMatches = null) {
     // Agar match natijasi chiqqan bo'lsa
     if (match.result !== null && updatedMatches) {
       const updatedMatch = updatedMatches.find(
-        (um) =>
-          um.homeTeam === match.homeTeam && um.awayTeam === match.awayTeam
+        (um) => um.homeTeam === match.homeTeam && um.awayTeam === match.awayTeam
       );
       if (updatedMatch) {
         message += `🎯 Aniq hisob: <b>${updatedMatch.homeGoals} : ${updatedMatch.awayGoals}</b>\n`;
@@ -183,9 +181,9 @@ export default async function handler(req, res) {
     });
   }
 
-  const client = new MongoClient(uri);
-
+  let client;
   try {
+    client = new MongoClient(uri);
     await client.connect();
     const db = client.db(dbName);
     const usersCollection = db.collection("users");
@@ -314,7 +312,10 @@ export default async function handler(req, res) {
               // Message ID ni kupon obyektiga qo'shish
               newCoupon.telegramMessageId = messageId;
               await usersCollection.updateOne(
-                { chatId: chatId.toString(), "coupons.couponId": newCoupon.couponId },
+                {
+                  chatId: chatId.toString(),
+                  "coupons.couponId": newCoupon.couponId,
+                },
                 { $set: { "coupons.$.telegramMessageId": messageId } }
               );
               console.log(
@@ -405,11 +406,20 @@ export default async function handler(req, res) {
     return res.status(405).json({ message: "Method not allowed" });
   } catch (error) {
     console.error("Users API xatolik:", error);
-    return res.status(500).json({
-      message: "Server xatolik",
-      error: error.message,
-    });
+    // Har doim JSON formatida javob qaytarish
+    if (!res.headersSent) {
+      return res.status(500).json({
+        message: "Server xatolik",
+        error: error.message || "Noma'lum xatolik",
+      });
+    }
   } finally {
-    await client.close();
+    if (client) {
+      try {
+        await client.close();
+      } catch (closeError) {
+        console.error("MongoDB client yopishda xatolik:", closeError);
+      }
+    }
   }
 }
