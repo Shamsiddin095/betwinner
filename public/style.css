@@ -956,6 +956,105 @@ h1 {
   z-index: 1;
 }
 
+/* Save coupons button */
+.save-coupons-btn {
+  margin-top: 15px;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2196f3 0%, #64b5f6 100%);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 16px rgba(33, 150, 243, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.save-coupons-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transition: left 0.5s ease;
+}
+
+.save-coupons-btn:hover {
+  background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+}
+
+.save-coupons-btn:hover::before {
+  left: 100%;
+}
+
+.save-coupons-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.save-coupons-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Registration Modal Styles */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #2196f3;
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+}
+
+.form-group small {
+  display: block;
+  margin-top: 5px;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+#registrationModal .modal-content {
+  max-width: 500px;
+}
+
+#registrationModal .modal-content h2 {
+  margin-bottom: 10px;
+  color: #333;
+}
+
 .coupon {
   border: none;
   border-radius: 16px;
@@ -994,8 +1093,15 @@ h1 {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
+.coupon-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
 .coupon h3 {
-  margin: 0 0 12px 0;
+  margin: 0;
   font-size: 18px;
   font-weight: 800;
   color: #000000;
@@ -1007,6 +1113,98 @@ h1 {
   box-shadow: 0 2px 8px rgba(255, 235, 59, 0.3);
   text-transform: uppercase;
   letter-spacing: 1px;
+  flex: 1;
+}
+
+.coupon-checkbox {
+  position: relative;
+  margin-left: 12px;
+}
+
+.coupon-select-checkbox {
+  display: none;
+}
+
+.coupon-checkbox-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid #000000;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 24px;
+  font-weight: 900;
+  color: transparent;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.coupon-select-checkbox:checked + .coupon-checkbox-label {
+  background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+  border-color: #2e7d32;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+  transform: scale(1.1);
+}
+
+.coupon-checkbox-label:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.coupon-selected {
+  border: 3px solid #4caf50;
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+}
+
+.coupon-id-display {
+  font-size: 11px;
+  color: #666666;
+  text-align: center;
+  margin-bottom: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  font-family: "Courier New", monospace;
+}
+
+/* User info display */
+.user-info {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-radius: 12px;
+  padding: 12px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 2px solid #e0e0e0;
+}
+
+.user-info-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.user-icon {
+  font-size: 24px;
+}
+
+.user-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.user-chat-id {
+  font-size: 12px;
+  color: #666666;
+  font-family: "Courier New", monospace;
+  background: #f0f0f0;
+  padding: 4px 8px;
+  border-radius: 6px;
 }
 
 .team-row {

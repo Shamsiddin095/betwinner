@@ -203,6 +203,333 @@ function checkConsecutiveYellowCards(team, playerID) {
   return true; // Ketma-ket 2 ta sariq kartochka
 }
 
+// Kuponlarni tekshirish va natijalarni yangilash
+async function checkCouponsForMatches(updatedMatches, db) {
+  try {
+    const usersCollection = db.collection("users");
+    const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+
+    // Barcha foydalanuvchilarni olish
+    const users = await usersCollection.find({}).toArray();
+
+    for (const user of users) {
+      if (!user.coupons || user.coupons.length === 0) continue;
+
+      for (const coupon of user.coupons) {
+        if (coupon.status === "won" || coupon.status === "lost") continue;
+
+        // Har bir match uchun tekshirish
+        for (
+          let matchIndex = 0;
+          matchIndex < coupon.matches.length;
+          matchIndex++
+        ) {
+          const couponMatch = coupon.matches[matchIndex];
+
+          // Agar match natijasi allaqachon aniqlangan bo'lsa, o'tkazib yuborish
+          if (couponMatch.result !== null) continue;
+
+          // Yangilangan matchlardan mos keladiganini topish
+          const updatedMatch = updatedMatches.find(
+            (m) =>
+              m.homeTeam === couponMatch.homeTeam &&
+              m.awayTeam === couponMatch.awayTeam
+          );
+
+          if (updatedMatch) {
+            // Natijani tekshirish
+            const predictedHome = couponMatch.predictedScore.home;
+            const predictedAway = couponMatch.predictedScore.away;
+            const actualHome = updatedMatch.homeGoals;
+            const actualAway = updatedMatch.awayGoals;
+
+            const isWin =
+              predictedHome === actualHome && predictedAway === actualAway;
+            const result = isWin ? "win" : "loss";
+
+            // Match natijasini yangilash
+            couponMatch.result = result;
+            couponMatch.updatedAt = new Date();
+
+            // Kupon statusini tekshirish
+            const allMatchesFinished = coupon.matches.every(
+              (m) => m.result !== null
+            );
+            const allMatchesWon = coupon.matches.every(
+              (m) => m.result === "win"
+            );
+
+            if (allMatchesFinished) {
+              coupon.status = allMatchesWon ? "won" : "lost";
+              coupon.completedAt = new Date();
+            }
+
+            // Agar barcha matchlar tugagan bo'lsa, kuponni MongoDB'dan o'chirish
+            if (allMatchesFinished) {
+              // Avval Telegram xabarni yangilash
+              if (BOT_TOKEN && user.chatId && coupon.telegramMessageId) {
+                try {
+                  const updatedCouponMessage = formatCouponMessage(
+                    coupon,
+                    coupon.createdAt,
+                    updatedMatches
+                  );
+                  await editTelegramMessage(
+                    BOT_TOKEN,
+                    user.chatId,
+                    coupon.telegramMessageId,
+                    updatedCouponMessage
+                  );
+                  console.log(
+                    `Kupon xabari yangilandi: ${coupon.couponId} - Message ID: ${coupon.telegramMessageId}`
+                  );
+
+                  // Xabar yangilangandan keyin kichik bildirish xabari yuborish (zvuk uchun)
+                  let notificationText = "";
+                  if (isWin) {
+                    notificationText = `🔔 ${couponMatch.homeTeam} vs ${couponMatch.awayTeam} - ✅ WIN!`;
+                  } else {
+                    notificationText = `🔔 ${couponMatch.homeTeam} vs ${couponMatch.awayTeam} - ❌ LOSS`;
+                  }
+
+                  // Kichik bildirish xabari yuborish (zvuk chiqadi)
+                  await sendTelegramMessage(
+                    BOT_TOKEN,
+                    user.chatId,
+                    notificationText
+                  );
+                } catch (error) {
+                  console.error(
+                    `Kupon xabarni yangilashda xatolik: ${coupon.couponId}`,
+                    error
+                  );
+                }
+              }
+
+              // Kuponni MongoDB'dan o'chirish
+              await usersCollection.updateOne(
+                {
+                  chatId: user.chatId,
+                },
+                {
+                  $pull: {
+                    coupons: { couponId: coupon.couponId },
+                  },
+                }
+              );
+              console.log(
+                `Kupon MongoDB'dan o'chirildi: ${coupon.couponId} - Barcha matchlar tugadi`
+              );
+            } else {
+              // Agar barcha matchlar tugamagan bo'lsa, faqat yangilash
+              await usersCollection.updateOne(
+                {
+                  chatId: user.chatId,
+                  "coupons.couponId": coupon.couponId,
+                },
+                {
+                  $set: {
+                    "coupons.$.matches": coupon.matches,
+                    "coupons.$.status": coupon.status,
+                    "coupons.$.completedAt": coupon.completedAt,
+                  },
+                }
+              );
+
+              // Telegram xabarni yangilash (agar message_id mavjud bo'lsa)
+              if (BOT_TOKEN && user.chatId && coupon.telegramMessageId) {
+                try {
+                  const updatedCouponMessage = formatCouponMessage(
+                    coupon,
+                    coupon.createdAt,
+                    updatedMatches
+                  );
+                  await editTelegramMessage(
+                    BOT_TOKEN,
+                    user.chatId,
+                    coupon.telegramMessageId,
+                    updatedCouponMessage
+                  );
+                  console.log(
+                    `Kupon xabari yangilandi: ${coupon.couponId} - Message ID: ${coupon.telegramMessageId}`
+                  );
+
+                  // Xabar yangilangandan keyin kichik bildirish xabari yuborish (zvuk uchun)
+                  let notificationText = "";
+                  if (isWin) {
+                    notificationText = `🔔 ${couponMatch.homeTeam} vs ${couponMatch.awayTeam} - ✅ WIN!`;
+                  } else {
+                    notificationText = `🔔 ${couponMatch.homeTeam} vs ${couponMatch.awayTeam} - ❌ LOSS`;
+                  }
+
+                  // Kichik bildirish xabari yuborish (zvuk chiqadi)
+                  await sendTelegramMessage(
+                    BOT_TOKEN,
+                    user.chatId,
+                    notificationText
+                  );
+                } catch (error) {
+                  console.error(
+                    `Kupon xabarni yangilashda xatolik: ${coupon.couponId}`,
+                    error
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Kuponlarni tekshirishda xatolik:", error);
+  }
+}
+
+// Telegram bot orqali xabar yuborish
+async function sendTelegramMessage(botToken, chatId, message) {
+  if (!botToken) {
+    console.error("TELEGRAM_BOT_TOKEN topilmadi");
+    return null;
+  }
+
+  try {
+    const response = await fetch(
+      `https://api.telegram.org/bot${botToken}/sendMessage`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message,
+          parse_mode: "HTML",
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      console.error(
+        "Telegram xabar yuborishda xatolik:",
+        await response.text()
+      );
+      return null;
+    }
+
+    const data = await response.json();
+    return data.result?.message_id || null;
+  } catch (error) {
+    console.error("Telegram xabar yuborishda xatolik:", error);
+    return null;
+  }
+}
+
+// Telegram xabarni yangilash funksiyasi
+async function editTelegramMessage(botToken, chatId, messageId, message) {
+  if (!botToken || !messageId) {
+    console.error("TELEGRAM_BOT_TOKEN yoki messageId topilmadi");
+    return false;
+  }
+
+  try {
+    const response = await fetch(
+      `https://api.telegram.org/bot${botToken}/editMessageText`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          message_id: messageId,
+          text: message,
+          parse_mode: "HTML",
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      console.error(
+        "Telegram xabarni yangilashda xatolik:",
+        await response.text()
+      );
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("Telegram xabarni yangilashda xatolik:", error);
+    return false;
+  }
+}
+
+// Kupon ma'lumotlarini chiroyli formatlangan xabar sifatida tayyorlash
+function formatCouponMessage(coupon, savedDate, updatedMatches = null) {
+  const dateStr = new Date(savedDate).toLocaleString("uz-UZ", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  // Kupon statusini aniqlash
+  const allMatchesFinished = coupon.matches.every((m) => m.result !== null);
+  const allMatchesWon = coupon.matches.every((m) => m.result === "win");
+  let statusText = "⏳ Kutilmoqda";
+  if (allMatchesFinished) {
+    statusText = allMatchesWon ? "✅ G'OLIB" : "❌ YUTQAZDI";
+  }
+
+  let message = `🎫 <b>SIZNING SAQLAGAN KUPONINGIZ</b>\n`;
+  message += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+  message += `📅 <i>Saqlangan sana:</i> <b>${dateStr}</b>\n`;
+  message += `🆔 <i>Kupon ID:</i> <code>${coupon.couponId}</code>\n`;
+  message += `📊 <i>Matchlar soni:</i> <b>${coupon.matches.length}</b>\n`;
+  message += `📈 <i>Status:</i> <b>${statusText}</b>\n\n`;
+  message += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+  coupon.matches.forEach((match, index) => {
+    message += `⚽ <b>Match ${index + 1}</b>\n`;
+    message += `\n`;
+    message += `<b>${match.homeTeam}</b>\n`;
+    message += `🆚\n`;
+    message += `<b>${match.awayTeam}</b>\n`;
+    message += `\n`;
+    message += `📊 Taxminiy hisob: <b>${match.predictedScore.home} : ${match.predictedScore.away}</b>\n`;
+
+    // Agar match natijasi chiqqan bo'lsa
+    if (match.result !== null && updatedMatches) {
+      const updatedMatch = updatedMatches.find(
+        (um) => um.homeTeam === match.homeTeam && um.awayTeam === match.awayTeam
+      );
+      if (updatedMatch) {
+        message += `🎯 Aniq hisob: <b>${updatedMatch.homeGoals} : ${updatedMatch.awayGoals}</b>\n`;
+        if (match.result === "win") {
+          message += `✅ <b>WIN</b>\n`;
+        } else {
+          message += `❌ <b>LOSS</b>\n`;
+        }
+      }
+    } else {
+      message += `⏳ Status: <i>Kutilmoqda</i>\n`;
+    }
+    message += `\n`;
+    message += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+  });
+
+  message += `━━━━━━━━━━━━━━━━━━━━\n`;
+  if (allMatchesFinished && allMatchesWon) {
+    message += `🎉 <b>TABRIKLAYMIZ! KUPONINGIZ G'OLIB BO'LDI!</b> 🍀\n`;
+  } else if (allMatchesFinished) {
+    message += `❌ <b>Kuponingiz yutqazdi</b>\n`;
+  } else {
+    message += `💪 <b>Omad tilaymiz!</b> 🍀\n\n`;
+    message += `Natijalar chiqganda xabar yangilanadi.`;
+  }
+
+  return message;
+}
+
 // Vercel serverless function
 export default async function handler(req, res) {
   // CORS headers
@@ -587,6 +914,9 @@ export default async function handler(req, res) {
 
     // MongoDB ga yangilangan ma'lumotlarni saqlash
     await teamsCollection.updateOne({}, { $set: { teams: updatedTeams } });
+
+    // Kuponlarni tekshirish va natijalarni yangilash
+    await checkCouponsForMatches(matches, db);
 
     res.status(200).json({
       message: `${matches.length} ta o'yin muvaffaqiyatli yangilandi!`,

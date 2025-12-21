@@ -2,6 +2,133 @@ let teams = []; // Bu jamoalar ma'lumotlarini saqlash uchun massiv
 let matches = [];
 let selectedHomeTeam = null;
 let selectedAwayTeam = null;
+let currentUser = null; // Hozirgi foydalanuvchi ma'lumotlari
+
+// localStorage'dan foydalanuvchi ma'lumotlarini yuklash
+function loadUserFromStorage() {
+  try {
+    const savedUser = localStorage.getItem("currentUser");
+    if (savedUser) {
+      currentUser = JSON.parse(savedUser);
+      displayUserInfo(currentUser);
+      console.log("Foydalanuvchi localStorage'dan yuklandi:", currentUser);
+      return true;
+    }
+  } catch (error) {
+    console.error("localStorage'dan foydalanuvchi yuklashda xatolik:", error);
+  }
+  return false;
+}
+
+// Foydalanuvchi ma'lumotlarini localStorage'ga saqlash
+function saveUserToStorage(user) {
+  try {
+    localStorage.setItem("currentUser", JSON.stringify(user));
+    console.log("Foydalanuvchi localStorage'ga saqlandi:", user);
+  } catch (error) {
+    console.error("localStorage'ga foydalanuvchi saqlashda xatolik:", error);
+  }
+}
+
+// localStorage'dan foydalanuvchi ma'lumotlarini o'chirish
+function clearUserFromStorage() {
+  try {
+    localStorage.removeItem("currentUser");
+    console.log("Foydalanuvchi localStorage'dan o'chirildi");
+  } catch (error) {
+    console.error("localStorage'dan foydalanuvchi o'chirishda xatolik:", error);
+  }
+}
+
+// Telegram Web App orqali foydalanuvchi ma'lumotlarini olish
+async function initializeTelegramUser() {
+  try {
+    // Telegram Web App mavjudligini tekshirish
+    if (window.Telegram && window.Telegram.WebApp) {
+      const tg = window.Telegram.WebApp;
+      tg.ready();
+      tg.expand();
+
+      const initData = tg.initDataUnsafe;
+
+      if (initData && initData.user) {
+        // Telegram orqali ro'yxatdan o'tish
+        const response = await fetch("/api/telegram", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            telegramAuthData: initData.user,
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          currentUser = data.user;
+
+          // Foydalanuvchi ma'lumotlarini localStorage'ga saqlash
+          saveUserToStorage(currentUser);
+
+          // Foydalanuvchi ma'lumotlarini sahifada ko'rsatish
+          displayUserInfo(currentUser);
+
+          console.log("Foydalanuvchi ro'yxatdan o'tdi:", currentUser);
+        }
+      }
+    } else {
+      // Telegram Web App mavjud emas - test rejim
+      console.log("Telegram Web App mavjud emas - test rejim");
+    }
+  } catch (error) {
+    console.error("Telegram foydalanuvchi init qilishda xatolik:", error);
+  }
+}
+
+// Foydalanuvchi ma'lumotlarini sahifada ko'rsatish
+function displayUserInfo(user) {
+  // Agar allaqachon mavjud bo'lsa, olib tashlash
+  const existingInfo = document.getElementById("userInfo");
+  if (existingInfo) {
+    existingInfo.remove();
+  }
+
+  const userInfoDiv = document.createElement("div");
+  userInfoDiv.id = "userInfo";
+  userInfoDiv.className = "user-info";
+  userInfoDiv.innerHTML = `
+    <div class="user-info-content">
+      <span class="user-icon">👤</span>
+      <span class="user-name">${
+        user.username || user.firstName || "Foydalanuvchi"
+      }</span>
+      <span class="user-chat-id">ID: ${user.chatId}</span>
+    </div>
+  `;
+
+  const container = document.querySelector(".container");
+  if (container) {
+    container.insertBefore(userInfoDiv, container.firstChild.nextSibling);
+  }
+}
+
+// Sahifa yuklanganda foydalanuvchini yuklash
+function initializeUser() {
+  // Avval localStorage'dan yuklash
+  if (loadUserFromStorage()) {
+    console.log("Foydalanuvchi localStorage'dan yuklandi");
+  } else {
+    // Agar localStorage'da yo'q bo'lsa, Telegram orqali init qilish
+    initializeTelegramUser();
+  }
+}
+
+// Sahifa yuklanganda foydalanuvchini init qilish
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeUser);
+} else {
+  initializeUser();
+}
 
 // ================= FETCH LEAGUES =================
 // ================= FETCH LEAGUES =================
@@ -2104,8 +2231,18 @@ async function generateCoupons() {
     const htmlArray = [];
     const batchSize = 100; // Har 100 ta kupon uchun progress yangilash
 
-    for (let i = 0; i < allCoupons.length; i++) {
-      htmlArray.push(renderCoupon(allCoupons[i], i + 1));
+    // Har bir kupon uchun unikal ID yaratish va saqlash
+    const couponsWithIds = allCoupons.map((coupon, index) => {
+      const couponId = generateUniqueCouponId();
+      return { coupon, couponId, index: index + 1 };
+    });
+
+    // Global o'zgaruvchiga saqlash (tanlash uchun)
+    window.allCouponsData = couponsWithIds;
+
+    for (let i = 0; i < couponsWithIds.length; i++) {
+      const { coupon, couponId, index } = couponsWithIds[i];
+      htmlArray.push(renderCoupon(coupon, index, couponId));
 
       // Progress yangilash (har 100 ta kupon uchun)
       if ((i + 1) % batchSize === 0 || i === allCoupons.length - 1) {
@@ -2157,10 +2294,20 @@ async function generateCoupons() {
           </div>
         `
         }
+        <button id="saveSelectedCouponsBtn" class="save-coupons-btn">
+          💾 Tanlangan kuponlarni saqlash (<span id="selectedCouponsCount">0</span>)
+        </button>
       </div>
     `;
 
     container.innerHTML = couponsInfoHTML + htmlArray.join("");
+    container.style.display = "block"; // Kuponlar yaratilganda ko'rsatish
+
+    // Kupon tanlash event listenerlarini qo'shish
+    setupCouponSelectionListeners();
+
+    // Saqlash tugmasi event listener
+    setupSaveCouponsButton();
 
     if (loadingText) {
       loadingText.textContent = "✅ Kuponlar tayyor! 100%";
@@ -2541,8 +2688,28 @@ function generateCouponsLazy(validScores, maxCoupons) {
   return result;
 }
 
-function renderCoupon(coupon, num) {
-  let html = `<div class="coupon"><h3>Express ${num}</h3>`;
+// Unikal ID yaratish funksiyasi
+function generateUniqueCouponId() {
+  const timestamp = Date.now();
+  const random = Math.random().toString(36).substring(2, 9);
+  return `EXP-${timestamp}-${random}`.toUpperCase();
+}
+
+function renderCoupon(coupon, num, couponId = null) {
+  // Agar ID berilmagan bo'lsa, yangi yaratish
+  if (!couponId) {
+    couponId = generateUniqueCouponId();
+  }
+
+  let html = `<div class="coupon" data-coupon-id="${couponId}">
+    <div class="coupon-header">
+      <h3>Express ${num}</h3>
+      <div class="coupon-checkbox">
+        <input type="checkbox" id="coupon-${couponId}" class="coupon-select-checkbox" data-coupon-id="${couponId}">
+        <label for="coupon-${couponId}" class="coupon-checkbox-label">✓</label>
+      </div>
+    </div>
+    <div class="coupon-id-display">ID: ${couponId}</div>`;
 
   coupon.forEach((m, matchIndex) => {
     const matchData = matches[matchIndex];
@@ -2576,8 +2743,379 @@ function renderCoupon(coupon, num) {
     `;
   });
 
-  html += `</div>`;
+  html += `</div></div>`;
   return html;
+}
+
+// ================= COUPON SELECTION =================
+function setupCouponSelectionListeners() {
+  const checkboxes = document.querySelectorAll(".coupon-select-checkbox");
+
+  checkboxes.forEach((checkbox) => {
+    checkbox.addEventListener("change", function () {
+      const couponId = this.getAttribute("data-coupon-id");
+      const couponElement = this.closest(".coupon");
+
+      if (this.checked) {
+        couponElement.classList.add("coupon-selected");
+        saveSelectedCoupon(couponId);
+      } else {
+        couponElement.classList.remove("coupon-selected");
+        removeSelectedCoupon(couponId);
+      }
+    });
+  });
+}
+
+// Tanlangan kuponlarni saqlash
+let selectedCoupons = [];
+
+function saveSelectedCoupon(couponId) {
+  if (!selectedCoupons.includes(couponId)) {
+    selectedCoupons.push(couponId);
+  }
+  updateSelectedCouponsCount();
+  console.log("Tanlangan kuponlar:", selectedCoupons);
+}
+
+// Tanlangan kuponlar sonini yangilash
+function updateSelectedCouponsCount() {
+  const countElement = document.getElementById("selectedCouponsCount");
+  if (countElement) {
+    countElement.textContent = selectedCoupons.length;
+  }
+}
+
+// Saqlash tugmasi event listener
+function setupSaveCouponsButton() {
+  const saveBtn = document.getElementById("saveSelectedCouponsBtn");
+  if (saveBtn) {
+    saveBtn.addEventListener("click", async () => {
+      await saveAllSelectedCoupons();
+    });
+  }
+}
+
+// Barcha tanlangan kuponlarni saqlash
+async function saveAllSelectedCoupons() {
+  if (selectedCoupons.length === 0) {
+    alert("Iltimos, saqlash uchun kamida bitta kupon tanlang!");
+    return;
+  }
+
+  try {
+    // Agar foydalanuvchi ro'yxatdan o'tmagan bo'lsa, avtomatik ro'yxatdan o'tkazish
+    if (!currentUser || !currentUser.chatId) {
+      // Telegram Web App orqali foydalanuvchi ma'lumotlarini olish
+      if (window.Telegram && window.Telegram.WebApp) {
+        const tg = window.Telegram.WebApp;
+        const initData = tg.initDataUnsafe;
+
+        if (initData && initData.user) {
+          // Telegram orqali ro'yxatdan o'tish
+          const registerResponse = await fetch("/api/telegram", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              telegramAuthData: initData.user,
+            }),
+          });
+
+          if (registerResponse.ok) {
+            const registerData = await registerResponse.json();
+            currentUser = registerData.user;
+
+            // Foydalanuvchi ma'lumotlarini localStorage'ga saqlash
+            saveUserToStorage(currentUser);
+
+            displayUserInfo(currentUser);
+            console.log(
+              "Foydalanuvchi avtomatik ro'yxatdan o'tdi:",
+              currentUser
+            );
+          } else {
+            alert(
+              "Ro'yxatdan o'tishda xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring."
+            );
+            return;
+          }
+        } else {
+          // Telegram Web App ma'lumotlari topilmadi - qo'lda kiritish modalini ochish
+          await showRegistrationModal();
+          if (!currentUser || !currentUser.chatId) {
+            return; // Foydalanuvchi ro'yxatdan o'tmadi
+          }
+        }
+      } else {
+        // Telegram Web App mavjud emas - qo'lda kiritish modalini ochish
+        await showRegistrationModal();
+        if (!currentUser || !currentUser.chatId) {
+          return; // Foydalanuvchi ro'yxatdan o'tmadi
+        }
+      }
+    }
+
+    // Barcha tanlangan kuponlarni saqlash
+    const saveBtn = document.getElementById("saveSelectedCouponsBtn");
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = "💾 Saqlanmoqda...";
+    }
+
+    let savedCount = 0;
+    let errorCount = 0;
+
+    for (const couponId of selectedCoupons) {
+      try {
+        // Kupon ma'lumotlarini topish
+        const couponData = window.allCouponsData?.find(
+          (c) => c.couponId === couponId
+        );
+
+        if (couponData) {
+          // Match ma'lumotlarini tayyorlash
+          const matchesData = couponData.coupon.map((score, index) => ({
+            homeTeam: matches[index].home,
+            awayTeam: matches[index].away,
+            homeLogo: matches[index].homeLogo,
+            awayLogo: matches[index].awayLogo,
+            predictedScore: {
+              home: score.home || score[0] || 0,
+              away: score.away || score[1] || 0,
+            },
+          }));
+
+          const response = await fetch("/api/users", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              chatId: currentUser.chatId,
+              action: "addCoupon",
+              couponData: {
+                couponId: couponId,
+                matches: matchesData,
+              },
+            }),
+          });
+
+          if (response.ok) {
+            savedCount++;
+            const responseData = await response.json();
+            console.log("Kupon MongoDB ga saqlandi:", couponId);
+            console.log("Server javobi:", responseData.message);
+
+            // Botga xabar yuborilganligini log qilish
+            if (
+              responseData.message &&
+              responseData.message.includes("muvaffaqiyatli")
+            ) {
+              console.log(`Botga xabar yuborilmoqda: ${couponId}`);
+            }
+          } else {
+            errorCount++;
+            const errorText = await response.text();
+            console.error("Kupon saqlashda xatolik:", errorText);
+          }
+        }
+      } catch (error) {
+        errorCount++;
+        console.error("Kupon saqlashda xatolik:", error);
+      }
+    }
+
+    // Natijani ko'rsatish
+    if (saveBtn) {
+      if (savedCount > 0) {
+        // Kuponlar muvaffaqiyatli saqlangan
+        saveBtn.innerHTML = `✅ ${savedCount} ta kupon saqlandi!`;
+        saveBtn.style.background =
+          "linear-gradient(135deg, #4caf50 0%, #66bb6a 100%)";
+
+        // Tanlangan kuponlarni tozalash
+        clearSelectedCoupons();
+
+        // Botga xabar yuborilishini kutish (backend avtomatik yuboradi)
+        console.log("Kuponlar saqlandi, botga xabar yuborilmoqda...");
+
+        // Kuponlar container'ini tozalash va yashirish
+        const couponsContainer = document.getElementById("couponsContainer");
+        if (couponsContainer) {
+          couponsContainer.innerHTML = "";
+          couponsContainer.style.display = "none";
+          console.log("Kuponlar container'i tozalandi va yashirildi");
+        }
+
+        // allCouponsData ni tozalash
+        if (window.allCouponsData) {
+          window.allCouponsData = [];
+        }
+
+        setTimeout(() => {
+          saveBtn.innerHTML = `💾 Tanlangan kuponlarni saqlash (<span id="selectedCouponsCount">0</span>)`;
+          saveBtn.style.background = "";
+          saveBtn.disabled = false;
+          updateSelectedCouponsCount();
+        }, 3000);
+      } else {
+        saveBtn.innerHTML = "❌ Xatolik yuz berdi";
+        saveBtn.disabled = false;
+      }
+    }
+
+    if (savedCount > 0) {
+      showSuccessMessage(
+        `${savedCount} ta kupon muvaffaqiyatli saqlandi! Botga xabar yuborildi.`
+      );
+    }
+    if (errorCount > 0) {
+      alert(`${errorCount} ta kupon saqlashda xatolik yuz berdi.`);
+    }
+  } catch (error) {
+    console.error("Kuponlarni saqlashda xatolik:", error);
+    alert(
+      "Kuponlarni saqlashda xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring."
+    );
+
+    const saveBtn = document.getElementById("saveSelectedCouponsBtn");
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = `💾 Tanlangan kuponlarni saqlash (<span id="selectedCouponsCount">${selectedCoupons.length}</span>)`;
+      updateSelectedCouponsCount();
+    }
+  }
+}
+
+function removeSelectedCoupon(couponId) {
+  selectedCoupons = selectedCoupons.filter((id) => id !== couponId);
+  updateSelectedCouponsCount();
+  console.log("Tanlangan kuponlar:", selectedCoupons);
+}
+
+// Tanlangan kuponlarni tozalash va checkboxlarni unchecked qilish
+function clearSelectedCoupons() {
+  // Barcha checkboxlarni unchecked qilish
+  const checkboxes = document.querySelectorAll(".coupon-select-checkbox");
+  checkboxes.forEach((checkbox) => {
+    if (checkbox.checked) {
+      checkbox.checked = false;
+      const couponElement = checkbox.closest(".coupon");
+      if (couponElement) {
+        couponElement.classList.remove("coupon-selected");
+      }
+    }
+  });
+
+  // Tanlangan kuponlar ro'yxatini tozalash
+  selectedCoupons = [];
+  updateSelectedCouponsCount();
+
+  console.log("Tanlangan kuponlar tozalandi");
+}
+
+// Ro'yxatdan o'tish modalini ko'rsatish
+async function showRegistrationModal() {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("registrationModal");
+    const form = document.getElementById("registrationForm");
+    const closeBtn = document.getElementById("closeRegistrationModal");
+
+    if (!modal || !form) {
+      resolve(false);
+      return;
+    }
+
+    // Modalni ko'rsatish
+    modal.style.display = "block";
+
+    // Modal yopish funksiyasi
+    const closeModal = () => {
+      modal.style.display = "none";
+      form.removeEventListener("submit", handleSubmit);
+      if (closeBtn) {
+        closeBtn.removeEventListener("click", closeModal);
+      }
+      window.removeEventListener("click", outsideClick);
+    };
+
+    // Tashqariga bosilganda yopish
+    const outsideClick = (e) => {
+      if (e.target === modal) {
+        closeModal();
+        resolve(false);
+      }
+    };
+
+    window.addEventListener("click", outsideClick);
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        closeModal();
+        resolve(false);
+      });
+    }
+
+    // Form submit handler
+    const handleSubmit = async (e) => {
+      e.preventDefault();
+
+      const chatId = document.getElementById("chatIdInput")?.value.trim();
+      const username = document.getElementById("usernameInput")?.value.trim();
+
+      if (!chatId) {
+        alert("Chat ID kiritish majburiy!");
+        return;
+      }
+
+      try {
+        // Ro'yxatdan o'tish
+        const response = await fetch("/api/users", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            chatId: chatId,
+            username: username || null,
+            action: "register",
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          currentUser = {
+            chatId: data.user.chatId,
+            username: data.user.username,
+          };
+
+          // Foydalanuvchi ma'lumotlarini localStorage'ga saqlash
+          saveUserToStorage(currentUser);
+
+          displayUserInfo(currentUser);
+          closeModal();
+          showSuccessMessage("Muvaffaqiyatli ro'yxatdan o'tdingiz!");
+          resolve(true);
+        } else {
+          const errorData = await response.json();
+          alert(
+            `Ro'yxatdan o'tishda xatolik: ${
+              errorData.message || "Noma'lum xatolik"
+            }`
+          );
+        }
+      } catch (error) {
+        console.error("Ro'yxatdan o'tishda xatolik:", error);
+        alert(
+          "Ro'yxatdan o'tishda xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring."
+        );
+      }
+    };
+
+    form.addEventListener("submit", handleSubmit);
+  });
 }
 
 // ================= REMOVE MATCH =================
@@ -3127,10 +3665,107 @@ document
     }
   });
 
+// Admin parol tekshirish funksiyasi
+async function checkAdminPassword(password) {
+  try {
+    const response = await fetch("/api/checkAdminPassword", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ password }),
+    });
+
+    const data = await response.json();
+    return data.success === true;
+  } catch (error) {
+    console.error("Admin parol tekshirishda xatolik:", error);
+    return false;
+  }
+}
+
+// Admin parol modalini ko'rsatish
+function showAdminPasswordModal() {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("adminPasswordModal");
+    const form = document.getElementById("adminPasswordForm");
+    const closeBtn = document.getElementById("closeAdminPasswordModal");
+
+    if (!modal || !form) {
+      resolve(false);
+      return;
+    }
+
+    // Modalni ko'rsatish
+    modal.style.display = "block";
+
+    // Modal yopish funksiyasi
+    const closeModal = () => {
+      modal.style.display = "none";
+      form.removeEventListener("submit", handleSubmit);
+      if (closeBtn) {
+        closeBtn.removeEventListener("click", closeModal);
+      }
+      window.removeEventListener("click", outsideClick);
+    };
+
+    // Tashqariga bosilganda yopish
+    const outsideClick = (e) => {
+      if (e.target === modal) {
+        closeModal();
+        resolve(false);
+      }
+    };
+
+    window.addEventListener("click", outsideClick);
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        closeModal();
+        resolve(false);
+      });
+    }
+
+    // Form submit handler
+    const handleSubmit = async (e) => {
+      e.preventDefault();
+
+      const password = document
+        .getElementById("adminPasswordInput")
+        ?.value.trim();
+
+      if (!password) {
+        alert("Parol kiritish majburiy!");
+        return;
+      }
+
+      const isValid = await checkAdminPassword(password);
+
+      if (isValid) {
+        closeModal();
+        resolve(true);
+      } else {
+        alert("Noto'g'ri parol! Iltimos, qaytadan urinib ko'ring.");
+        document.getElementById("adminPasswordInput").value = "";
+      }
+    };
+
+    form.addEventListener("submit", handleSubmit);
+  });
+}
+
 // Modalni ochish va saqlash tugmasi bilan bog'lanishni tekshirish
 document
   .getElementById("OpenModalUpdate")
   .addEventListener("click", async () => {
+    // Avval admin parol tekshirish
+    const isPasswordValid = await showAdminPasswordModal();
+
+    if (!isPasswordValid) {
+      return; // Parol noto'g'ri yoki modal yopildi
+    }
+
+    // Parol to'g'ri bo'lsa, update modalni ochish
     const updateScoreModal = document.getElementById("updateScoreModal");
     updateScoreModal.style.display = "block"; // Modalni ko'rsatish
 

@@ -9,6 +9,7 @@
     <title>Express Generator with Stats</title>
     <link rel="stylesheet" href="style.css?v=2" />
     <link rel="manifest" href="./manifest.json" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>"
@@ -20,6 +21,36 @@
 
       <!-- Modalni ochish tugmasi -->
       <button id="OpenModalUpdate">➕ ⚽</button>
+
+      <!-- Admin Parol Modal -->
+      <div id="adminPasswordModal" class="modal" style="display: none">
+        <div class="modal-content">
+          <span class="close" id="closeAdminPasswordModal">❌</span>
+          <h2>Admin Parol</h2>
+          <p style="margin-bottom: 15px; color: #666">
+            Update modalni ochish uchun admin parolini kiriting.
+          </p>
+          <form id="adminPasswordForm">
+            <div class="form-group">
+              <label for="adminPasswordInput">Parol *</label>
+              <input
+                type="password"
+                id="adminPasswordInput"
+                placeholder="Parolni kiriting"
+                required
+                class="form-input"
+              />
+            </div>
+            <button
+              type="submit"
+              class="save-coupons-btn"
+              style="width: 100%; margin-top: 20px"
+            >
+              ✅ Kirish
+            </button>
+          </form>
+        </div>
+      </div>
 
       <!-- Modal -->
       <!-- Modal -->
@@ -64,6 +95,50 @@
 
       <!-- Coupons container -->
       <div id="couponsContainer"></div>
+
+      <!-- Registration Modal -->
+      <div id="registrationModal" class="modal" style="display: none">
+        <div class="modal-content">
+          <span class="close" id="closeRegistrationModal">❌</span>
+          <h2>Ro'yxatdan o'tish</h2>
+          <p style="margin-bottom: 15px; color: #666">
+            Kuponlarni saqlash uchun ro'yxatdan o'ting. Telegram chat ID va
+            username kiriting.
+          </p>
+          <form id="registrationForm">
+            <div class="form-group">
+              <label for="chatIdInput">Chat ID *</label>
+              <input
+                type="text"
+                id="chatIdInput"
+                placeholder="123456789"
+                required
+                class="form-input"
+              />
+              <small style="color: #666; font-size: 12px">
+                Telegram botdan /start buyrug'ini yuboring va bot sizga Chat ID
+                ni yuboradi
+              </small>
+            </div>
+            <div class="form-group">
+              <label for="usernameInput">Username</label>
+              <input
+                type="text"
+                id="usernameInput"
+                placeholder="username (ixtiyoriy)"
+                class="form-input"
+              />
+            </div>
+            <button
+              type="submit"
+              class="save-coupons-btn"
+              style="width: 100%; margin-top: 20px"
+            >
+              ✅ Ro'yxatdan o'tish
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
 
     <script src="./main.js"></script>

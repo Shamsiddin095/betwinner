@@ -41,6 +41,13 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  const requestMethod = event.request.method;
+
+  // POST, PUT, DELETE va boshqa non-GET so'rovlarni to'g'ridan-to'g'ri network ga yuborish
+  if (requestMethod !== "GET") {
+    event.respondWith(fetch(event.request));
+    return;
+  }
 
   // CSS va JS fayllar uchun Network-First strategiyasi (development uchun)
   if (
@@ -51,15 +58,17 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          // Muvaffaqiyatli bo'lsa, cache ga saqlash
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
+          // Faqat GET so'rovlarni va muvaffaqiyatli response larni cache ga saqlash
+          if (requestMethod === "GET" && response.ok) {
+            const responseToCache = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
           return response;
         })
         .catch(() => {
-          // Network ishlamasa, cache dan olish
+          // Network ishlamasa, cache dan olish (faqat GET so'rovlar uchun)
           return caches.match(event.request);
         })
     );

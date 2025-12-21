@@ -7,6 +7,9 @@
   "routes": [
     { "src": "/api/teams", "dest": "/api/teams.js" },
     { "src": "/api/updateAll", "dest": "/api/updateAll.js" },
+    { "src": "/api/users", "dest": "/api/users.js" },
+    { "src": "/api/telegram", "dest": "/api/telegram.js" },
+    { "src": "/api/checkAdminPassword", "dest": "/api/checkAdminPassword.js" },
     { "src": "/(.*)", "dest": "/public/$1" }
   ]
 }
