@@ -2824,21 +2824,52 @@ async function saveAllSelectedCoupons() {
           });
 
           if (registerResponse.ok) {
-            const registerData = await registerResponse.json();
-            currentUser = registerData.user;
+            let registerData;
+            try {
+              const responseText = await registerResponse.text();
+              if (responseText) {
+                registerData = JSON.parse(responseText);
+              } else {
+                throw new Error("Bo'sh javob");
+              }
+            } catch (parseError) {
+              console.error("JSON parsing xatolik:", parseError);
+              alert(
+                "Serverdan noto'g'ri javob keldi. Iltimos, qaytadan urinib ko'ring."
+              );
+              return;
+            }
 
-            // Foydalanuvchi ma'lumotlarini localStorage'ga saqlash
-            saveUserToStorage(currentUser);
+            if (registerData && registerData.user) {
+              currentUser = registerData.user;
 
-            displayUserInfo(currentUser);
-            console.log(
-              "Foydalanuvchi avtomatik ro'yxatdan o'tdi:",
-              currentUser
-            );
+              // Foydalanuvchi ma'lumotlarini localStorage'ga saqlash
+              saveUserToStorage(currentUser);
+
+              displayUserInfo(currentUser);
+              console.log(
+                "Foydalanuvchi avtomatik ro'yxatdan o'tdi:",
+                currentUser
+              );
+            } else {
+              alert(
+                "Serverdan noto'g'ri ma'lumot keldi. Iltimos, qaytadan urinib ko'ring."
+              );
+              return;
+            }
           } else {
-            alert(
-              "Ro'yxatdan o'tishda xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring."
-            );
+            let errorMessage = "Noma'lum xatolik";
+            try {
+              const errorText = await registerResponse.text();
+              if (errorText) {
+                const errorData = JSON.parse(errorText);
+                errorMessage = errorData.message || errorMessage;
+              }
+            } catch (parseError) {
+              console.error("Error response parsing xatolik:", parseError);
+              errorMessage = `Server xatolik: ${registerResponse.status} ${registerResponse.statusText}`;
+            }
+            alert(`Ro'yxatdan o'tishda xatolik: ${errorMessage}`);
             return;
           }
         } else {
@@ -3085,31 +3116,60 @@ async function showRegistrationModal() {
         });
 
         if (response.ok) {
-          const data = await response.json();
-          currentUser = {
-            chatId: data.user.chatId,
-            username: data.user.username,
-          };
+          let data;
+          try {
+            const responseText = await response.text();
+            if (responseText) {
+              data = JSON.parse(responseText);
+            } else {
+              throw new Error("Bo'sh javob");
+            }
+          } catch (parseError) {
+            console.error("JSON parsing xatolik:", parseError);
+            alert(
+              "Serverdan noto'g'ri javob keldi. Iltimos, qaytadan urinib ko'ring."
+            );
+            return;
+          }
 
-          // Foydalanuvchi ma'lumotlarini localStorage'ga saqlash
-          saveUserToStorage(currentUser);
+          if (data && data.user) {
+            currentUser = {
+              chatId: data.user.chatId,
+              username: data.user.username,
+            };
 
-          displayUserInfo(currentUser);
-          closeModal();
-          showSuccessMessage("Muvaffaqiyatli ro'yxatdan o'tdingiz!");
-          resolve(true);
+            // Foydalanuvchi ma'lumotlarini localStorage'ga saqlash
+            saveUserToStorage(currentUser);
+
+            displayUserInfo(currentUser);
+            closeModal();
+            showSuccessMessage("Muvaffaqiyatli ro'yxatdan o'tdingiz!");
+            resolve(true);
+          } else {
+            alert(
+              "Serverdan noto'g'ri ma'lumot keldi. Iltimos, qaytadan urinib ko'ring."
+            );
+          }
         } else {
-          const errorData = await response.json();
-          alert(
-            `Ro'yxatdan o'tishda xatolik: ${
-              errorData.message || "Noma'lum xatolik"
-            }`
-          );
+          let errorMessage = "Noma'lum xatolik";
+          try {
+            const errorText = await response.text();
+            if (errorText) {
+              const errorData = JSON.parse(errorText);
+              errorMessage = errorData.message || errorMessage;
+            }
+          } catch (parseError) {
+            console.error("Error response parsing xatolik:", parseError);
+            errorMessage = `Server xatolik: ${response.status} ${response.statusText}`;
+          }
+          alert(`Ro'yxatdan o'tishda xatolik: ${errorMessage}`);
         }
       } catch (error) {
         console.error("Ro'yxatdan o'tishda xatolik:", error);
         alert(
-          "Ro'yxatdan o'tishda xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring."
+          `Ro'yxatdan o'tishda xatolik yuz berdi: ${
+            error.message || "Noma'lum xatolik"
+          }. Iltimos, qaytadan urinib ko'ring.`
         );
       }
     };
