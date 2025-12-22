@@ -11,26 +11,26 @@ function getLeagueFromTeam(team) {
   return "unknown";
 }
 
-// Avtomatik unblock funksiyasi: avvalgi matchday dagi kartochkalar tekshiriladi
-function autoUnblockPlayers(team, currentMatchday) {
-  if (!team.TopPlayers || !Array.isArray(team.TopPlayers)) {
+// Avtomatik unblock funksiyasi: avvalgi round dagi kartochkalar tekshiriladi
+function autoUnblockPlayers(team, currentRound) {
+  if (!team.tp || !Array.isArray(team.tp)) {
     return;
   }
 
-  if (!team.lastFiveMatch || team.lastFiveMatch.length === 0) {
+  if (!team.l5m || team.l5m.length === 0) {
     return;
   }
 
-  // Avvalgi matchday ni topish (joriy matchday dan 1 kam)
-  const previousMatchday = currentMatchday - 1;
+  // Avvalgi round ni topish (joriy round dan 1 kam)
+  const previousRound = currentRound - 1;
 
-  // Avvalgi matchday dagi o'yinni topish
-  const previousMatch = team.lastFiveMatch.find(
-    (match) => match.matchDay === previousMatchday
+  // Avvalgi round dagi o'yinni topish
+  const previousMatch = team.l5m.find(
+    (match) => match.matchDay === previousRound
   );
 
   if (!previousMatch) {
-    return; // Avvalgi matchday topilmadi
+    return; // Avvalgi round topilmadi
   }
 
   // Agar jamoa mehmon bo'lsa, away kartochkalarni ham tekshirish
@@ -42,7 +42,7 @@ function autoUnblockPlayers(team, currentMatchday) {
     ? previousMatch.homeRedCards || []
     : previousMatch.awayRedCards || [];
 
-  team.TopPlayers.forEach((player) => {
+  team.tp.forEach((player) => {
     // Faqat kartochka sababli block bo'lganlar uchun (injury uchun emas)
     if (player.injury) {
       return; // Jarohat olgan o'yinchilar avtomatik unblock qilinmaydi
@@ -60,7 +60,7 @@ function autoUnblockPlayers(team, currentMatchday) {
       // Avtomatik unblock: nextMatch: true
       player.nextMatch = true;
       console.log(
-        `✅ Avtomatik unblock: ${team.name} - ${player.name} (matchday ${previousMatchday} dagi kartochka)`
+        `✅ Avtomatik unblock: ${team.name} - ${player.name} (round ${previousRound} dagi kartochka)`
       );
     }
   });
@@ -69,7 +69,7 @@ function autoUnblockPlayers(team, currentMatchday) {
 // Cross-league o'yinlar uchun o'yinchilar statistikalarini yangilash funksiyasi
 // Faqat goals, assists va injuries yangilanadi (kartochkalar yangilanmaydi)
 function updatePlayersStatsInTeamCrossLeague(team, matchData, teamType) {
-  if (!team.TopPlayers || !Array.isArray(team.TopPlayers)) {
+  if (!team.tp || !Array.isArray(team.tp)) {
     return;
   }
 
@@ -80,7 +80,7 @@ function updatePlayersStatsInTeamCrossLeague(team, matchData, teamType) {
   const injuries =
     teamType === "home" ? matchData.homeInjuries : matchData.awayInjuries;
 
-  team.TopPlayers.forEach((player) => {
+  team.tp.forEach((player) => {
     // Gollar
     const playerGoals = goalScorers.filter(
       (g) => g.playerID === player.PlayerID
@@ -107,7 +107,7 @@ function updatePlayersStatsInTeamCrossLeague(team, matchData, teamType) {
 
 // O'yinchilar statistikalarini yangilash funksiyasi
 function updatePlayersStatsInTeam(team, matchData, teamType) {
-  if (!team.TopPlayers || !Array.isArray(team.TopPlayers)) {
+  if (!team.tp || !Array.isArray(team.tp)) {
     return;
   }
 
@@ -122,7 +122,7 @@ function updatePlayersStatsInTeam(team, matchData, teamType) {
   const injuries =
     teamType === "home" ? matchData.homeInjuries : matchData.awayInjuries;
 
-  team.TopPlayers.forEach((player) => {
+  team.tp.forEach((player) => {
     // Gollar
     const playerGoals = goalScorers.filter(
       (g) => g.playerID === player.PlayerID
@@ -144,7 +144,7 @@ function updatePlayersStatsInTeam(team, matchData, teamType) {
       (y) => y.playerID === player.PlayerID && y.yellowCard === true
     );
     if (hasYellow) {
-      // Ketma-ket 2 ta sariq kartochka tekshiruvi (lastFiveMatch da)
+      // Ketma-ket 2 ta sariq kartochka tekshiruvi (l5m da)
       const consecutiveYellows = checkConsecutiveYellowCards(
         team,
         player.PlayerID
@@ -178,12 +178,12 @@ function updatePlayersStatsInTeam(team, matchData, teamType) {
 
 // Ketma-ket 2 ta sariq kartochka tekshiruvi
 function checkConsecutiveYellowCards(team, playerID) {
-  if (!team.lastFiveMatch || team.lastFiveMatch.length < 2) {
+  if (!team.l5m || team.l5m.length < 2) {
     return false;
   }
 
   // Oxirgi 2 ta o'yinni tekshirish
-  const lastTwoMatches = team.lastFiveMatch.slice(0, 2);
+  const lastTwoMatches = team.l5m.slice(0, 2);
 
   for (let i = 0; i < lastTwoMatches.length; i++) {
     const match = lastTwoMatches[i];
@@ -590,15 +590,27 @@ export default async function handler(req, res) {
 
     let updatedTeams = [...teamsDoc.teams];
 
-    // Barcha o'yinlar uchun bir xil matchday aniqlash
-    // Eng katta matchday ni topish
-    let maxMatchday = 1;
+    // Helper function to get total rounds for a league
+    const getTotalRoundsForLeague = (league) => {
+      const rounds = {
+        "premier-liga": 38,
+        "la-liga": 38,
+        "serie-a": 38,
+        bundesliga: 34,
+        "ligue-1": 34,
+      };
+      return rounds[league] || 38;
+    };
+
+    // Barcha o'yinlar uchun bir xil round aniqlash
+    // Eng katta round ni topish
+    let maxRound = 0;
     updatedTeams.forEach((team) => {
-      if (team.matchday && team.matchday > maxMatchday) {
-        maxMatchday = team.matchday;
+      if (team.round !== undefined && team.round > maxRound) {
+        maxRound = team.round;
       }
     });
-    const newMatchday = maxMatchday + 1;
+    const newRound = maxRound + 1;
 
     // Sana - agar clientdan kelgan bo'lsa, uni ishlatish, aks holda joriy sana
     let matchDate;
@@ -662,17 +674,16 @@ export default async function handler(req, res) {
         awayResult = "win";
       }
 
-      // Yangi o'yin ma'lumotlari
-      const newMatch = {
-        matchDay: newMatchday,
+      // Yangi o'yin ma'lumotlari - har bir jamoa uchun o'z resultini o'z ichiga oladi
+      const baseMatchData = {
+        matchDay: newRound,
         matchDate: matchDate,
         home: homeTeam,
         away: awayTeam,
-        result: homeResult,
         homeGol: homeGoals,
         awayGol: awayGoals,
-        homeTeamID: homeTeamObj.teamID,
-        awayTeamID: awayTeamObj.teamID,
+        homeTeamID: homeTeamObj.id,
+        awayTeamID: awayTeamObj.id,
         homeGoalScorers: homeGoalScorers,
         awayGoalScorers: awayGoalScorers,
         homeAssists: homeAssists,
@@ -685,19 +696,31 @@ export default async function handler(req, res) {
         awayInjuries: awayInjuries,
       };
 
-      // lastFiveMatch ga qo'shish (har doim yangilanadi)
-      if (!homeTeamObj.lastFiveMatch) homeTeamObj.lastFiveMatch = [];
-      if (!awayTeamObj.lastFiveMatch) awayTeamObj.lastFiveMatch = [];
+      // Uy jamoa uchun match (uy jamoa natijasi bilan)
+      const homeTeamMatch = {
+        ...baseMatchData,
+        result: homeResult, // Uy jamoa uchun natija
+      };
 
-      homeTeamObj.lastFiveMatch.unshift(newMatch);
-      awayTeamObj.lastFiveMatch.unshift(newMatch);
+      // Mehmon jamoa uchun match (mehmon jamoa natijasi bilan)
+      const awayTeamMatch = {
+        ...baseMatchData,
+        result: awayResult, // Mehmon jamoa uchun natija
+      };
+
+      // l5m ga qo'shish (har doim yangilanadi)
+      if (!homeTeamObj.l5m) homeTeamObj.l5m = [];
+      if (!awayTeamObj.l5m) awayTeamObj.l5m = [];
+
+      homeTeamObj.l5m.unshift(homeTeamMatch);
+      awayTeamObj.l5m.unshift(awayTeamMatch);
 
       // Faqat 5 ta o'yinni saqlash
-      if (homeTeamObj.lastFiveMatch.length > 5) {
-        homeTeamObj.lastFiveMatch = homeTeamObj.lastFiveMatch.slice(0, 5);
+      if (homeTeamObj.l5m.length > 5) {
+        homeTeamObj.l5m = homeTeamObj.l5m.slice(0, 5);
       }
-      if (awayTeamObj.lastFiveMatch.length > 5) {
-        awayTeamObj.lastFiveMatch = awayTeamObj.lastFiveMatch.slice(0, 5);
+      if (awayTeamObj.l5m.length > 5) {
+        awayTeamObj.l5m = awayTeamObj.l5m.slice(0, 5);
       }
 
       // Cross-league o'yinlar uchun maxsus logika
@@ -717,7 +740,7 @@ export default async function handler(req, res) {
         // Unblock qilingan o'yinchilar uchun nextMatch: true va injury: false qilish
         if (homeUnblockedPlayers && homeUnblockedPlayers.length > 0) {
           homeUnblockedPlayers.forEach((unblockedPlayer) => {
-            const player = homeTeamObj.TopPlayers?.find(
+            const player = homeTeamObj.tp?.find(
               (p) => p.PlayerID === unblockedPlayer.playerID
             );
             if (player) {
@@ -732,7 +755,7 @@ export default async function handler(req, res) {
 
         if (awayUnblockedPlayers && awayUnblockedPlayers.length > 0) {
           awayUnblockedPlayers.forEach((unblockedPlayer) => {
-            const player = awayTeamObj.TopPlayers?.find(
+            const player = awayTeamObj.tp?.find(
               (p) => p.PlayerID === unblockedPlayer.playerID
             );
             if (player) {
@@ -755,75 +778,72 @@ export default async function handler(req, res) {
       );
 
       // Home team stats yangilash (uy o'yini)
-      if (!homeTeamObj.homeStats) {
-        homeTeamObj.homeStats = {
+      if (!homeTeamObj.h) {
+        homeTeamObj.h = {
           played: 0,
           wins: 0,
           draws: 0,
           losses: 0,
-          goalsFor: 0,
-          goalsAgainst: 0,
-          goalDifference: 0,
+          gf: 0,
+          ga: 0,
+          gd: 0,
         };
       }
-      homeTeamObj.homeStats.played += 1;
-      homeTeamObj.homeStats.goalsFor += homeGoals;
-      homeTeamObj.homeStats.goalsAgainst += awayGoals;
-      homeTeamObj.homeStats.goalDifference =
-        homeTeamObj.homeStats.goalsFor - homeTeamObj.homeStats.goalsAgainst;
+      homeTeamObj.h.played += 1;
+      homeTeamObj.h.gf += homeGoals;
+      homeTeamObj.h.ga += awayGoals;
+      homeTeamObj.h.gd = homeTeamObj.h.gf - homeTeamObj.h.ga;
 
       if (homeResult === "win") {
-        homeTeamObj.homeStats.wins += 1;
+        homeTeamObj.h.wins += 1;
         homeTeamObj.points = (homeTeamObj.points || 0) + 3;
       } else if (homeResult === "draw") {
-        homeTeamObj.homeStats.draws += 1;
+        homeTeamObj.h.draws += 1;
         homeTeamObj.points = (homeTeamObj.points || 0) + 1;
       } else {
-        homeTeamObj.homeStats.losses += 1;
+        homeTeamObj.h.losses += 1;
       }
 
       // Away team stats yangilash (mehmon o'yini)
-      if (!awayTeamObj.awayStats) {
-        awayTeamObj.awayStats = {
+      if (!awayTeamObj.a) {
+        awayTeamObj.a = {
           played: 0,
           wins: 0,
           draws: 0,
           losses: 0,
-          goalsFor: 0,
-          goalsAgainst: 0,
-          goalDifference: 0,
+          gf: 0,
+          ga: 0,
+          gd: 0,
         };
       }
-      awayTeamObj.awayStats.played += 1;
-      awayTeamObj.awayStats.goalsFor += awayGoals;
-      awayTeamObj.awayStats.goalsAgainst += homeGoals;
-      awayTeamObj.awayStats.goalDifference =
-        awayTeamObj.awayStats.goalsFor - awayTeamObj.awayStats.goalsAgainst;
+      awayTeamObj.a.played += 1;
+      awayTeamObj.a.gf += awayGoals;
+      awayTeamObj.a.ga += homeGoals;
+      awayTeamObj.a.gd = awayTeamObj.a.gf - awayTeamObj.a.ga;
 
       if (awayResult === "win") {
-        awayTeamObj.awayStats.wins += 1;
+        awayTeamObj.a.wins += 1;
         awayTeamObj.points = (awayTeamObj.points || 0) + 3;
       } else if (awayResult === "draw") {
-        awayTeamObj.awayStats.draws += 1;
+        awayTeamObj.a.draws += 1;
         awayTeamObj.points = (awayTeamObj.points || 0) + 1;
       } else {
-        awayTeamObj.awayStats.losses += 1;
+        awayTeamObj.a.losses += 1;
       }
 
-      // Matchday yangilash
-      homeTeamObj.matchday = newMatchday;
-      awayTeamObj.matchday = newMatchday;
-      if (homeTeamObj.remainingMatchdays > 0) {
-        homeTeamObj.remainingMatchdays -= 1;
-      }
-      if (awayTeamObj.remainingMatchdays > 0) {
-        awayTeamObj.remainingMatchdays -= 1;
-      }
+      // Round yangilash va roundsLeft hisoblash
+      homeTeamObj.round = newRound;
+      awayTeamObj.round = newRound;
+      // Reuse homeLeague and awayLeague already declared above
+      const homeTotalRounds = getTotalRoundsForLeague(homeLeague);
+      const awayTotalRounds = getTotalRoundsForLeague(awayLeague);
+      homeTeamObj.roundsLeft = homeTotalRounds - newRound;
+      awayTeamObj.roundsLeft = awayTotalRounds - newRound;
 
-      // Avtomatik unblock: avvalgi matchday dagi kartochkalar tekshiriladi
-      // Agar o'yinchi avvalgi matchday da kartochka olgan bo'lsa va keyingi matchday update bo'lsa, nextMatch: true bo'ladi
-      autoUnblockPlayers(homeTeamObj, newMatchday);
-      autoUnblockPlayers(awayTeamObj, newMatchday);
+      // Avtomatik unblock: avvalgi round dagi kartochkalar tekshiriladi
+      // Agar o'yinchi avvalgi round da kartochka olgan bo'lsa va keyingi round update bo'lsa, nextMatch: true bo'ladi
+      autoUnblockPlayers(homeTeamObj, newRound);
+      autoUnblockPlayers(awayTeamObj, newRound);
 
       // TopPlayers statistikalarini yangilash (to'liq - kartochkalar bilan)
       updatePlayersStatsInTeam(homeTeamObj, matchData, "home");
@@ -832,7 +852,7 @@ export default async function handler(req, res) {
       // Unblock qilingan o'yinchilar uchun nextMatch: true va injury: false qilish
       if (homeUnblockedPlayers && homeUnblockedPlayers.length > 0) {
         homeUnblockedPlayers.forEach((unblockedPlayer) => {
-          const player = homeTeamObj.TopPlayers?.find(
+          const player = homeTeamObj.tp?.find(
             (p) => p.PlayerID === unblockedPlayer.playerID
           );
           if (player) {
@@ -847,7 +867,7 @@ export default async function handler(req, res) {
 
       if (awayUnblockedPlayers && awayUnblockedPlayers.length > 0) {
         awayUnblockedPlayers.forEach((unblockedPlayer) => {
-          const player = awayTeamObj.TopPlayers?.find(
+          const player = awayTeamObj.tp?.find(
             (p) => p.PlayerID === unblockedPlayer.playerID
           );
           if (player) {
@@ -888,20 +908,16 @@ export default async function handler(req, res) {
         }
 
         // 2. Goal Difference bo'yicha (uy + mehmon)
-        const aGD =
-          (a.homeStats?.goalDifference || 0) +
-          (a.awayStats?.goalDifference || 0);
-        const bGD =
-          (b.homeStats?.goalDifference || 0) +
-          (b.awayStats?.goalDifference || 0);
+        const aGD = (a.h?.gd || 0) + (a.a?.gd || 0);
+        const bGD = (b.h?.gd || 0) + (b.a?.gd || 0);
 
         if (bGD !== aGD) {
           return bGD - aGD;
         }
 
         // 3. Goals For bo'yicha (uy + mehmon)
-        const aGF = (a.homeStats?.goalsFor || 0) + (a.awayStats?.goalsFor || 0);
-        const bGF = (b.homeStats?.goalsFor || 0) + (b.awayStats?.goalsFor || 0);
+        const aGF = (a.h?.gf || 0) + (a.a?.gf || 0);
+        const bGF = (b.h?.gf || 0) + (b.a?.gf || 0);
 
         return bGF - aGF;
       });

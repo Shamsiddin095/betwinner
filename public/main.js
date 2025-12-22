@@ -160,17 +160,11 @@ async function loadTeams(forceFromServer = false) {
     console.log("✅ teamlar API dan yuklandi:", data);
     console.log("✅ API dan kelgan teams soni:", data.length);
     if (data.length > 0) {
-      console.log(
-        "✅ Birinchi jamoa lastFiveMatch soni:",
-        data[0].lastFiveMatch?.length || 0
-      );
-      console.log("✅ Birinchi jamoa lastFiveMatch:", data[0].lastFiveMatch);
+      console.log("✅ Birinchi jamoa l5m soni:", data[0].l5m?.length || 0);
+      console.log("✅ Birinchi jamoa l5m:", data[0].l5m);
       if (data.length > 1) {
-        console.log(
-          "✅ Ikkinchi jamoa lastFiveMatch soni:",
-          data[1].lastFiveMatch?.length || 0
-        );
-        console.log("✅ Ikkinchi jamoa lastFiveMatch:", data[1].lastFiveMatch);
+        console.log("✅ Ikkinchi jamoa l5m soni:", data[1].l5m?.length || 0);
+        console.log("✅ Ikkinchi jamoa l5m:", data[1].l5m);
       }
     }
 
@@ -393,8 +387,8 @@ function addMatchToList() {
     away: selectedAwayTeam.name,
     homeLogo: selectedHomeTeam.logo,
     awayLogo: selectedAwayTeam.logo,
-    homeStats: selectedHomeTeam.homeStats,
-    awayStats: selectedAwayTeam.awayStats,
+    homeStats: selectedHomeTeam.h,
+    awayStats: selectedAwayTeam.a,
     homePoints: selectedHomeTeam.points,
     awayPoints: selectedAwayTeam.points,
     homePosition: selectedHomeTeam.position,
@@ -457,45 +451,53 @@ function calculateMostLikelyGoals(match) {
   const isCrossLeague = homeLeague && awayLeague && homeLeague !== awayLeague;
 
   // Cross-league o'yinlar uchun o'z ligasidagi stats ishlatiladi
-  const homeTeamStats = isCrossLeague
-    ? homeTeam.homeStats
-    : match.homeStats || homeTeam.homeStats;
-  const awayTeamStats = isCrossLeague
-    ? awayTeam.awayStats
-    : match.awayStats || awayTeam.awayStats;
+  const homeTeamStats = isCrossLeague ? homeTeam.h : match.h || homeTeam.h;
+  const awayTeamStats = isCrossLeague ? awayTeam.a : match.a || awayTeam.a;
 
-  // Calculate player impact
+  // Calculate player impact - yangi winrate asosida
   const calculatePlayerImpact = (players) => {
     let totalImpact = 0;
     let activePlayers = 0;
     const unavailablePlayers = [];
 
+    // Pozitsiyaga qarab weight
+    const positionWeights = {
+      forward: 1.2,
+      midfielder: 1.0,
+      defender: 0.8,
+      goalkeeper: 0.6,
+    };
+
     players.forEach((player) => {
       const isUnavailable = player.injury || !player.nextMatch;
+
+      // Player winrate hisobga olinadi (injury va nextMatch holati ham)
+      const playerWinrate = player.winrate || 0;
+      const position = (player.position || "midfielder").toLowerCase();
+      const weight = positionWeights[position] || 1.0;
+
       if (isUnavailable) {
         unavailablePlayers.push({
           name: player.name,
           position: player.position,
           reason: player.injury ? "Jarohat" : "Maydonga tushmaydi",
         });
+        // Injury bo'lsa, winrate kamaytiruvchi ta'sir ko'rsatadi
+        if (player.injury) {
+          totalImpact -= (playerWinrate / 100) * weight * 0.3; // 30% kamaytirish
+        }
         return;
       }
 
-      let playerImpact = 0;
-      if (player.position === "forward") {
-        playerImpact = (player.winrate || 0) / 100;
-      } else if (player.position === "midfielder") {
-        playerImpact = (player.assists || 0) * 0.15;
-      } else if (player.position === "defender") {
-        playerImpact = (player.winrate || 0) / 150;
-      }
-
+      // Maydonga tushgan o'yinchilar uchun winrate to'liq hisobga olinadi
+      // Pozitsiyaga qarab weight qo'shiladi
+      const playerImpact = (playerWinrate / 100) * weight;
       totalImpact += playerImpact;
       activePlayers++;
     });
 
     return {
-      impact: activePlayers > 0 ? totalImpact : 0,
+      impact: totalImpact,
       activeCount: activePlayers,
       unavailable: unavailablePlayers,
     };
@@ -504,9 +506,9 @@ function calculateMostLikelyGoals(match) {
   // Home team calculations
   const homeHomePlayed = homeTeamStats?.played || 0;
   const baseHomeAvgGoals =
-    homeHomePlayed > 0 ? (homeTeamStats?.goalsFor || 0) / homeHomePlayed : 0;
+    homeHomePlayed > 0 ? (homeTeamStats?.gf || 0) / homeHomePlayed : 0;
 
-  const homeTeamPlayers = homeTeam?.TopPlayers || [];
+  const homeTeamPlayers = homeTeam?.tp || [];
   const homePlayerData = calculatePlayerImpact(homeTeamPlayers);
   const homePlayerImpact = homePlayerData.impact;
   const homeUnavailablePlayers = homePlayerData.unavailable;
@@ -529,7 +531,7 @@ function calculateMostLikelyGoals(match) {
   const adjustedBaseGoals = baseHomeAvgGoals * reductionFactor;
 
   const awayTeamDefenders =
-    awayTeam?.TopPlayers?.filter((p) => p.position === "defender") || [];
+    awayTeam?.tp?.filter((p) => p.position === "defender") || [];
   const awayDefendersUnavailable = awayTeamDefenders.filter(
     (p) => p.injury || !p.nextMatch
   ).length;
@@ -564,9 +566,9 @@ function calculateMostLikelyGoals(match) {
   // Away team calculations
   const awayAwayPlayed = awayTeamStats?.played || 0;
   const baseAwayAvgGoals =
-    awayAwayPlayed > 0 ? (awayTeamStats?.goalsFor || 0) / awayAwayPlayed : 0;
+    awayAwayPlayed > 0 ? (awayTeamStats?.gf || 0) / awayAwayPlayed : 0;
 
-  const awayTeamPlayers = awayTeam?.TopPlayers || [];
+  const awayTeamPlayers = awayTeam?.tp || [];
   const awayPlayerData = calculatePlayerImpact(awayTeamPlayers);
   const awayPlayerImpact = awayPlayerData.impact;
   const awayUnavailablePlayers = awayPlayerData.unavailable;
@@ -589,7 +591,7 @@ function calculateMostLikelyGoals(match) {
   const adjustedAwayBaseGoals = baseAwayAvgGoals * awayReductionFactor;
 
   const homeTeamDefenders =
-    homeTeam?.TopPlayers?.filter((p) => p.position === "defender") || [];
+    homeTeam?.tp?.filter((p) => p.position === "defender") || [];
   const homeDefendersUnavailable = homeTeamDefenders.filter(
     (p) => p.injury || !p.nextMatch
   ).length;
@@ -844,12 +846,8 @@ function renderMiniStats(match, statsContainer) {
 
   // Cross-league o'yinlar uchun o'z ligasidagi stats ishlatiladi
   // Same league o'yinlar uchun match stats ishlatiladi
-  const homeTeamStats = isCrossLeague
-    ? homeTeam.homeStats
-    : match.homeStats || homeTeam.homeStats;
-  const awayTeamStats = isCrossLeague
-    ? awayTeam.awayStats
-    : match.awayStats || awayTeam.awayStats;
+  const homeTeamStats = isCrossLeague ? homeTeam.h : match.h || homeTeam.h;
+  const awayTeamStats = isCrossLeague ? awayTeam.a : match.a || awayTeam.a;
 
   // Calculate home team HOME stats percentages (uy jamoa uyda o'ynaydi)
   const homeHomePlayed = homeTeamStats?.played || 0;
@@ -867,29 +865,39 @@ function renderMiniStats(match, statsContainer) {
   );
   const homeHomeGoalsForPct =
     homeHomePlayed > 0
-      ? calculatePercentage(homeTeamStats?.goalsFor || 0, homeHomePlayed * 2)
+      ? calculatePercentage(homeTeamStats?.gf || 0, homeHomePlayed * 2)
       : 0;
   const homeHomeGoalsAgainstPct =
     homeHomePlayed > 0
-      ? calculatePercentage(
-          homeTeamStats?.goalsAgainst || 0,
-          homeHomePlayed * 2
-        )
+      ? calculatePercentage(homeTeamStats?.ga || 0, homeHomePlayed * 2)
       : 0;
   const homeHomeWinrate =
     homeHomePlayed > 0
       ? calculatePercentage(homeTeamStats?.wins || 0, homeHomePlayed)
       : 0;
 
-  // Calculate player impact for home team
+  // Calculate player impact for home team - yangi winrate asosida
   const calculatePlayerImpact = (players) => {
     let totalImpact = 0;
     let activePlayers = 0;
     const unavailablePlayers = [];
 
+    // Pozitsiyaga qarab weight
+    const positionWeights = {
+      forward: 1.2,
+      midfielder: 1.0,
+      defender: 0.8,
+      goalkeeper: 0.6,
+    };
+
     players.forEach((player) => {
       // Check if player is unavailable
       const isUnavailable = player.injury || !player.nextMatch;
+
+      // Player winrate hisobga olinadi (injury va nextMatch holati ham)
+      const playerWinrate = player.winrate || 0;
+      const position = (player.position || "midfielder").toLowerCase();
+      const weight = positionWeights[position] || 1.0;
 
       if (isUnavailable) {
         unavailablePlayers.push({
@@ -897,43 +905,37 @@ function renderMiniStats(match, statsContainer) {
           position: player.position,
           reason: player.injury ? "Jarohat" : "Maydonga tushmaydi",
         });
+        // Injury bo'lsa, winrate kamaytiruvchi ta'sir ko'rsatadi
+        if (player.injury) {
+          totalImpact -= (playerWinrate / 100) * weight * 0.3; // 30% kamaytirish
+        }
         return;
       }
 
-      let playerImpact = 0;
-
-      if (player.position === "forward") {
-        // For forwards: use winrate based on goals (more weight)
-        playerImpact = (player.winrate || 0) / 100; // Convert to 0-1 scale
-      } else if (player.position === "midfielder") {
-        // For midfielders: use assists (more weight)
-        playerImpact = (player.assists || 0) * 0.15; // Each assist = 0.15 impact
-      } else if (player.position === "defender") {
-        // For defenders: use winrate (less weight for goals)
-        playerImpact = (player.winrate || 0) / 150; // Convert to 0-1 scale, less impact
-      }
-
+      // Maydonga tushgan o'yinchilar uchun winrate to'liq hisobga olinadi
+      // Pozitsiyaga qarab weight qo'shiladi
+      const playerImpact = (playerWinrate / 100) * weight;
       totalImpact += playerImpact;
       activePlayers++;
     });
 
     // Return impact and unavailable players info
     return {
-      impact: activePlayers > 0 ? totalImpact : 0,
+      impact: totalImpact,
       activeCount: activePlayers,
       unavailable: unavailablePlayers,
     };
   };
 
   // Get home team players
-  const homeTeamPlayers = homeTeam?.TopPlayers || [];
+  const homeTeamPlayers = homeTeam?.tp || [];
   const homePlayerData = calculatePlayerImpact(homeTeamPlayers);
   const homePlayerImpact = homePlayerData.impact;
   const homeUnavailablePlayers = homePlayerData.unavailable;
 
   // Calculate average goals (lambda) for home team with player impact
   const baseHomeAvgGoals =
-    homeHomePlayed > 0 ? (homeTeamStats?.goalsFor || 0) / homeHomePlayed : 0;
+    homeHomePlayed > 0 ? (homeTeamStats?.gf || 0) / homeHomePlayed : 0;
 
   // Calculate reduction factor based on unavailable players
   // More unavailable players = more reduction
@@ -960,7 +962,7 @@ function renderMiniStats(match, statsContainer) {
   // Check opponent (away team) defenders availability
   // If opponent defenders are unavailable, increase goal probability
   const awayTeamDefenders =
-    awayTeam?.TopPlayers?.filter((p) => p.position === "defender") || [];
+    awayTeam?.tp?.filter((p) => p.position === "defender") || [];
   const awayDefendersUnavailable = awayTeamDefenders.filter(
     (p) => p.injury || !p.nextMatch
   ).length;
@@ -1013,14 +1015,11 @@ function renderMiniStats(match, statsContainer) {
   );
   const awayAwayGoalsForPct =
     awayAwayPlayed > 0
-      ? calculatePercentage(awayTeamStats?.goalsFor || 0, awayAwayPlayed * 2)
+      ? calculatePercentage(awayTeamStats?.gf || 0, awayAwayPlayed * 2)
       : 0;
   const awayAwayGoalsAgainstPct =
     awayAwayPlayed > 0
-      ? calculatePercentage(
-          awayTeamStats?.goalsAgainst || 0,
-          awayAwayPlayed * 2
-        )
+      ? calculatePercentage(awayTeamStats?.ga || 0, awayAwayPlayed * 2)
       : 0;
   const awayAwayWinrate =
     awayAwayPlayed > 0
@@ -1028,14 +1027,14 @@ function renderMiniStats(match, statsContainer) {
       : 0;
 
   // Get away team players
-  const awayTeamPlayers = awayTeam?.TopPlayers || [];
+  const awayTeamPlayers = awayTeam?.tp || [];
   const awayPlayerData = calculatePlayerImpact(awayTeamPlayers);
   const awayPlayerImpact = awayPlayerData.impact;
   const awayUnavailablePlayers = awayPlayerData.unavailable;
 
   // Calculate average goals (lambda) for away team with player impact
   const baseAwayAvgGoals =
-    awayAwayPlayed > 0 ? (awayTeamStats?.goalsFor || 0) / awayAwayPlayed : 0;
+    awayAwayPlayed > 0 ? (awayTeamStats?.gf || 0) / awayAwayPlayed : 0;
   // Adjust lambda based on player impact (more significant impact)
   // If players unavailable, reduce base goals
   // Calculate reduction factor based on unavailable players
@@ -1062,7 +1061,7 @@ function renderMiniStats(match, statsContainer) {
   // Check opponent (home team) defenders availability
   // If opponent defenders are unavailable, increase goal probability
   const homeTeamDefenders =
-    homeTeam?.TopPlayers?.filter((p) => p.position === "defender") || [];
+    homeTeam?.tp?.filter((p) => p.position === "defender") || [];
   const homeDefendersUnavailable = homeTeamDefenders.filter(
     (p) => p.injury || !p.nextMatch
   ).length;
@@ -1412,9 +1411,10 @@ function renderMiniStats(match, statsContainer) {
   const homeLastFiveDiv = document.createElement("div");
   homeLastFiveDiv.classList.add("team-last-five");
 
-  if (homeTeam?.lastFiveMatch && homeTeam.lastFiveMatch.length > 0) {
+  if (homeTeam?.l5m && homeTeam.l5m.length > 0) {
     // To'plarni yaratish - eng eski o'yin 1, eng yangi 5
-    const matchesForBalls = homeTeam.lastFiveMatch.slice(0, 5).reverse(); // Teskari tartib - eng eski birinchi
+    const homeMatchesForBalls = homeTeam.l5m.slice(0, 5).reverse(); // Teskari tartib - eng eski birinchi
+    const matchesForBalls = homeMatchesForBalls;
     let ballsHTML = '<div class="match-balls-container">';
     matchesForBalls.forEach((lastMatch, index) => {
       const isHomeInMatch = lastMatch.home === match.home;
@@ -1438,15 +1438,17 @@ function renderMiniStats(match, statsContainer) {
     });
     ballsHTML += "</div>";
 
+    const homeMatchesToShow = homeTeam.l5m.slice(0, 5);
+    const homeMatchesCount = homeMatchesToShow.length;
     let homeLastFiveHTML = `
       <div class="stats-header">
-        <strong>${match.home} - Oxirgi 5 ta uchrashuv</strong>
+        <strong>${match.home} - Oxirgi ${homeMatchesCount} ta uchrashuv</strong>
       </div>
       ${ballsHTML}
       <div class="last-matches-list">
     `;
 
-    homeTeam.lastFiveMatch.slice(0, 5).forEach((lastMatch, index) => {
+    homeMatchesToShow.forEach((lastMatch, index) => {
       const isHomeInMatch = lastMatch.home === match.home;
       const opponentTeam = isHomeInMatch ? lastMatch.away : lastMatch.home;
       const teamScore = isHomeInMatch ? lastMatch.homeGol : lastMatch.awayGol;
@@ -1511,7 +1513,7 @@ function renderMiniStats(match, statsContainer) {
             <div class="goal-scorers-row">
               <div class="team-scorers">
                 <span class="scorers-label">⚽</span>
-                <span class="scorers-list">
+                <span class="scorers-list" style="font-size: 11px; color: #666;">
                   ${
                     teamScorers.length > 0
                       ? teamScorers.map((s) => s.playerName || s).join(", ")
@@ -1521,7 +1523,7 @@ function renderMiniStats(match, statsContainer) {
               </div>
               <div class="team-scorers">
                 <span class="scorers-label">⚽</span>
-                <span class="scorers-list">
+                <span class="scorers-list" style="font-size: 11px; color: #666;">
                   ${
                     opponentScorers.length > 0
                       ? opponentScorers.map((s) => s.playerName || s).join(", ")
@@ -1614,9 +1616,10 @@ function renderMiniStats(match, statsContainer) {
   const awayLastFiveDiv = document.createElement("div");
   awayLastFiveDiv.classList.add("team-last-five");
 
-  if (awayTeam?.lastFiveMatch && awayTeam.lastFiveMatch.length > 0) {
+  if (awayTeam?.l5m && awayTeam.l5m.length > 0) {
     // To'plarni yaratish - eng eski o'yin 1, eng yangi 5
-    const matchesForBalls = awayTeam.lastFiveMatch.slice(0, 5).reverse(); // Teskari tartib - eng eski birinchi
+    const awayMatchesForBalls = awayTeam.l5m.slice(0, 5).reverse(); // Teskari tartib - eng eski birinchi
+    const matchesForBalls = awayMatchesForBalls;
     let ballsHTML = '<div class="match-balls-container">';
     matchesForBalls.forEach((lastMatch, index) => {
       const isHomeInMatch = lastMatch.home === match.away;
@@ -1640,15 +1643,17 @@ function renderMiniStats(match, statsContainer) {
     });
     ballsHTML += "</div>";
 
+    const awayMatchesToShow = awayTeam.l5m.slice(0, 5);
+    const awayMatchesCount = awayMatchesToShow.length;
     let awayLastFiveHTML = `
       <div class="stats-header">
-        <strong>${match.away} - Oxirgi 5 ta uchrashuv</strong>
+        <strong>${match.away} - Oxirgi ${awayMatchesCount} ta uchrashuv</strong>
       </div>
       ${ballsHTML}
       <div class="last-matches-list">
     `;
 
-    awayTeam.lastFiveMatch.slice(0, 5).forEach((lastMatch, index) => {
+    awayMatchesToShow.forEach((lastMatch, index) => {
       const isHomeInMatch = lastMatch.home === match.away;
       const opponentTeam = isHomeInMatch ? lastMatch.away : lastMatch.home;
       const teamScore = isHomeInMatch ? lastMatch.homeGol : lastMatch.awayGol;
@@ -1713,20 +1718,24 @@ function renderMiniStats(match, statsContainer) {
             <div class="goal-scorers-row">
               <div class="team-scorers">
                 <span class="scorers-label">⚽</span>
-                <span class="scorers-list">
+                <span class="scorers-list" style="font-size: 11px; color: #666;">
                   ${
-                    teamScorers.length > 0
-                      ? teamScorers.map((s) => s.playerName || s).join(", ")
+                    (isHomeInMatch ? teamScorers : opponentScorers).length > 0
+                      ? (isHomeInMatch ? teamScorers : opponentScorers)
+                          .map((s) => s.playerName || s)
+                          .join(", ")
                       : "-"
                   }
                 </span>
               </div>
               <div class="team-scorers">
                 <span class="scorers-label">⚽</span>
-                <span class="scorers-list">
+                <span class="scorers-list" style="font-size: 11px; color: #666;">
                   ${
-                    opponentScorers.length > 0
-                      ? opponentScorers.map((s) => s.playerName || s).join(", ")
+                    (isHomeInMatch ? opponentScorers : teamScorers).length > 0
+                      ? (isHomeInMatch ? opponentScorers : teamScorers)
+                          .map((s) => s.playerName || s)
+                          .join(", ")
                       : "-"
                   }
                 </span>
@@ -1735,8 +1744,9 @@ function renderMiniStats(match, statsContainer) {
             <div class="cards-row">
               <div class="team-cards">
                 ${
-                  teamYellowCards.length > 0
-                    ? teamYellowCards
+                  (isHomeInMatch ? teamYellowCards : opponentYellowCards)
+                    .length > 0
+                    ? (isHomeInMatch ? teamYellowCards : opponentYellowCards)
                         .map(
                           (c) => `
                   <span class="card-item yellow-card">
@@ -1749,8 +1759,8 @@ function renderMiniStats(match, statsContainer) {
                     : ""
                 }
                 ${
-                  teamRedCards.length > 0
-                    ? teamRedCards
+                  (isHomeInMatch ? teamRedCards : opponentRedCards).length > 0
+                    ? (isHomeInMatch ? teamRedCards : opponentRedCards)
                         .map(
                           (c) => `
                   <span class="card-item red-card">
@@ -1765,8 +1775,9 @@ function renderMiniStats(match, statsContainer) {
               </div>
               <div class="team-cards">
                 ${
-                  opponentYellowCards.length > 0
-                    ? opponentYellowCards
+                  (isHomeInMatch ? opponentYellowCards : teamYellowCards)
+                    .length > 0
+                    ? (isHomeInMatch ? opponentYellowCards : teamYellowCards)
                         .map(
                           (c) => `
                   <span class="card-item yellow-card">
@@ -1779,8 +1790,8 @@ function renderMiniStats(match, statsContainer) {
                     : ""
                 }
                 ${
-                  opponentRedCards.length > 0
-                    ? opponentRedCards
+                  (isHomeInMatch ? opponentRedCards : teamRedCards).length > 0
+                    ? (isHomeInMatch ? opponentRedCards : teamRedCards)
                         .map(
                           (c) => `
                   <span class="card-item red-card">
@@ -1817,9 +1828,9 @@ function renderMiniStats(match, statsContainer) {
 
   // Head-to-head uchrashuvlarni topish
   const headToHeadMatches = [];
-  if (homeTeam?.lastFiveMatch && awayTeam?.lastFiveMatch) {
-    // Ikkala jamoaning lastFiveMatch massivlarini birlashtirish
-    const allMatches = [...homeTeam.lastFiveMatch, ...awayTeam.lastFiveMatch];
+  if (homeTeam?.l5m && awayTeam?.l5m) {
+    // Ikkala jamoaning l5m massivlarini birlashtirish
+    const allMatches = [...homeTeam.l5m, ...awayTeam.l5m];
 
     // Bir-biriga qarshi o'yinlarni topish
     const h2hMatches = allMatches.filter((m) => {
@@ -2408,44 +2419,53 @@ function calculateMatchStatistics(match) {
   const isCrossLeague = homeLeague && awayLeague && homeLeague !== awayLeague;
 
   // Cross-league o'yinlar uchun o'z ligasidagi stats ishlatiladi
-  const homeTeamStats = isCrossLeague
-    ? homeTeam.homeStats
-    : match.homeStats || homeTeam.homeStats;
-  const awayTeamStats = isCrossLeague
-    ? awayTeam.awayStats
-    : match.awayStats || awayTeam.awayStats;
+  const homeTeamStats = isCrossLeague ? homeTeam.h : match.h || homeTeam.h;
+  const awayTeamStats = isCrossLeague ? awayTeam.a : match.a || awayTeam.a;
 
-  // Calculate player impact for home team
+  // Calculate player impact for home team - yangi winrate asosida
   const calculatePlayerImpact = (players) => {
     let totalImpact = 0;
     let activePlayers = 0;
     const unavailablePlayers = [];
 
+    // Pozitsiyaga qarab weight
+    const positionWeights = {
+      forward: 1.2,
+      midfielder: 1.0,
+      defender: 0.8,
+      goalkeeper: 0.6,
+    };
+
     players.forEach((player) => {
       const isUnavailable = player.injury || !player.nextMatch;
+
+      // Player winrate hisobga olinadi (injury va nextMatch holati ham)
+      const playerWinrate = player.winrate || 0;
+      const position = (player.position || "midfielder").toLowerCase();
+      const weight = positionWeights[position] || 1.0;
+
       if (isUnavailable) {
         unavailablePlayers.push({
           name: player.name,
           position: player.position,
           reason: player.injury ? "Jarohat" : "Maydonga tushmaydi",
         });
+        // Injury bo'lsa, winrate kamaytiruvchi ta'sir ko'rsatadi
+        if (player.injury) {
+          totalImpact -= (playerWinrate / 100) * weight * 0.3; // 30% kamaytirish
+        }
         return;
       }
 
-      let playerImpact = 0;
-      if (player.position === "forward") {
-        playerImpact = (player.winrate || 0) / 100;
-      } else if (player.position === "midfielder") {
-        playerImpact = (player.assists || 0) * 0.15;
-      } else if (player.position === "defender") {
-        playerImpact = (player.winrate || 0) / 150;
-      }
+      // Maydonga tushgan o'yinchilar uchun winrate to'liq hisobga olinadi
+      // Pozitsiyaga qarab weight qo'shiladi
+      const playerImpact = (playerWinrate / 100) * weight;
       totalImpact += playerImpact;
       activePlayers++;
     });
 
     return {
-      impact: activePlayers > 0 ? totalImpact : 0,
+      impact: totalImpact,
       activeCount: activePlayers,
       unavailable: unavailablePlayers,
     };
@@ -2453,13 +2473,13 @@ function calculateMatchStatistics(match) {
 
   // Home team calculations
   const homeHomePlayed = homeTeamStats?.played || 0;
-  const homeTeamPlayers = homeTeam?.TopPlayers || [];
+  const homeTeamPlayers = homeTeam?.tp || [];
   const homePlayerData = calculatePlayerImpact(homeTeamPlayers);
   const homePlayerImpact = homePlayerData.impact;
   const homeUnavailablePlayers = homePlayerData.unavailable;
 
   const baseHomeAvgGoals =
-    homeHomePlayed > 0 ? (homeTeamStats?.goalsFor || 0) / homeHomePlayed : 0;
+    homeHomePlayed > 0 ? (homeTeamStats?.gf || 0) / homeHomePlayed : 0;
 
   const totalPlayers = homeTeamPlayers.length || 6;
   const unavailableCount = homeUnavailablePlayers.length;
@@ -2476,7 +2496,7 @@ function calculateMatchStatistics(match) {
   const adjustedBaseGoals = baseHomeAvgGoals * reductionFactor;
 
   const awayTeamDefenders =
-    awayTeam?.TopPlayers?.filter((p) => p.position === "defender") || [];
+    awayTeam?.tp?.filter((p) => p.position === "defender") || [];
   const awayDefendersUnavailable = awayTeamDefenders.filter(
     (p) => p.injury || !p.nextMatch
   ).length;
@@ -2493,13 +2513,13 @@ function calculateMatchStatistics(match) {
 
   // Away team calculations
   const awayAwayPlayed = awayTeamStats?.played || 0;
-  const awayTeamPlayers = awayTeam?.TopPlayers || [];
+  const awayTeamPlayers = awayTeam?.tp || [];
   const awayPlayerData = calculatePlayerImpact(awayTeamPlayers);
   const awayPlayerImpact = awayPlayerData.impact;
   const awayUnavailablePlayers = awayPlayerData.unavailable;
 
   const baseAwayAvgGoals =
-    awayAwayPlayed > 0 ? (awayTeamStats?.goalsFor || 0) / awayAwayPlayed : 0;
+    awayAwayPlayed > 0 ? (awayTeamStats?.gf || 0) / awayAwayPlayed : 0;
 
   const awayTotalPlayers = awayTeamPlayers.length || 6;
   const awayUnavailableCount = awayUnavailablePlayers.length;
@@ -2516,7 +2536,7 @@ function calculateMatchStatistics(match) {
   const adjustedAwayBaseGoals = baseAwayAvgGoals * awayReductionFactor;
 
   const homeTeamDefenders =
-    homeTeam?.TopPlayers?.filter((p) => p.position === "defender") || [];
+    homeTeam?.tp?.filter((p) => p.position === "defender") || [];
   const homeDefendersUnavailable = homeTeamDefenders.filter(
     (p) => p.injury || !p.nextMatch
   ).length;
@@ -3256,6 +3276,62 @@ document
 
     const updatedMatches = matches
       .map((match) => {
+        // Sana inputini olish
+        const matchDateInput = document.getElementById(
+          `matchDateInput-${match.home}-${match.away}`
+        );
+        const matchDate = matchDateInput?.value.trim() || "";
+
+        // Sana validatsiyasi
+        if (!matchDate) {
+          alert(
+            `Iltimos, ${match.home} vs ${match.away} o'yini uchun sanani kiriting.`
+          );
+          matchDateInput?.focus();
+          return null;
+        }
+
+        const datePattern = /^(\d{2})\.(\d{2})\.(\d{4})$/;
+        if (!datePattern.test(matchDate)) {
+          alert(
+            `Sana formati noto'g'ri. Iltimos, ${match.home} vs ${match.away} o'yini uchun DD.MM.YYYY formatida kiriting.`
+          );
+          matchDateInput?.focus();
+          return null;
+        }
+
+        // Sana qiymatlarini tekshirish
+        const [, day, month, year] = matchDate.match(datePattern);
+        const inputDate = new Date(
+          parseInt(year),
+          parseInt(month) - 1,
+          parseInt(day)
+        );
+        const todayDate = new Date();
+        todayDate.setHours(0, 0, 0, 0);
+
+        // To'g'ri sana ekanligini tekshirish
+        if (
+          inputDate.getDate() !== parseInt(day) ||
+          inputDate.getMonth() !== parseInt(month) - 1 ||
+          inputDate.getFullYear() !== parseInt(year)
+        ) {
+          alert(
+            `Sana noto'g'ri kiritilgan. Iltimos, ${match.home} vs ${match.away} o'yini uchun to'g'ri sanani kiriting.`
+          );
+          matchDateInput?.focus();
+          return null;
+        }
+
+        // Kelajakdagi sana tekshiruvi
+        if (inputDate > todayDate) {
+          alert(
+            `Sana kelajakda bo'lishi mumkin emas. Iltimos, ${match.home} vs ${match.away} o'yini uchun hozirgi yoki o'tgan sanani kiriting.`
+          );
+          matchDateInput?.focus();
+          return null;
+        }
+
         // Goals inputlarini tekshirish
         const homeGoals = parseInt(
           document.getElementById(`homeGoals-${match.home}-${match.away}`).value
@@ -3278,6 +3354,13 @@ document
           return null;
         }
 
+        // Player gollarini jamoa hisobi bilan tekshirish
+        const goalValidation = validatePlayerGoals(match.home, match.away);
+        if (!goalValidation.isValid) {
+          // Faqat qizil inputlar ko'rsatiladi, alert chiqmaydi
+          return null;
+        }
+
         // O'yinchilar ma'lumotlarini yig'ish
         const homeTeam = teams.find((t) => t.name === match.home);
         const awayTeam = teams.find((t) => t.name === match.away);
@@ -3297,7 +3380,7 @@ document
         const awayUnblockedPlayers = []; // Unblock qilingan o'yinchilar
 
         // Uy jamoa o'yinchilari
-        (homeTeam?.TopPlayers || []).forEach((player) => {
+        (homeTeam?.tp || []).forEach((player) => {
           const prefix = `homePlayer-${match.home}-${match.away}-${player.PlayerID}`;
           const goals = parseInt(
             document.getElementById(`${prefix}-goals`)?.value || 0
@@ -3366,7 +3449,7 @@ document
         });
 
         // Mehmon jamoa o'yinchilari
-        (awayTeam?.TopPlayers || []).forEach((player) => {
+        (awayTeam?.tp || []).forEach((player) => {
           const prefix = `awayPlayer-${match.home}-${match.away}-${player.PlayerID}`;
           const goals = parseInt(
             document.getElementById(`${prefix}-goals`)?.value || 0
@@ -3439,6 +3522,7 @@ document
           awayTeam: match.away,
           homeGoals,
           awayGoals,
+          matchDate, // Har bir match uchun alohida sana
           homeGoalScorers,
           awayGoalScorers,
           homeAssists,
@@ -3460,57 +3544,6 @@ document
       return;
     }
 
-    // Sana validatsiyasi submit vaqtida
-    const matchDateInput = document.getElementById("matchDateInput");
-    const matchDateError = document.getElementById("matchDateError");
-    const inputValue = matchDateInput?.value.trim() || "";
-
-    if (!inputValue) {
-      alert("Iltimos, o'yin sanasini kiriting.");
-      matchDateInput?.focus();
-      return;
-    }
-
-    const datePattern = /^(\d{2})\.(\d{2})\.(\d{4})$/;
-    if (!datePattern.test(inputValue)) {
-      alert("Sana formati noto'g'ri. Iltimos, DD.MM.YYYY formatida kiriting.");
-      matchDateInput?.focus();
-      return;
-    }
-
-    // Sana qiymatlarini tekshirish
-    const [, day, month, year] = inputValue.match(datePattern);
-    const inputDate = new Date(
-      parseInt(year),
-      parseInt(month) - 1,
-      parseInt(day)
-    );
-    const todayDate = new Date();
-    todayDate.setHours(0, 0, 0, 0);
-
-    // To'g'ri sana ekanligini tekshirish
-    if (
-      inputDate.getDate() !== parseInt(day) ||
-      inputDate.getMonth() !== parseInt(month) - 1 ||
-      inputDate.getFullYear() !== parseInt(year)
-    ) {
-      alert("Sana noto'g'ri kiritilgan. Iltimos, to'g'ri sanani kiriting.");
-      matchDateInput?.focus();
-      return;
-    }
-
-    // Kelajakdagi sana tekshiruvi
-    if (inputDate > todayDate) {
-      alert(
-        "Sana kelajakda bo'lishi mumkin emas. Iltimos, hozirgi yoki o'tgan sanani kiriting."
-      );
-      matchDateInput?.focus();
-      return;
-    }
-
-    // Sana qiymatini matches ga qo'shish
-    const matchDate = inputValue;
-
     try {
       // Bir nechta o'yinni yangilash uchun POST so'rovi yuborish
       // API URL - nisbiy URL ishlatamiz (localhost va production uchun ishlaydi)
@@ -3518,15 +3551,17 @@ document
       console.log("Update so'rovi yuborilmoqda:", {
         url: apiUrl,
         matchesCount: updatedMatches.length,
-        matches: updatedMatches.map((m) => `${m.homeTeam} vs ${m.awayTeam}`),
-        matchDate: matchDate,
+        matches: updatedMatches.map(
+          (m) =>
+            `${m.homeTeam} vs ${m.awayTeam} (${m.matchDate || "sana yo'q"})`
+        ),
       });
       const res = await fetch(apiUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ matches: updatedMatches, matchDate: matchDate }),
+        body: JSON.stringify({ matches: updatedMatches }),
       });
 
       if (!res.ok) {
@@ -3612,8 +3647,8 @@ document
             away: awayTeam.name,
             homeLogo: homeTeam.logo,
             awayLogo: awayTeam.logo,
-            homeStats: homeTeam.homeStats,
-            awayStats: awayTeam.awayStats,
+            homeStats: homeTeam.h,
+            awayStats: awayTeam.a,
             homePoints: homeTeam.points,
             awayPoints: awayTeam.points,
             homePosition: homeTeam.position,
@@ -3859,104 +3894,74 @@ document
 
     updateForm.innerHTML = ""; // Modalni tozalash
 
-    // Hozirgi sanani default qiymat sifatida olish (DD.MM.YYYY formatida)
-    const today = new Date();
-    const defaultDate = `${today.getDate().toString().padStart(2, "0")}.${(
-      today.getMonth() + 1
-    )
-      .toString()
-      .padStart(2, "0")}.${today.getFullYear()}`;
+    // Sana validatsiyasi funksiyasi
+    function setupDateValidation(dateInput, dateError) {
+      dateInput.addEventListener("input", function (e) {
+        const inputValue = e.target.value.trim();
+        const datePattern = /^(\d{2})\.(\d{2})\.(\d{4})$/;
 
-    // Sana input qo'shish
-    const dateInputContainer = document.createElement("div");
-    dateInputContainer.className = "match-date-input-container";
-    dateInputContainer.innerHTML = `
-      <label for="matchDateInput" class="match-date-label">
-        📅 O'yin sanasi (DD.MM.YYYY)
-      </label>
-      <input 
-        type="text" 
-        id="matchDateInput" 
-        name="matchDate" 
-        class="match-date-input" 
-        value="${defaultDate}"
-        placeholder="DD.MM.YYYY"
-        pattern="\\d{2}\\.\\d{2}\\.\\d{4}"
-        required
-      />
-      <span id="matchDateError" class="match-date-error"></span>
-    `;
-    updateForm.appendChild(dateInputContainer);
+        // Sana formatini tekshirish
+        if (!datePattern.test(inputValue)) {
+          if (inputValue.length > 0) {
+            e.target.classList.add("date-input-error");
+            dateError.textContent = "Sana formati noto'g'ri (DD.MM.YYYY)";
+            dateError.style.display = "block";
+          } else {
+            e.target.classList.remove("date-input-error");
+            dateError.style.display = "none";
+          }
+          return;
+        }
 
-    // Sana validatsiyasi
-    const matchDateInput = document.getElementById("matchDateInput");
-    const matchDateError = document.getElementById("matchDateError");
+        // Sana qiymatlarini tekshirish
+        const [, day, month, year] = inputValue.match(datePattern);
+        const inputDate = new Date(
+          parseInt(year),
+          parseInt(month) - 1,
+          parseInt(day)
+        );
+        const todayDate = new Date();
+        todayDate.setHours(0, 0, 0, 0);
 
-    matchDateInput.addEventListener("input", function (e) {
-      const inputValue = e.target.value.trim();
-      const datePattern = /^(\d{2})\.(\d{2})\.(\d{4})$/;
-
-      // Sana formatini tekshirish
-      if (!datePattern.test(inputValue)) {
-        if (inputValue.length > 0) {
+        // To'g'ri sana ekanligini tekshirish
+        if (
+          inputDate.getDate() !== parseInt(day) ||
+          inputDate.getMonth() !== parseInt(month) - 1 ||
+          inputDate.getFullYear() !== parseInt(year)
+        ) {
           e.target.classList.add("date-input-error");
-          matchDateError.textContent = "Sana formati noto'g'ri (DD.MM.YYYY)";
-          matchDateError.style.display = "block";
+          dateError.textContent = "Sana noto'g'ri kiritilgan";
+          dateError.style.display = "block";
+          return;
+        }
+
+        // Kelajakdagi sana tekshiruvi
+        if (inputDate > todayDate) {
+          e.target.classList.add("date-input-error");
+          dateError.textContent = "Sana kelajakda bo'lishi mumkin emas";
+          dateError.style.display = "block";
         } else {
           e.target.classList.remove("date-input-error");
-          matchDateError.style.display = "none";
+          dateError.style.display = "none";
         }
-        return;
-      }
+      });
 
-      // Sana qiymatlarini tekshirish
-      const [, day, month, year] = inputValue.match(datePattern);
-      const inputDate = new Date(
-        parseInt(year),
-        parseInt(month) - 1,
-        parseInt(day)
-      );
-      const todayDate = new Date();
-      todayDate.setHours(0, 0, 0, 0);
+      // Formatlash (DD.MM.YYYY)
+      dateInput.addEventListener("keyup", function (e) {
+        let value = e.target.value.replace(/\D/g, ""); // Faqat raqamlarni qoldirish
+        if (value.length > 8) value = value.slice(0, 8);
 
-      // To'g'ri sana ekanligini tekshirish
-      if (
-        inputDate.getDate() !== parseInt(day) ||
-        inputDate.getMonth() !== parseInt(month) - 1 ||
-        inputDate.getFullYear() !== parseInt(year)
-      ) {
-        e.target.classList.add("date-input-error");
-        matchDateError.textContent = "Sana noto'g'ri kiritilgan";
-        matchDateError.style.display = "block";
-        return;
-      }
+        let formatted = "";
+        for (let i = 0; i < value.length; i++) {
+          if (i === 2 || i === 4) formatted += ".";
+          formatted += value[i];
+        }
 
-      // Kelajakdagi sana tekshiruvi
-      if (inputDate > todayDate) {
-        e.target.classList.add("date-input-error");
-        matchDateError.textContent = "Sana kelajakda bo'lishi mumkin emas";
-        matchDateError.style.display = "block";
-      } else {
-        e.target.classList.remove("date-input-error");
-        matchDateError.style.display = "none";
-      }
-    });
-
-    // Formatlash (DD.MM.YYYY)
-    matchDateInput.addEventListener("keyup", function (e) {
-      let value = e.target.value.replace(/\D/g, ""); // Faqat raqamlarni qoldirish
-      if (value.length > 8) value = value.slice(0, 8);
-
-      let formatted = "";
-      for (let i = 0; i < value.length; i++) {
-        if (i === 2 || i === 4) formatted += ".";
-        formatted += value[i];
-      }
-
-      if (formatted !== e.target.value) {
-        e.target.value = formatted;
-      }
-    });
+        if (formatted !== e.target.value) {
+          e.target.value = formatted;
+        }
+      });
+    }
 
     console.log("🔍 Modal ochilganda matches soni:", matches.length);
     console.log("🔍 Matches:", matches);
@@ -3980,11 +3985,41 @@ document
         return;
       }
 
+      // Hozirgi sanani default qiymat sifatida olish (DD.MM.YYYY formatida)
+      const today = new Date();
+      const defaultDate = `${today.getDate().toString().padStart(2, "0")}.${(
+        today.getMonth() + 1
+      )
+        .toString()
+        .padStart(2, "0")}.${today.getFullYear()}`;
+
       const matchDiv = document.createElement("div");
       matchDiv.className = "match-update-item";
       matchDiv.innerHTML = `
       <div class="match-update-header">
         <h3>${match.home} vs ${match.away}</h3>
+      </div>
+      
+      <!-- Sana input (har bir match uchun alohida) -->
+      <div class="match-date-input-container">
+        <label for="matchDateInput-${match.home}-${
+        match.away
+      }" class="match-date-label">
+          📅 O'yin sanasi (DD.MM.YYYY)
+        </label>
+        <input 
+          type="text" 
+          id="matchDateInput-${match.home}-${match.away}" 
+          name="matchDate-${match.home}-${match.away}" 
+          class="match-date-input" 
+          value="${defaultDate}"
+          placeholder="DD.MM.YYYY"
+          pattern="\\d{2}\\.\\d{2}\\.\\d{4}"
+          required
+        />
+        <span id="matchDateError-${match.home}-${
+        match.away
+      }" class="match-date-error"></span>
       </div>
       
       <!-- Gol hisoblari -->
@@ -4026,12 +4061,19 @@ document
 
       <!-- Uy jamoa o'yinchilari -->
       <div class="players-section">
-        <h4>${match.home} o'yinchilari</h4>
+        <div class="players-section-header">
+          <h4>${match.home} o'yinchilari</h4>
+          <button type="button" class="toggle-players-btn" data-team="home" data-match="${
+            match.home
+          }-${match.away}">
+            👁️ Ko'rsatish
+          </button>
+        </div>
         <div id="homePlayers-${match.home}-${
         match.away
-      }" class="players-container">
+      }" class="players-container" style="display: none;">
           ${renderPlayerInputs(
-            homeTeam?.TopPlayers || [],
+            homeTeam?.tp || [],
             match.home,
             match.away,
             "home"
@@ -4041,12 +4083,19 @@ document
 
       <!-- Mehmon jamoa o'yinchilari -->
       <div class="players-section">
-        <h4>${match.away} o'yinchilari</h4>
+        <div class="players-section-header">
+          <h4>${match.away} o'yinchilari</h4>
+          <button type="button" class="toggle-players-btn" data-team="away" data-match="${
+            match.home
+          }-${match.away}">
+            👁️ Ko'rsatish
+          </button>
+        </div>
         <div id="awayPlayers-${match.home}-${
         match.away
-      }" class="players-container">
+      }" class="players-container" style="display: none;">
           ${renderPlayerInputs(
-            awayTeam?.TopPlayers || [],
+            awayTeam?.tp || [],
             match.home,
             match.away,
             "away"
@@ -4064,6 +4113,49 @@ document
       } catch (error) {
         console.error("❌ MatchDiv append qilishda xatolik:", error);
       }
+
+      // Sana validatsiyasini sozlash
+      const matchDateInput = document.getElementById(
+        `matchDateInput-${match.home}-${match.away}`
+      );
+      const matchDateError = document.getElementById(
+        `matchDateError-${match.home}-${match.away}`
+      );
+      if (matchDateInput && matchDateError) {
+        setupDateValidation(matchDateInput, matchDateError);
+      }
+
+      // Toggle players buttons event listenerlarni qo'shish
+      const toggleButtons = matchDiv.querySelectorAll(".toggle-players-btn");
+      toggleButtons.forEach((btn) => {
+        btn.addEventListener("click", function () {
+          const team = this.getAttribute("data-team");
+          const matchKey = this.getAttribute("data-match");
+          const playersContainer = document.getElementById(
+            `${team}Players-${matchKey}`
+          );
+
+          if (playersContainer) {
+            const isVisible = playersContainer.style.display !== "none";
+            playersContainer.style.display = isVisible ? "none" : "block";
+            this.textContent = isVisible ? "👁️ Ko'rsatish" : "🙈 Yashirish";
+          }
+        });
+      });
+
+      // Player rasmlari uchun error handler qo'shish
+      setTimeout(() => {
+        const playerImages = matchDiv.querySelectorAll(".player-photo-small");
+        playerImages.forEach((img) => {
+          img.addEventListener("error", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.onerror = null;
+            this.src = "./icons/TopPlayer.jfif";
+            return false;
+          });
+        });
+      }, 50);
 
       // Unblock checkbox event listenerlarni qo'shish
       setTimeout(() => {
@@ -4124,9 +4216,160 @@ document
             }
           });
         });
+
+        // Goal input validation event listenerlarni qo'shish
+        setupGoalValidation(match.home, match.away);
       }, 100);
     });
   });
+
+// Goal validation funksiyasi - jamoalar hisobini tekshirish
+function validatePlayerGoals(homeTeam, awayTeam) {
+  // Jamoa hisoblarini olish
+  const homeGoalsSelect = document.getElementById(
+    `homeGoals-${homeTeam}-${awayTeam}`
+  );
+  const awayGoalsSelect = document.getElementById(
+    `awayGoals-${homeTeam}-${awayTeam}`
+  );
+
+  if (!homeGoalsSelect || !awayGoalsSelect) {
+    return { isValid: true, errors: [] };
+  }
+
+  const homeTeamScore = parseInt(homeGoalsSelect.value) || 0;
+  const awayTeamScore = parseInt(awayGoalsSelect.value) || 0;
+
+  const errors = [];
+  let isValid = true;
+
+  // Uy jamoa o'yinchilarining gollarini hisoblash
+  const homeTeamObj = teams.find((t) => t.name === homeTeam);
+  let homePlayerGoalsTotal = 0;
+  const homePlayerGoalInputs = [];
+
+  if (homeTeamObj && homeTeamObj.tp) {
+    homeTeamObj.tp.forEach((player) => {
+      const prefix = `homePlayer-${homeTeam}-${awayTeam}-${player.PlayerID}`;
+      const goalsInput = document.getElementById(`${prefix}-goals`);
+      if (goalsInput && !goalsInput.disabled) {
+        const goals = parseInt(goalsInput.value) || 0;
+        homePlayerGoalsTotal += goals;
+        homePlayerGoalInputs.push({ input: goalsInput, goals, player });
+      }
+    });
+  }
+
+  // Mehmon jamoa o'yinchilarining gollarini hisoblash
+  const awayTeamObj = teams.find((t) => t.name === awayTeam);
+  let awayPlayerGoalsTotal = 0;
+  const awayPlayerGoalInputs = [];
+
+  if (awayTeamObj && awayTeamObj.tp) {
+    awayTeamObj.tp.forEach((player) => {
+      const prefix = `awayPlayer-${homeTeam}-${awayTeam}-${player.PlayerID}`;
+      const goalsInput = document.getElementById(`${prefix}-goals`);
+      if (goalsInput && !goalsInput.disabled) {
+        const goals = parseInt(goalsInput.value) || 0;
+        awayPlayerGoalsTotal += goals;
+        awayPlayerGoalInputs.push({ input: goalsInput, goals, player });
+      }
+    });
+  }
+
+  // Uy jamoa validatsiyasi
+  if (homePlayerGoalsTotal > homeTeamScore) {
+    isValid = false;
+    errors.push({
+      team: "home",
+      teamName: homeTeam,
+      total: homePlayerGoalsTotal,
+      score: homeTeamScore,
+      inputs: homePlayerGoalInputs,
+    });
+  }
+
+  // Mehmon jamoa validatsiyasi
+  if (awayPlayerGoalsTotal > awayTeamScore) {
+    isValid = false;
+    errors.push({
+      team: "away",
+      teamName: awayTeam,
+      total: awayPlayerGoalsTotal,
+      score: awayTeamScore,
+      inputs: awayPlayerGoalInputs,
+    });
+  }
+
+  return { isValid, errors, homePlayerGoalsTotal, awayPlayerGoalsTotal };
+}
+
+// Goal input validation event listenerlarni sozlash
+function setupGoalValidation(homeTeam, awayTeam) {
+  // Barcha goal inputlar va team score selectlarni olish
+  const homeGoalsSelect = document.getElementById(
+    `homeGoals-${homeTeam}-${awayTeam}`
+  );
+  const awayGoalsSelect = document.getElementById(
+    `awayGoals-${homeTeam}-${awayTeam}`
+  );
+
+  const homeTeamObj = teams.find((t) => t.name === homeTeam);
+  const awayTeamObj = teams.find((t) => t.name === awayTeam);
+
+  // Validation funksiyasi
+  const validateAndHighlight = () => {
+    // Avval barcha error classlarni olib tashlash
+    const allGoalInputs = document.querySelectorAll(
+      `[id*="${homeTeam}-${awayTeam}"][id*="-goals"]`
+    );
+    allGoalInputs.forEach((input) => {
+      input.classList.remove("goal-input-error");
+    });
+
+    // Validatsiya
+    const validation = validatePlayerGoals(homeTeam, awayTeam);
+
+    if (!validation.isValid) {
+      // Har bir error uchun barcha gol inputlarni qizil qilish
+      validation.errors.forEach((error) => {
+        // Barcha gol inputlarni qizil qilish (faqat gol kiritilganlar emas, barcha)
+        error.inputs.forEach(({ input }) => {
+          input.classList.add("goal-input-error");
+        });
+      });
+    }
+  };
+
+  // Team score selectlariga event listener qo'shish
+  if (homeGoalsSelect) {
+    homeGoalsSelect.addEventListener("change", validateAndHighlight);
+  }
+  if (awayGoalsSelect) {
+    awayGoalsSelect.addEventListener("change", validateAndHighlight);
+  }
+
+  // Barcha player goal inputlariga event listener qo'shish
+  if (homeTeamObj && homeTeamObj.tp) {
+    homeTeamObj.tp.forEach((player) => {
+      const prefix = `homePlayer-${homeTeam}-${awayTeam}-${player.PlayerID}`;
+      const goalsInput = document.getElementById(`${prefix}-goals`);
+      if (goalsInput) {
+        goalsInput.addEventListener("change", validateAndHighlight);
+      }
+    });
+  }
+
+  if (awayTeamObj && awayTeamObj.tp) {
+    awayTeamObj.tp.forEach((player) => {
+      const prefix = `awayPlayer-${homeTeam}-${awayTeam}-${player.PlayerID}`;
+      const goalsInput = document.getElementById(`${prefix}-goals`);
+      if (goalsInput) {
+        goalsInput.addEventListener("change", validateAndHighlight);
+      }
+    });
+  }
+}
 
 // O'yinchilar inputlarini render qilish
 function renderPlayerInputs(players, homeTeam, awayTeam, teamType) {
@@ -4176,8 +4419,10 @@ function renderPlayerInputs(players, homeTeam, awayTeam, teamType) {
       <div class="player-input-row ${isBlocked ? "player-blocked" : ""}">
         <div class="player-info">
           <img src="${
-            player.photo || "./primer-liga/players/default.png"
-          }" class="player-photo-small" alt="${player.name}">
+            player.photo || "./icons/TopPlayer.jfif"
+          }" class="player-photo-small" alt="${
+        player.name
+      }" onerror="this.onerror=null;this.src='./icons/TopPlayer.jfif';">
           <span><strong>${player.name}</strong> (${player.position})</span>
           ${
             isBlocked
@@ -4261,12 +4506,31 @@ function updateLocalTeamsData(matchData) {
     .toString()
     .padStart(2, "0")}.${today.getFullYear()}`;
 
-  // Matchday ni olish (mavjud matchday + 1)
-  const currentMatchday = Math.max(
-    homeTeam.matchday || 1,
-    awayTeam.matchday || 1
-  );
-  const newMatchday = currentMatchday + 1;
+  // Helper function to get total rounds for a league
+  const getTotalRoundsForLeague = (league) => {
+    const rounds = {
+      "premier-liga": 38,
+      "la-liga": 38,
+      "serie-a": 38,
+      bundesliga: 34,
+      "ligue-1": 34,
+    };
+    return rounds[league] || 38;
+  };
+
+  // Get league from team
+  const getLeagueFromTeam = (team) => {
+    if (team.league) return team.league;
+    if (team.logo) {
+      const match = team.logo.match(/\.\/([^\/]+)\//);
+      if (match) return match[1];
+    }
+    return "unknown";
+  };
+
+  // Round ni olish (mavjud round + 1)
+  const currentRound = Math.max(homeTeam.round || 0, awayTeam.round || 0);
+  const newRound = currentRound + 1;
 
   // Result hisoblash
   let homeResult = "draw";
@@ -4281,15 +4545,15 @@ function updateLocalTeamsData(matchData) {
 
   // Yangi o'yin ma'lumotlari
   const newMatch = {
-    matchDay: newMatchday,
+    matchDay: newRound,
     matchDate: matchDate,
     home: matchData.homeTeam,
     away: matchData.awayTeam,
     result: homeResult,
     homeGol: matchData.homeGoals,
     awayGol: matchData.awayGoals,
-    homeTeamID: homeTeam.teamID,
-    awayTeamID: awayTeam.teamID,
+    homeTeamID: homeTeam.id,
+    awayTeamID: awayTeam.id,
     homeGoalScorers: matchData.homeGoalScorers || [],
     awayGoalScorers: matchData.awayGoalScorers || [],
     homeAssists: matchData.homeAssists || [],
@@ -4303,21 +4567,17 @@ function updateLocalTeamsData(matchData) {
   };
 
   // lastFiveMatch ga qo'shish (birinchi o'ringa)
-  if (!homeTeam.lastFiveMatch) homeTeam.lastFiveMatch = [];
-  if (!awayTeam.lastFiveMatch) awayTeam.lastFiveMatch = [];
+  if (!homeTeam.l5m) homeTeam.l5m = [];
+  if (!awayTeam.l5m) awayTeam.l5m = [];
 
-  homeTeam.lastFiveMatch.unshift(newMatch);
-  awayTeam.lastFiveMatch.unshift(newMatch);
+  homeTeam.l5m.unshift(newMatch);
+  awayTeam.l5m.unshift(newMatch);
 
-  // Faqat 5 ta o'yinni saqlash
-  if (homeTeam.lastFiveMatch.length > 5)
-    homeTeam.lastFiveMatch = homeTeam.lastFiveMatch.slice(0, 5);
-  if (awayTeam.lastFiveMatch.length > 5)
-    awayTeam.lastFiveMatch = awayTeam.lastFiveMatch.slice(0, 5);
+  // Barcha matchlar saqlanib boradi, faqat ko'rsatishda oxirgi 5 tasi olinadi
 
   // Home team stats yangilash (uy o'yini)
-  if (!homeTeam.homeStats)
-    homeTeam.homeStats = {
+  if (!homeTeam.h)
+    homeTeam.h = {
       played: 0,
       wins: 0,
       draws: 0,
@@ -4326,25 +4586,24 @@ function updateLocalTeamsData(matchData) {
       goalsAgainst: 0,
       goalDifference: 0,
     };
-  homeTeam.homeStats.played += 1;
-  homeTeam.homeStats.goalsFor += matchData.homeGoals;
-  homeTeam.homeStats.goalsAgainst += matchData.awayGoals;
-  homeTeam.homeStats.goalDifference =
-    homeTeam.homeStats.goalsFor - homeTeam.homeStats.goalsAgainst;
+  homeTeam.h.played += 1;
+  homeTeam.h.goalsFor += matchData.homeGoals;
+  homeTeam.h.goalsAgainst += matchData.awayGoals;
+  homeTeam.h.goalDifference = homeTeam.h.goalsFor - homeTeam.h.goalsAgainst;
 
   if (homeResult === "win") {
-    homeTeam.homeStats.wins += 1;
+    homeTeam.h.wins += 1;
     homeTeam.points = (homeTeam.points || 0) + 3;
   } else if (homeResult === "draw") {
-    homeTeam.homeStats.draws += 1;
+    homeTeam.h.draws += 1;
     homeTeam.points = (homeTeam.points || 0) + 1;
   } else {
-    homeTeam.homeStats.losses += 1;
+    homeTeam.h.losses += 1;
   }
 
   // Away team stats yangilash (mehmon o'yini)
-  if (!awayTeam.awayStats)
-    awayTeam.awayStats = {
+  if (!awayTeam.a)
+    awayTeam.a = {
       played: 0,
       wins: 0,
       draws: 0,
@@ -4353,27 +4612,30 @@ function updateLocalTeamsData(matchData) {
       goalsAgainst: 0,
       goalDifference: 0,
     };
-  awayTeam.awayStats.played += 1;
-  awayTeam.awayStats.goalsFor += matchData.awayGoals;
-  awayTeam.awayStats.goalsAgainst += matchData.homeGoals;
-  awayTeam.awayStats.goalDifference =
-    awayTeam.awayStats.goalsFor - awayTeam.awayStats.goalsAgainst;
+  awayTeam.a.played += 1;
+  awayTeam.a.goalsFor += matchData.awayGoals;
+  awayTeam.a.goalsAgainst += matchData.homeGoals;
+  awayTeam.a.goalDifference = awayTeam.a.goalsFor - awayTeam.a.goalsAgainst;
 
   if (awayResult === "win") {
-    awayTeam.awayStats.wins += 1;
+    awayTeam.a.wins += 1;
     awayTeam.points = (awayTeam.points || 0) + 3;
   } else if (awayResult === "draw") {
-    awayTeam.awayStats.draws += 1;
+    awayTeam.a.draws += 1;
     awayTeam.points = (awayTeam.points || 0) + 1;
   } else {
-    awayTeam.awayStats.losses += 1;
+    awayTeam.a.losses += 1;
   }
 
-  // Matchday yangilash
-  homeTeam.matchday = newMatchday;
-  awayTeam.matchday = newMatchday;
-  if (homeTeam.remainingMatchdays > 0) homeTeam.remainingMatchdays -= 1;
-  if (awayTeam.remainingMatchdays > 0) awayTeam.remainingMatchdays -= 1;
+  // Round yangilash va roundsLeft hisoblash
+  homeTeam.round = newRound;
+  awayTeam.round = newRound;
+  const homeLeague = getLeagueFromTeam(homeTeam);
+  const awayLeague = getLeagueFromTeam(awayTeam);
+  const homeTotalRounds = getTotalRoundsForLeague(homeLeague);
+  const awayTotalRounds = getTotalRoundsForLeague(awayLeague);
+  homeTeam.roundsLeft = homeTotalRounds - newRound;
+  awayTeam.roundsLeft = awayTotalRounds - newRound;
 
   // TopPlayers statistikalarini yangilash
   updatePlayersStats(homeTeam, matchData, "home");
@@ -4385,7 +4647,7 @@ function updateLocalTeamsData(matchData) {
 
 // O'yinchilar statistikalarini yangilash
 function updatePlayersStats(team, matchData, teamType) {
-  if (!team.TopPlayers) return;
+  if (!team.tp) return;
 
   const goalScorers =
     teamType === "home" ? matchData.homeGoalScorers : matchData.awayGoalScorers;
@@ -4398,7 +4660,7 @@ function updatePlayersStats(team, matchData, teamType) {
   const injuries =
     teamType === "home" ? matchData.homeInjuries : matchData.awayInjuries;
 
-  team.TopPlayers.forEach((player) => {
+  team.tp.forEach((player) => {
     // Gollar
     const playerGoals = goalScorers.filter(
       (g) => g.playerID === player.PlayerID
@@ -4442,12 +4704,12 @@ function updatePlayersStats(team, matchData, teamType) {
 
 // Ketma-ket 2 ta sariq kartochka tekshiruvi
 function checkConsecutiveYellowCards(team, playerID) {
-  if (!team || !team.lastFiveMatch || team.lastFiveMatch.length < 2) {
+  if (!team || !team.l5m || team.l5m.length < 2) {
     return false;
   }
 
   // Oxirgi 2 ta o'yinni tekshirish
-  const lastTwoMatches = team.lastFiveMatch.slice(0, 2);
+  const lastTwoMatches = team.l5m.slice(0, 2);
 
   for (let i = 0; i < lastTwoMatches.length; i++) {
     const match = lastTwoMatches[i];
@@ -4469,12 +4731,12 @@ function checkConsecutiveYellowCards(team, playerID) {
 
 // lastFiveMatch da qizil kartochka tekshiruvi
 function checkRedCardInLastMatch(team, playerID) {
-  if (!team || !team.lastFiveMatch || team.lastFiveMatch.length === 0) {
+  if (!team || !team.l5m || team.l5m.length === 0) {
     return false;
   }
 
   // Oxirgi o'yinni tekshirish
-  const lastMatch = team.lastFiveMatch[0];
+  const lastMatch = team.l5m[0];
   const isHomeTeam = lastMatch.home === team.name;
   const redCards = isHomeTeam
     ? lastMatch.homeRedCards || []
@@ -4491,15 +4753,13 @@ function updatePositions() {
       return (b.points || 0) - (a.points || 0);
     }
     // Keyin goal difference bo'yicha
-    const aGD =
-      (a.homeStats?.goalDifference || 0) + (a.awayStats?.goalDifference || 0);
-    const bGD =
-      (b.homeStats?.goalDifference || 0) + (b.awayStats?.goalDifference || 0);
+    const aGD = (a.h?.gd || 0) + (a.a?.gd || 0);
+    const bGD = (b.h?.gd || 0) + (b.a?.gd || 0);
     return bGD - aGD;
   });
 
   sortedTeams.forEach((team, index) => {
-    const originalTeam = teams.find((t) => t.teamID === team.teamID);
+    const originalTeam = teams.find((t) => t.id === team.id);
     if (originalTeam) {
       originalTeam.position = index + 1;
     }

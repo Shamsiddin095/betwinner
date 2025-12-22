@@ -56,10 +56,7 @@ export default async function handler(req, res) {
     const teams = await getTeams();
     console.log("API /api/teams chaqirildi, teams soni:", teams.length);
     if (teams.length > 0) {
-      console.log(
-        "Birinchi jamoa lastFiveMatch:",
-        teams[0].lastFiveMatch?.length || 0
-      );
+      console.log("Birinchi jamoa l5m:", teams[0].l5m?.length || 0);
     }
     res.status(200).json(teams); // Teams ma'lumotini qaytarish
   } catch (error) {
