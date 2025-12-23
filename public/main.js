@@ -306,6 +306,36 @@ loadTeams()
     alert("Failed to load league data");
   });
 
+// ================= CALCULATE TEAM TABLE STATS =================
+// Home va away statistikalarini birlashtirib, turnir jadvali statistikalarini hisoblash
+function calculateTeamTableStats(team) {
+  const h = team.h || {};
+  const a = team.a || {};
+
+  // Home va away statistikalarini qo'shib hisoblash
+  const totalWins = (h.wins || 0) + (a.wins || 0);
+  const totalDraws = (h.draws || 0) + (a.draws || 0);
+  const totalLosses = (h.losses || 0) + (a.losses || 0);
+  const totalGoalsFor = (h.gf || 0) + (a.gf || 0);
+  const totalGoalsAgainst = (h.ga || 0) + (a.ga || 0);
+  const totalGoalDiff = totalGoalsFor - totalGoalsAgainst;
+  const totalPlayed = totalWins + totalDraws + totalLosses;
+
+  // Ochkolar hisoblash (win * 3 + draw * 1)
+  const calculatedPoints = totalWins * 3 + totalDraws * 1;
+
+  return {
+    wins: totalWins,
+    draws: totalDraws,
+    losses: totalLosses,
+    goalsFor: totalGoalsFor,
+    goalsAgainst: totalGoalsAgainst,
+    goalDiff: totalGoalDiff,
+    played: totalPlayed,
+    points: calculatedPoints,
+  };
+}
+
 // ================= RENDER DROPDOWN =================
 function renderDropdown(selectId, dropdownId) {
   const box = document.getElementById(selectId);
@@ -315,39 +345,160 @@ function renderDropdown(selectId, dropdownId) {
   // Custom select doim ochiq bo'lishi uchun
   list.classList.add("visible");
 
-  teams.forEach((t) => {
-    // Iterating directly over teams
-    const item = document.createElement("li");
-    item.className = "team-item";
-    item.innerHTML = `<img src="${t.logo}" class="team-logo"> ${t.name}`;
+  // Liga bo'yicha guruhlash
+  const getLeagueFromTeam = (team) => {
+    if (team.league) return team.league;
+    if (team.logo) {
+      const match = team.logo.match(/\.\/([^\/]+)\//);
+      if (match) return match[1];
+    }
+    return "unknown";
+  };
 
-    item.addEventListener("click", (ev) => {
-      // Birinchi jamoani tanlash
-      if (!selectedHomeTeam) {
-        selectedHomeTeam = { ...t };
-        box.innerHTML = `<img src="${t.logo}" class="team-logo"> ${t.name} (Uy)`;
-      }
-      // Ikkinchi jamoani tanlash
-      else if (!selectedAwayTeam && selectedHomeTeam.name !== t.name) {
-        selectedAwayTeam = { ...t };
-        box.innerHTML += ` / <img src="${t.logo}" class="team-logo"> ${t.name} (Mehmon)`;
+  // Jamoalarni liga bo'yicha guruhlash
+  const teamsByLeague = {};
+  teams.forEach((team) => {
+    const league = getLeagueFromTeam(team);
+    if (!teamsByLeague[league]) {
+      teamsByLeague[league] = [];
+    }
+    teamsByLeague[league].push(team);
+  });
 
-        // O'yinni qo'shish
-        addMatchToList();
-
-        // Selectni tozalash
-        clearSelection();
-
-        // Opasityni normal holatga qaytarish
-        updateDropdownOptions();
-      }
-
-      // Opasity va pointer-eventsni yangilash
-      updateDropdownOptions();
-      ev.stopPropagation();
+  // Har bir liga uchun turnir jadvalini tashkil qilish (position bo'yicha tartiblash)
+  Object.keys(teamsByLeague).forEach((league) => {
+    const leagueTeams = teamsByLeague[league].sort((a, b) => {
+      const posA = a.position || 999;
+      const posB = b.position || 999;
+      return posA - posB;
     });
 
-    list.appendChild(item);
+    // Liga sarlavhasi - chiroyli formatlash
+    const formatLeagueName = (league) => {
+      const leagueNames = {
+        "premier-liga": "Premier Liga",
+        "la-liga": "La Liga",
+        "serie-a": "Serie A",
+        bundesliga: "Bundesliga",
+        "ligue-1": "Ligue 1",
+        "champions-league": "Champions League",
+        "europa-league": "Europa League",
+        "primer-liga": "Premier Liga",
+      };
+
+      if (leagueNames[league]) {
+        return leagueNames[league];
+      }
+
+      // Agar ro'yxatda yo'q bo'lsa, formatlash
+      return league
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+    };
+
+    const leagueTitle = document.createElement("li");
+    leagueTitle.className = "league-title";
+    leagueTitle.innerHTML = `<span class="league-title-text">${formatLeagueName(
+      league
+    )}</span>`;
+    list.appendChild(leagueTitle);
+
+    // Liga jamoalarini ko'rsatish - Jadval formatida
+    // Jadval sarlavhasi
+    const tableHeader = document.createElement("li");
+    tableHeader.className = "table-header";
+    tableHeader.innerHTML = `
+      <div class="table-header-row">
+        <div class="table-col-pos">#</div>
+        <div class="table-col-team">Jamoa</div>
+        <div class="table-col-stat">O</div>
+        <div class="table-col-stat">G'</div>
+        <div class="table-col-stat">D</div>
+        <div class="table-col-stat">M</div>
+        <div class="table-col-goals">G</div>
+        <div class="table-col-goals">O'</div>
+        <div class="table-col-diff">F</div>
+        <div class="table-col-points">Och</div>
+      </div>
+    `;
+    list.appendChild(tableHeader);
+
+    leagueTeams.forEach((t, index) => {
+      // Turnir jadvali statistikalarini hisoblash (home + away)
+      const tableStats = calculateTeamTableStats(t);
+      const position = t.position || index + 1;
+      const round = t.tur || t.round || "-";
+
+      // Iterating directly over teams
+      const item = document.createElement("li");
+      item.className = "team-item table-row";
+      item.innerHTML = `
+      <div class="team-select-item table-row-content">
+        <div class="table-col-pos">
+          <span class="position-badge">${position}</span>
+        </div>
+        <div class="table-col-team">
+          <img src="${t.logo}" class="team-logo-table">
+          <span class="team-name-table">${t.name}</span>
+        </div>
+        <div class="table-col-stat">${tableStats.played}</div>
+        <div class="table-col-stat win-stat">${tableStats.wins}</div>
+        <div class="table-col-stat draw-stat">${tableStats.draws}</div>
+        <div class="table-col-stat loss-stat">${tableStats.losses}</div>
+        <div class="table-col-goals">${tableStats.goalsFor}</div>
+        <div class="table-col-goals">${tableStats.goalsAgainst}</div>
+        <div class="table-col-diff ${
+          tableStats.goalDiff >= 0 ? "positive" : "negative"
+        }">
+          ${tableStats.goalDiff >= 0 ? "+" : ""}${tableStats.goalDiff}
+        </div>
+        <div class="table-col-points">${tableStats.points}</div>
+      </div>
+    `;
+
+      item.addEventListener("click", (ev) => {
+        // Birinchi jamoani tanlash
+        if (!selectedHomeTeam) {
+          selectedHomeTeam = { ...t };
+          box.innerHTML = `<img src="${t.logo}" class="team-logo"> ${t.name} (Uy)`;
+        }
+        // Ikkinchi jamoani tanlash
+        else if (!selectedAwayTeam && selectedHomeTeam.name !== t.name) {
+          selectedAwayTeam = { ...t };
+          box.innerHTML += ` / <img src="${t.logo}" class="team-logo"> ${t.name} (Mehmon)`;
+
+          // O'yinni qo'shish
+          addMatchToList();
+
+          // Selectni tozalash
+          clearSelection();
+
+          // Opasityni normal holatga qaytarish
+          updateDropdownOptions();
+        }
+
+        // Opasity va pointer-eventsni yangilash
+        updateDropdownOptions();
+        ev.stopPropagation();
+      });
+
+      item.addEventListener("mouseenter", () => {
+        const selectItem = item.querySelector(".team-select-item");
+        if (selectItem) {
+          selectItem.style.background = "#f0f0f0";
+        }
+      });
+
+      item.addEventListener("mouseleave", () => {
+        const selectItem = item.querySelector(".team-select-item");
+        if (selectItem) {
+          selectItem.style.background = "transparent";
+        }
+      });
+
+      list.appendChild(item);
+    });
   });
 }
 
@@ -407,6 +558,8 @@ function addMatchToList() {
   console.log("Match ma'lumotlari:", match); // Match ma'lumotlarini konsolga chiqarish
   matches.push(match);
   renderMatchItem(match);
+  // Tester modalga ham yuklash
+  updateTesterModal();
 }
 
 // ================= CALCULATE MOST LIKELY GOALS =================
@@ -546,6 +699,8 @@ function renderMatchItem(match) {
   removeBtn.addEventListener("click", () => {
     matches = matches.filter((m) => m !== match);
     div.remove();
+    // Tester modalni yangilash
+    updateTesterModal();
   });
 
   // Toggle stats visibility
@@ -2274,8 +2429,17 @@ async function generateCoupons() {
         const savedScores = selectedExactScores[matchKey];
 
         if (savedScores && savedScores.length > 0) {
-          // Tanlangan exact scores'lardan foydalanish
-          return savedScores.map((score) => {
+          // Tanlangan exact scores'lardan foydalanish - tasodifiy tartiblash
+          const shuffledScores = [...savedScores];
+          // Fisher-Yates shuffle algoritmi
+          for (let i = shuffledScores.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffledScores[i], shuffledScores[j]] = [
+              shuffledScores[j],
+              shuffledScores[i],
+            ];
+          }
+          return shuffledScores.map((score) => {
             const [home, away] = score.split(":");
             return {
               home: parseInt(home),
@@ -4118,8 +4282,17 @@ function generateMatchPools(match) {
     const savedScores = selectedExactScores[matchKey];
 
     if (savedScores && savedScores.length > 0) {
-      // Tanlangan exact scores'lardan foydalanish
-      result.ExactScores = savedScores;
+      // Tanlangan exact scores'lardan foydalanish - tasodifiy tartiblash
+      const shuffledScores = [...savedScores];
+      // Fisher-Yates shuffle algoritmi
+      for (let i = shuffledScores.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledScores[i], shuffledScores[j]] = [
+          shuffledScores[j],
+          shuffledScores[i],
+        ];
+      }
+      result.ExactScores = shuffledScores;
     } else {
       // Agar tanlangan exact scores bo'lmasa, avtomatik generatsiya
       const scores = generateAllPossibleScores(match);
@@ -4923,23 +5096,9 @@ function renderCoupon(coupon, num, couponId = null) {
     </div>
     <div class="coupon-id-display">ID: ${couponId}</div>`;
 
-  // Kupon ichidagi matchlarni tasodifiy tartiblash
-  // Barcha kuponlar uchun tasodifiy render qilish (0-0, 0-1, 0-2 kabi ketma-ket joylab bormasligi uchun)
-  let sortedCoupon = coupon.map((m, matchIndex) => ({
-    match: m,
-    matchIndex: matchIndex,
-  }));
-
-  // Fisher-Yates shuffle algoritmi - barcha kuponlar uchun tasodifiy tartiblash
-  for (let i = sortedCoupon.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [sortedCoupon[i], sortedCoupon[j]] = [sortedCoupon[j], sortedCoupon[i]];
-  }
-
-  // Tartiblangan matchlarni render qilish
-  sortedCoupon.forEach((item) => {
-    const m = item.match;
-    const matchIndex = item.matchIndex || m.matchIndex || item.matchIndex;
+  // Matchlar tartibini saqlab qolish - faqat tanlangan aniq hisoblar tasodifiy tartiblanadi
+  // Matchlar tartibi buzilmasligi kerak, faqat scores tasodifiy tartiblanadi
+  coupon.forEach((m, matchIndex) => {
     const matchData = matches[matchIndex];
 
     if (!matchData) {
@@ -7772,9 +7931,9 @@ function openIshodShotsModal() {
         }" style="width: 40px; height: 40px; object-fit: contain;">
       </div>
       
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <div class="outcomes-grid-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
         <!-- Uy jamoa outcomes -->
-        <div>
+        <div class="outcomes-column">
           <h3 style="margin: 0 0 15px 0; color: #4caf50; font-size: 16px;">
             🏠 Uy jamoa outcomes 
             ${
@@ -7807,7 +7966,7 @@ function openIshodShotsModal() {
         </div>
         
         <!-- Mehmon jamoa outcomes -->
-        <div>
+        <div class="outcomes-column">
           <h3 style="margin: 0 0 15px 0; color: #2196F3; font-size: 16px;">
             🏟 Mehmon jamoa outcomes
             ${

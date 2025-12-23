@@ -16,14 +16,14 @@ body {
 /* Container */
 .container {
   background: #ffffff;
-  margin: 20px auto;
-  padding: 30px;
+  margin: 0 auto;
+  padding: 20px;
   position: relative;
   width: 100%;
-  max-width: 1200px;
-  border-radius: 20px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-  border: 2px solid #000000;
+  max-width: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  border: none;
 }
 
 /* Headline */
@@ -217,9 +217,10 @@ h1 {
   justify-content: space-between;
   gap: 15px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 0;
   width: 100%;
   animation: fadeIn 0.5s ease-in;
+  order: -1;
 }
 
 @keyframes fadeIn {
@@ -329,6 +330,272 @@ h1 {
   background: linear-gradient(135deg, #fdd835 0%, #ffeb3b 100%);
 }
 
+/* ================= TABLE STYLES (Live Score Style) ================= */
+.table-header {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  color: #ffeb3b;
+  font-weight: 700;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  cursor: default;
+}
+
+.table-header-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 35px 35px 35px 35px 45px 45px 50px 60px;
+  gap: 8px;
+  padding: 12px 15px;
+  align-items: center;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table-row {
+  padding: 0;
+  margin: 0;
+  border-bottom: 1px solid #e8e8e8;
+  transition: all 0.2s ease;
+}
+
+.table-row:hover {
+  background: linear-gradient(135deg, #fff9c4 0%, #ffeb3b 100%);
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.table-row-content {
+  display: grid;
+  grid-template-columns: 40px 1fr 35px 35px 35px 35px 45px 45px 50px 60px;
+  gap: 8px;
+  padding: 12px 15px;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.table-col-pos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.position-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.table-col-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.team-logo-table {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.team-name-table {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table-col-stat {
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+.win-stat {
+  color: #4caf50;
+}
+
+.draw-stat {
+  color: #ff9800;
+}
+
+.loss-stat {
+  color: #f44336;
+}
+
+.table-col-goals {
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+.table-col-diff {
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.table-col-diff.positive {
+  color: #4caf50;
+}
+
+.table-col-diff.negative {
+  color: #f44336;
+}
+
+.table-col-points {
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: #1a1a1a;
+  background: linear-gradient(135deg, #ffeb3b 0%, #ffd54f 100%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  min-width: 50px;
+}
+
+/* Responsive design for table */
+@media (max-width: 768px) {
+  .container {
+    padding: 10px;
+  }
+
+  .dropdown {
+    margin-top: 10px;
+    padding: 8px;
+    border-radius: 12px;
+    max-height: calc(100vh - 100px);
+    overflow-x: auto;
+  }
+
+  .table-header-row,
+  .table-row-content {
+    grid-template-columns: 30px 1fr 25px 25px 25px 25px 35px 35px 40px 50px;
+    gap: 4px;
+    padding: 8px 6px;
+    font-size: 10px;
+    min-width: 600px;
+  }
+
+  .table-col-team {
+    gap: 6px;
+  }
+
+  .team-logo-table {
+    width: 24px;
+    height: 24px;
+  }
+
+  .team-name-table {
+    font-size: 12px;
+  }
+
+  .position-badge {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+
+  .table-col-stat,
+  .table-col-goals,
+  .table-col-diff {
+    font-size: 12px;
+  }
+
+  .table-col-points {
+    font-size: 13px;
+    padding: 3px 6px;
+    min-width: 45px;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 0;
+  }
+
+  .container {
+    padding: 5px;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .dropdown {
+    margin-top: 5px;
+    padding: 5px;
+    border-radius: 8px;
+    max-height: calc(100vh - 80px);
+    overflow-x: auto;
+  }
+
+  .table-header-row,
+  .table-row-content {
+    grid-template-columns: 25px 1fr 20px 20px 20px 20px 30px 30px 35px 45px;
+    gap: 3px;
+    padding: 6px 4px;
+    font-size: 9px;
+    min-width: 550px;
+  }
+
+  .league-title {
+    padding: 12px 15px;
+    font-size: 16px;
+    margin-top: 12px;
+    margin-bottom: 8px;
+  }
+
+  .league-title-text {
+    font-size: 16px;
+  }
+
+  .team-logo-table {
+    width: 20px;
+    height: 20px;
+  }
+
+  .team-name-table {
+    font-size: 11px;
+  }
+
+  .position-badge {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+
+  .table-col-stat,
+  .table-col-goals,
+  .table-col-diff {
+    font-size: 11px;
+  }
+
+  .table-col-points {
+    font-size: 12px;
+    padding: 2px 4px;
+    min-width: 40px;
+  }
+}
+
+.team-select-item {
+  cursor: pointer;
+}
+
 .team-item,
 .league-title {
   padding: 16px 18px;
@@ -369,12 +636,22 @@ h1 {
   background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
   color: #ffeb3b;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  margin-top: 12px;
-  margin-bottom: 8px;
+  text-transform: none;
+  letter-spacing: 1px;
+  margin-top: 16px;
+  margin-bottom: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   border: none;
+  padding: 16px 20px;
+  border-radius: 8px;
+  cursor: default;
+}
+
+.league-title-text {
+  font-size: 20px;
+  font-weight: 800;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  display: block;
 }
 
 .league-title:first-child {

@@ -7,9 +7,9 @@
       "logo": "./primer-liga/logos/arsenal.png",
       "marketValue": 1330,
       "position": 1,
-      "points": 0,
-      "round": 0,
-      "roundsLeft": 38,
+      "points": 3,
+      "round": 1,
+      "roundsLeft": 37,
       "h": {
         "played": 0,
         "wins": 0,
@@ -20,13 +20,13 @@
         "gd": 0
       },
       "a": {
-        "played": 0,
-        "wins": 0,
+        "played": 1,
+        "wins": 1,
         "draws": 0,
         "losses": 0,
-        "gf": 0,
+        "gf": 2,
         "ga": 0,
-        "gd": 0
+        "gd": 2
       },
       "tp": [
         {
@@ -37,7 +37,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "starter": true
         },
@@ -61,7 +61,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "gols": 0,
           "starter": true
@@ -74,7 +74,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "starter": true
         },
@@ -86,7 +86,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "starter": true
         },
@@ -98,7 +98,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "starter": true
         },
@@ -158,7 +158,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "starter": true
         },
@@ -170,7 +170,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "starter": true
         },
@@ -182,7 +182,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "starter": true
         },
@@ -194,7 +194,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "starter": true
         },
@@ -254,7 +254,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "starter": true
         },
@@ -266,7 +266,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 55,
           "nextMatch": true,
           "starter": true
         },
@@ -331,7 +331,29 @@
           "starter": false
         }
       ],
-      "l5m": []
+      "l5m": [
+        {
+          "matchDay": 1,
+          "matchDate": "24.12.2025",
+          "home": "Manchester City",
+          "away": "Arsenal",
+          "homeGol": 0,
+          "awayGol": 2,
+          "homeTeamID": 102,
+          "awayTeamID": 101,
+          "homeGoalScorers": [],
+          "awayGoalScorers": [],
+          "homeAssists": [],
+          "awayAssists": [],
+          "homeYellowCards": [],
+          "awayYellowCards": [],
+          "homeRedCards": [],
+          "awayRedCards": [],
+          "homeInjuries": [],
+          "awayInjuries": [],
+          "result": "win"
+        }
+      ]
     },
     {
       "id": 102,
@@ -339,18 +361,18 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/man-sity.png",
       "marketValue": 1240,
-      "position": 2,
+      "position": 20,
       "points": 0,
-      "round": 0,
-      "roundsLeft": 38,
+      "round": 1,
+      "roundsLeft": 37,
       "h": {
-        "played": 0,
+        "played": 1,
         "wins": 0,
         "draws": 0,
-        "losses": 0,
+        "losses": 1,
         "gf": 0,
-        "ga": 0,
-        "gd": 0
+        "ga": 2,
+        "gd": -2
       },
       "a": {
         "played": 0,
@@ -370,7 +392,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "starter": true
         },
@@ -382,7 +404,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "starter": true
         },
@@ -394,7 +416,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "starter": true
         },
@@ -406,7 +428,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "starter": true
         },
@@ -418,7 +440,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "starter": true
         },
@@ -430,7 +452,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "starter": true
         },
@@ -442,7 +464,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "gols": 0,
           "starter": true
@@ -455,7 +477,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "starter": true
         },
@@ -467,7 +489,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "starter": true
         },
@@ -479,7 +501,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "starter": true
         },
@@ -551,7 +573,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 45,
           "nextMatch": true,
           "starter": true
         },
@@ -736,7 +758,29 @@
           "starter": false
         }
       ],
-      "l5m": []
+      "l5m": [
+        {
+          "matchDay": 1,
+          "matchDate": "24.12.2025",
+          "home": "Manchester City",
+          "away": "Arsenal",
+          "homeGol": 0,
+          "awayGol": 2,
+          "homeTeamID": 102,
+          "awayTeamID": 101,
+          "homeGoalScorers": [],
+          "awayGoalScorers": [],
+          "homeAssists": [],
+          "awayAssists": [],
+          "homeYellowCards": [],
+          "awayYellowCards": [],
+          "homeRedCards": [],
+          "awayRedCards": [],
+          "homeInjuries": [],
+          "awayInjuries": [],
+          "result": "loss"
+        }
+      ]
     },
     {
       "id": 107,
@@ -744,7 +788,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/liverpool.png",
       "marketValue": 1120,
-      "position": 3,
+      "position": 2,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -1208,7 +1252,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/chelsea.png",
       "marketValue": 1080,
-      "position": 4,
+      "position": 3,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -1648,7 +1692,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/tottenham.png",
       "marketValue": 800,
-      "position": 5,
+      "position": 4,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -2124,7 +2168,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/man-united.png",
       "marketValue": 748.2,
-      "position": 6,
+      "position": 5,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -2492,7 +2536,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/newcastle.png",
       "marketValue": 680,
-      "position": 7,
+      "position": 6,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -2944,7 +2988,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/aston-villa.jfif",
       "marketValue": 650,
-      "position": 8,
+      "position": 7,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -3216,7 +3260,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/west-ham.png",
       "marketValue": 450,
-      "position": 9,
+      "position": 8,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -3584,7 +3628,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/brighton.png",
       "marketValue": 420,
-      "position": 10,
+      "position": 9,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -4000,7 +4044,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/bournemouth.jfif",
       "marketValue": 389,
-      "position": 11,
+      "position": 10,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -4380,7 +4424,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/everton.png",
       "marketValue": 380,
-      "position": 12,
+      "position": 11,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -4724,7 +4768,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/wolves.png",
       "marketValue": 380,
-      "position": 13,
+      "position": 12,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -5104,7 +5148,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/fulham.png",
       "marketValue": 350,
-      "position": 14,
+      "position": 13,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -5436,7 +5480,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/nottingham-forest.png",
       "marketValue": 340,
-      "position": 15,
+      "position": 14,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -5888,7 +5932,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/crystal-palace.png",
       "marketValue": 320,
-      "position": 16,
+      "position": 15,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -6328,7 +6372,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/leeds.png",
       "marketValue": 320,
-      "position": 17,
+      "position": 16,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -6684,7 +6728,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/brenford.png",
       "marketValue": 280,
-      "position": 18,
+      "position": 17,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -7100,7 +7144,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/burnly.png",
       "marketValue": 230,
-      "position": 19,
+      "position": 18,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
@@ -7516,7 +7560,7 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/sunderland.png",
       "marketValue": 85,
-      "position": 20,
+      "position": 19,
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
