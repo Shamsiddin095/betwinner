@@ -790,10 +790,18 @@ function renderMiniStats(match, statsContainer) {
       : 0;
 
   // Calculate player impact for home team - yangi winrate asosida
-  const calculatePlayerImpact = (players) => {
+  // JAMOA WINRATE ham hisobga olinadi (narxdan kelib chiqadi)
+  const calculatePlayerImpact = (players, teamName) => {
     let totalImpact = 0;
     let activePlayers = 0;
     const unavailablePlayers = [];
+
+    // ========== YANGI: JAMOA WINRATE (narxdan kelib chiqadi, o'zgarmas) ==========
+    const teamWinrate = calculateTeamWinrateFromMarketValue(teamName);
+    // Jamoa winrate ni o'rtacha winrate sifatida qo'shish
+    // Formula: (teamWinrate - 50) / 50 * 0.3 (30% ta'sir)
+    const teamWinrateImpact = ((teamWinrate - 50) / 50) * 0.3;
+    totalImpact += teamWinrateImpact;
 
     // Pozitsiyaga qarab weight
     const positionWeights = {
@@ -832,7 +840,10 @@ function renderMiniStats(match, statsContainer) {
       // Maydonga tushgan starter o'yinchilar uchun winrate to'liq hisobga olinadi
       // Pozitsiyaga qarab weight qo'shiladi
       // Winrate 50 dan past bo'lsa, kamaytiruvchi ta'sir, yuqori bo'lsa, oshiruvchi ta'sir
-      const normalizedWinrate = (playerWinrate - 50) / 50; // -1 dan +1 gacha
+      // Player winrate jamoa winrate bilan birga hisobga olinadi
+      // Formula: player winrate + (team winrate - 50) * 0.2 (20% jamoa winrate ta'siri)
+      const adjustedPlayerWinrate = playerWinrate + (teamWinrate - 50) * 0.2;
+      const normalizedWinrate = (adjustedPlayerWinrate - 50) / 50; // -1 dan +1 gacha
       const playerImpact = normalizedWinrate * weight * 0.5; // 0.5 multiplier realistik qilish uchun
       totalImpact += playerImpact;
       activePlayers++;
@@ -848,7 +859,7 @@ function renderMiniStats(match, statsContainer) {
 
   // Get home team players
   const homeTeamPlayers = homeTeam?.tp || [];
-  const homePlayerData = calculatePlayerImpact(homeTeamPlayers);
+  const homePlayerData = calculatePlayerImpact(homeTeamPlayers, homeTeam.name);
   const homePlayerImpact = homePlayerData.impact;
   const homeUnavailablePlayers = homePlayerData.unavailable;
 
@@ -950,7 +961,7 @@ function renderMiniStats(match, statsContainer) {
 
   // Get away team players
   const awayTeamPlayers = awayTeam?.tp || [];
-  const awayPlayerData = calculatePlayerImpact(awayTeamPlayers);
+  const awayPlayerData = calculatePlayerImpact(awayTeamPlayers, awayTeam.name);
   const awayPlayerImpact = awayPlayerData.impact;
   const awayUnavailablePlayers = awayPlayerData.unavailable;
 
@@ -2542,6 +2553,57 @@ const leagueAverages = {
   unknown: 2.7, // Default
 };
 
+// ========== JAMOA NARXLARI (Market Value) ==========
+// Faqat teams.json dan yuklanadi, JS da mapping yo'q
+
+// Jamoa narxini olish funksiyasi (faqat teams.json dan)
+function getTeamMarketValue(teamName) {
+  const team = teams.find((t) => t.name === teamName);
+  if (team && team.marketValue !== undefined && team.marketValue !== null) {
+    return team.marketValue;
+  }
+  // tprice ham tekshirish (eski nom)
+  if (team && team.tprice !== undefined && team.tprice !== null) {
+    return team.tprice;
+  }
+  // Agar teams.json da yo'q bo'lsa, default o'rtacha narx
+  return 300; // Default o'rtacha narx
+}
+
+// Narxdan winrate hisoblash funksiyasi
+// Formula: (narx / eng yuqori narx) * 100
+// Eng yuqori narx: 1400 (Real Madrid - La Liga) yoki 1330 (Arsenal - Premier League)
+// Eng past narx: 61 (Real Oviedo - La Liga) yoki 229.65 (Burnley - Premier League)
+// Winrate: 30% dan 70% gacha (o'rtacha 50%)
+function calculateTeamWinrateFromMarketValue(teamName) {
+  const teamValue = getTeamMarketValue(teamName);
+
+  // Liga bo'yicha eng yuqori va eng past narxlarni aniqlash
+  const team = teams.find((t) => t.name === teamName);
+  const league = team?.league || "premier-liga";
+
+  // Liga bo'yicha max va min narxlar
+  let maxValue, minValue;
+  if (league === "la-liga") {
+    maxValue = 1400; // Real Madrid
+    minValue = 61; // Real Oviedo
+  } else {
+    // Premier League va boshqa ligalar
+    maxValue = 1330; // Arsenal
+    minValue = 229.65; // Burnley
+  }
+
+  // Normalizatsiya: 0 dan 1 gacha
+  const normalizedValue = (teamValue - minValue) / (maxValue - minValue);
+
+  // Winrate: 30% dan 70% gacha (o'rtacha 50%)
+  // Formula: 30 + (normalizedValue * 40)
+  const winrate = 30 + normalizedValue * 40;
+
+  // 30 dan 70 gacha cheklash
+  return Math.max(30, Math.min(70, Math.round(winrate)));
+}
+
 // Forma ko'rsatkichi (Form Factor) - oxirgi 5 o'yindagi natijalar
 function calculateFormFactor(lastFiveMatches, isHomeTeam, teamName) {
   if (!lastFiveMatches || lastFiveMatches.length === 0) return 1.0;
@@ -3067,6 +3129,13 @@ function calculateMatchStatistics(match) {
     return null;
   }
 
+  // MarketValue ma'lumotlarini olish (barcha hisob-kitoblar uchun)
+  const homeMarketValue =
+    homeTeam.marketValue || getTeamMarketValue(homeTeam.name);
+  const awayMarketValue =
+    awayTeam.marketValue || getTeamMarketValue(awayTeam.name);
+  const marketValueDifference = Math.abs(homeMarketValue - awayMarketValue);
+
   // Liga tekshiruvi
   const homeLeague = getLeagueFromTeam(homeTeam);
   const awayLeague = getLeagueFromTeam(awayTeam);
@@ -3078,10 +3147,18 @@ function calculateMatchStatistics(match) {
 
   // Calculate player impact for home team - yangi winrate asosida
   // FAQAT STARTER O'YINCHILAR hisobga olinadi
-  const calculatePlayerImpact = (players) => {
+  // JAMOA WINRATE ham hisobga olinadi (narxdan kelib chiqadi)
+  const calculatePlayerImpact = (players, teamName) => {
     let totalImpact = 0;
     let activePlayers = 0;
     const unavailablePlayers = [];
+
+    // ========== YANGI: JAMOA WINRATE (narxdan kelib chiqadi, o'zgarmas) ==========
+    const teamWinrate = calculateTeamWinrateFromMarketValue(teamName);
+    // Jamoa winrate ni o'rtacha winrate sifatida qo'shish
+    // Formula: (teamWinrate - 50) / 50 * 0.3 (30% ta'sir)
+    const teamWinrateImpact = ((teamWinrate - 50) / 50) * 0.3;
+    totalImpact += teamWinrateImpact;
 
     // Pozitsiyaga qarab weight
     const positionWeights = {
@@ -3119,7 +3196,10 @@ function calculateMatchStatistics(match) {
       // Maydonga tushgan starter o'yinchilar uchun winrate to'liq hisobga olinadi
       // Pozitsiyaga qarab weight qo'shiladi
       // Winrate 50 dan past bo'lsa, kamaytiruvchi ta'sir, yuqori bo'lsa, oshiruvchi ta'sir
-      const normalizedWinrate = (playerWinrate - 50) / 50; // -1 dan +1 gacha
+      // Player winrate jamoa winrate bilan birga hisobga olinadi
+      // Formula: player winrate + (team winrate - 50) * 0.2 (20% jamoa winrate ta'siri)
+      const adjustedPlayerWinrate = playerWinrate + (teamWinrate - 50) * 0.2;
+      const normalizedWinrate = (adjustedPlayerWinrate - 50) / 50; // -1 dan +1 gacha
       const playerImpact = normalizedWinrate * weight * 0.5; // 0.5 multiplier realistik qilish uchun
       totalImpact += playerImpact;
       activePlayers++;
@@ -3135,12 +3215,29 @@ function calculateMatchStatistics(match) {
   // Home team calculations
   const homeHomePlayed = homeTeamStats?.played || 0;
   const homeTeamPlayers = homeTeam?.tp || [];
-  const homePlayerData = calculatePlayerImpact(homeTeamPlayers);
+  const homePlayerData = calculatePlayerImpact(homeTeamPlayers, homeTeam.name);
   const homePlayerImpact = homePlayerData.impact;
   const homeUnavailablePlayers = homePlayerData.unavailable;
 
-  const baseHomeAvgGoals =
+  // ========== YANGI: REGRESSION TO THE MEAN (Yetarli ma'lumot bo'lmaganda) ==========
+  // Agar kam o'yin bo'lsa (< 3), liga o'rtachasiga regressiya qilish
+  const leagueAverageGF = leagueAverages[homeLeague] || 2.7;
+  const homeTeamAvgGoals =
     homeHomePlayed > 0 ? (homeTeamStats?.gf || 0) / homeHomePlayed : 0;
+
+  // Regression to the mean: kam o'yin bo'lsa, liga o'rtachasiga yaqinlashtirish
+  let baseHomeAvgGoals;
+  if (homeHomePlayed < 3) {
+    // 1 o'yin bo'lsa: 70% liga o'rtacha, 30% jamoa o'rtacha
+    // 2 o'yin bo'lsa: 50% liga o'rtacha, 50% jamoa o'rtacha
+    const regressionWeight = homeHomePlayed === 1 ? 0.7 : 0.5;
+    baseHomeAvgGoals =
+      leagueAverageGF * regressionWeight +
+      homeTeamAvgGoals * (1 - regressionWeight);
+  } else {
+    // 3+ o'yin bo'lsa, oddiy o'rtacha ishlatish
+    baseHomeAvgGoals = homeTeamAvgGoals;
+  }
 
   const totalPlayers = homeTeamPlayers.length || 6;
   const unavailableCount = homeUnavailablePlayers.length;
@@ -3160,10 +3257,34 @@ function calculateMatchStatistics(match) {
 
   // 1. Forma ko'rsatkichi (Last 5 matches)
   const homeLastFive = homeTeam?.l5m || [];
-  const homeFormFactor = calculateFormFactor(homeLastFive, true, homeTeam.name);
+  const homeFormFactorRaw = calculateFormFactor(
+    homeLastFive,
+    true,
+    homeTeam.name
+  );
+
+  // ========== YANGI: Forma faktorini kam o'yin bo'lsa kamaytirish ==========
+  // Agar kam o'yin bo'lsa (< 3), forma faktorini kamaytirish (liga o'rtachasiga yaqinlashtirish)
+  let homeFormFactor;
+  if (homeHomePlayed < 3) {
+    // 1 o'yin bo'lsa: forma faktorini 80% kamaytirish (1.0 ga yaqinlashtirish)
+    // 2 o'yin bo'lsa: forma faktorini 50% kamaytirish
+    const formReduction = homeHomePlayed === 1 ? 0.8 : 0.5;
+    homeFormFactor = 1.0 + (homeFormFactorRaw - 1.0) * (1 - formReduction);
+  } else {
+    homeFormFactor = homeFormFactorRaw;
+  }
 
   // 2. Trend analizi (Momentum)
   const homeTrend = calculateTrend(homeLastFive, true, homeTeam.name);
+
+  // ========== YANGI: Trend faktorini kam o'yin bo'lsa kamaytirish ==========
+  // Agar kam o'yin bo'lsa, trend faktorini kamaytirish
+  let homeTrendAdjusted = homeTrend;
+  if (homeHomePlayed < 3) {
+    const trendReduction = homeHomePlayed === 1 ? 0.7 : 0.5;
+    homeTrendAdjusted = homeTrend * (1 - trendReduction);
+  }
 
   // 3. H2H statistikasi
   const allMatches = [...(homeTeam?.l5m || []), ...(awayTeam?.l5m || [])];
@@ -3194,6 +3315,32 @@ function calculateMatchStatistics(match) {
     awayTeamStats,
     awayLeague
   );
+
+  // ========== YANGI: Mehmon jamoaning formasini hisobga olish (Uy jamoaning gol urishiga ta'sir) ==========
+  // Mehmon jamoa (Chelsea) yaxshi forma bo'lsa va kuchli himoyaga ega bo'lsa, uy jamoa (West Ham) kamroq gol urishi mumkin
+  const awayLastFiveForHome = awayTeam?.l5m || [];
+  const awayFormFactorForHome = calculateFormFactor(
+    awayLastFiveForHome,
+    false,
+    awayTeam.name
+  );
+
+  // Mehmon jamoaning trendini hisobga olish
+  const awayTrendForHome = calculateTrend(
+    awayLastFiveForHome,
+    false,
+    awayTeam.name
+  );
+
+  // Mehmon jamoaning himoya kuchliligi va formasi uy jamoaning gol urishini kamaytiradi
+  // Formula: agar mehmon jamoa kuchli himoyaga ega bo'lsa (1.2) va yaxshi forma bo'lsa (1.1),
+  // uy jamoaning gol urish ehtimoli 0.85 ga kamayadi (1.0 / (1.2 * 1.1))
+  const awayDefenseFormPenalty =
+    1.0 / (awayDefensiveStrength * awayFormFactorForHome);
+  const awayDefenseFormPenaltyLimited = Math.max(
+    0.7,
+    Math.min(1.0, awayDefenseFormPenalty)
+  ); // 0.7 dan 1.0 gacha
 
   // 5. Liga o'rtacha ko'rsatkichlari
   const leagueFactor = leagueAverages[homeLeague] / 2.7; // Premier League asosida
@@ -3242,6 +3389,19 @@ function calculateMatchStatistics(match) {
     homeLeague
   );
 
+  // ========== YANGI: MARKET VALUE ASOSIDA WINRATE ==========
+  // Uy jamoaning winrate: narxdan kelib chiqadi, qimmatroq jamoa = ko'proq gol urish imkoniyati
+  const homeTeamWinrate = calculateTeamWinrateFromMarketValue(homeTeam.name);
+  // Winrate ni faktorga aylantirish: (winrate - 50) / 50 * 0.3 + 1.0
+  // 50% winrate = 1.0 faktor, 70% winrate = 1.12 faktor, 30% winrate = 0.88 faktor
+  let homeWinrateFactor = 1.0 + ((homeTeamWinrate - 50) / 50) * 0.3;
+
+  // Agar farq 400 million yevrodan oshsa va uy jamoa qimmatroq bo'lsa, winrate faktorni oshirish
+  if (marketValueDifference >= 400 && homeMarketValue > awayMarketValue) {
+    // Winrate faktorni qo'shimcha 0.2 ga oshirish (qimmatroq jamoa uchun)
+    homeWinrateFactor += 0.2;
+  }
+
   // YAKUNIY FORMULA: Barcha faktorlarni birlashtirish (OPTIMALLASHTIRILGAN)
   // Multiplikativ qismga cheklash qo'shish (0.5 dan 1.5 gacha)
   const homeFormFactorLimited = Math.max(0.5, Math.min(1.5, homeFormFactor));
@@ -3257,7 +3417,7 @@ function calculateMatchStatistics(match) {
   );
 
   // Additiv qismni kuchaytirish (ko'paytiruvchilarni oshirish)
-  const homeTrendBoosted = homeTrend * 1.5; // 1.5 barobar kuchaytirish
+  const homeTrendBoosted = homeTrendAdjusted * 1.5; // 1.5 barobar kuchaytirish
   const homeAdvantageBoosted = homeAdvantage * 1.5; // 1.5 barobar kuchaytirish
   const homePlayerImpactBoosted = homePlayerImpact * impactMultiplier * 1.3; // 1.3 barobar kuchaytirish
   const opponentDefenderBonusBoosted = opponentDefenderBonus * 1.2; // 1.2 barobar kuchaytirish
@@ -3273,6 +3433,12 @@ function calculateMatchStatistics(match) {
     Math.min(1.5, awayDefensiveStrength)
   );
 
+  // Winrate faktorini cheklash (0.7 dan 1.3 gacha)
+  const homeWinrateFactorLimited = Math.max(
+    0.7,
+    Math.min(1.3, homeWinrateFactor)
+  );
+
   const homeAvgGoalsUnlimited =
     adjustedBaseGoals *
       homeFormFactorLimited *
@@ -3281,25 +3447,45 @@ function calculateMatchStatistics(match) {
       leagueFactorLimited *
       homePointsGapRatioLimited *
       homeAttackingStrengthLimited *
-      (1.0 / awayDefensiveStrengthLimited) + // Raqib himoyasi zaif bo'lsa, ko'proq gol
+      (1.0 / awayDefensiveStrengthLimited) * // Raqib himoyasi zaif bo'lsa, ko'proq gol
+      awayDefenseFormPenaltyLimited * // Mehmon jamoaning himoya kuchliligi va formasi uy jamoaning gol urishini kamaytiradi
+      homeWinrateFactorLimited + // Market value asosida winrate: qimmatroq jamoa = ko'proq gol
     homeTrendBoosted +
     homeAdvantageBoosted +
     homePlayerImpactBoosted +
     opponentDefenderBonusBoosted +
-    homeTableMotivationBoosted;
+    homeTableMotivationBoosted -
+    awayTrendForHome * 0.3; // Mehmon jamoaning trendi uy jamoaning gol urishiga ta'sir qiladi
 
   // Realistik cheklash: 0.3 dan 3.5 gacha (futbol hisoblari odatda 0-4 orasida)
-  const homeAvgGoals = Math.max(0.3, Math.min(3.5, homeAvgGoalsUnlimited));
+  let homeAvgGoals = Math.max(0.3, Math.min(3.5, homeAvgGoalsUnlimited));
 
   // Away team calculations
   const awayAwayPlayed = awayTeamStats?.played || 0;
   const awayTeamPlayers = awayTeam?.tp || [];
-  const awayPlayerData = calculatePlayerImpact(awayTeamPlayers);
+  const awayPlayerData = calculatePlayerImpact(awayTeamPlayers, awayTeam.name);
   const awayPlayerImpact = awayPlayerData.impact;
   const awayUnavailablePlayers = awayPlayerData.unavailable;
 
-  const baseAwayAvgGoals =
+  // ========== YANGI: REGRESSION TO THE MEAN (Yetarli ma'lumot bo'lmaganda) ==========
+  // Agar kam o'yin bo'lsa (< 3), liga o'rtachasiga regressiya qilish
+  const awayLeagueAverageGF = leagueAverages[awayLeague] || 2.7;
+  const awayTeamAvgGoals =
     awayAwayPlayed > 0 ? (awayTeamStats?.gf || 0) / awayAwayPlayed : 0;
+
+  // Regression to the mean: kam o'yin bo'lsa, liga o'rtachasiga yaqinlashtirish
+  let baseAwayAvgGoals;
+  if (awayAwayPlayed < 3) {
+    // 1 o'yin bo'lsa: 70% liga o'rtacha, 30% jamoa o'rtacha
+    // 2 o'yin bo'lsa: 50% liga o'rtacha, 50% jamoa o'rtacha
+    const regressionWeight = awayAwayPlayed === 1 ? 0.7 : 0.5;
+    baseAwayAvgGoals =
+      awayLeagueAverageGF * regressionWeight +
+      awayTeamAvgGoals * (1 - regressionWeight);
+  } else {
+    // 3+ o'yin bo'lsa, oddiy o'rtacha ishlatish
+    baseAwayAvgGoals = awayTeamAvgGoals;
+  }
 
   const awayTotalPlayers = awayTeamPlayers.length || 6;
   const awayUnavailableCount = awayUnavailablePlayers.length;
@@ -3319,14 +3505,34 @@ function calculateMatchStatistics(match) {
 
   // 1. Forma ko'rsatkichi (Last 5 matches)
   const awayLastFive = awayTeam?.l5m || [];
-  const awayFormFactor = calculateFormFactor(
+  const awayFormFactorRaw = calculateFormFactor(
     awayLastFive,
     false,
     awayTeam.name
   );
 
+  // ========== YANGI: Forma faktorini kam o'yin bo'lsa kamaytirish ==========
+  // Agar kam o'yin bo'lsa (< 3), forma faktorini kamaytirish (liga o'rtachasiga yaqinlashtirish)
+  let awayFormFactor;
+  if (awayAwayPlayed < 3) {
+    // 1 o'yin bo'lsa: forma faktorini 80% kamaytirish (1.0 ga yaqinlashtirish)
+    // 2 o'yin bo'lsa: forma faktorini 50% kamaytirish
+    const formReduction = awayAwayPlayed === 1 ? 0.8 : 0.5;
+    awayFormFactor = 1.0 + (awayFormFactorRaw - 1.0) * (1 - formReduction);
+  } else {
+    awayFormFactor = awayFormFactorRaw;
+  }
+
   // 2. Trend analizi (Momentum)
-  const awayTrend = calculateTrend(awayLastFive, false, awayTeam.name);
+  const awayTrendRaw = calculateTrend(awayLastFive, false, awayTeam.name);
+
+  // ========== YANGI: Trend faktorini kam o'yin bo'lsa kamaytirish ==========
+  // Agar kam o'yin bo'lsa, trend faktorini kamaytirish
+  let awayTrend = awayTrendRaw;
+  if (awayAwayPlayed < 3) {
+    const trendReduction = awayAwayPlayed === 1 ? 0.7 : 0.5;
+    awayTrend = awayTrendRaw * (1 - trendReduction);
+  }
 
   // 3. H2H statistikasi (allaqachon hisoblangan)
   const awayH2HFactor = 1.0 / h2hFactor; // Teskari ta'sir
@@ -3347,6 +3553,42 @@ function calculateMatchStatistics(match) {
     homeTeamStats,
     homeLeague
   );
+
+  // ========== YANGI: Uy jamoaning hujum kuchliligi (Mehmon jamoaning gol urishini kamaytirish) ==========
+  // Uy jamoa (West Ham) kuchli hujum qilsa, mehmon jamoa (Chelsea) kamroq gol urishi mumkin
+  const homeAttackingStrengthForAway = calculateAttackingStrength(
+    homeTeam,
+    homeTeamStats,
+    homeLeague
+  );
+
+  // Uy jamoaning formasini hisobga olish (uy jamoa yaxshi forma bo'lsa, mehmon jamoa qiyinroq)
+  const homeLastFiveForAway = homeTeam?.l5m || [];
+  const homeFormFactorForAway = calculateFormFactor(
+    homeLastFiveForAway,
+    true,
+    homeTeam.name
+  );
+
+  // Uy jamoaning trendini hisobga olish
+  const homeTrendForAway = calculateTrend(
+    homeLastFiveForAway,
+    true,
+    homeTeam.name
+  );
+
+  // Uy afzalligi: uy jamoa uyida o'ynaganda, mehmon jamoaning gol urish ehtimoli kamayadi
+  const homeAdvantagePenalty = -0.15; // Mehmon jamoa uchun -0.15 gol (uy jamoa afzalligi)
+
+  // Uy jamoaning hujum kuchliligi va formasi mehmon jamoaning gol urishini kamaytiradi
+  // Formula: agar uy jamoa kuchli hujum qilsa (1.2) va yaxshi forma bo'lsa (1.1),
+  // mehmon jamoaning gol urish ehtimoli 0.85 ga kamayadi (1.0 / (1.2 * 1.1))
+  const homeAttackFormPenalty =
+    1.0 / (homeAttackingStrengthForAway * homeFormFactorForAway);
+  const homeAttackFormPenaltyLimited = Math.max(
+    0.7,
+    Math.min(1.0, homeAttackFormPenalty)
+  ); // 0.7 dan 1.0 gacha
 
   // 5. Liga o'rtacha ko'rsatkichlari
   const awayLeagueFactor = leagueAverages[awayLeague] / 2.7; // Premier League asosida
@@ -3395,6 +3637,19 @@ function calculateMatchStatistics(match) {
     awayLeague
   );
 
+  // ========== YANGI: MARKET VALUE ASOSIDA WINRATE ==========
+  // Mehmon jamoaning winrate: narxdan kelib chiqadi, qimmatroq jamoa = ko'proq gol urish imkoniyati
+  const awayTeamWinrate = calculateTeamWinrateFromMarketValue(awayTeam.name);
+  // Winrate ni faktorga aylantirish: (winrate - 50) / 50 * 0.3 + 1.0
+  // 50% winrate = 1.0 faktor, 70% winrate = 1.12 faktor, 30% winrate = 0.88 faktor
+  let awayWinrateFactor = 1.0 + ((awayTeamWinrate - 50) / 50) * 0.3;
+
+  // Agar farq 400 million yevrodan oshsa va mehmon jamoa qimmatroq bo'lsa, winrate faktorni oshirish
+  if (marketValueDifference >= 400 && awayMarketValue > homeMarketValue) {
+    // Winrate faktorni qo'shimcha 0.2 ga oshirish (qimmatroq jamoa uchun)
+    awayWinrateFactor += 0.2;
+  }
+
   // YAKUNIY FORMULA: Barcha faktorlarni birlashtirish (OPTIMALLASHTIRILGAN)
   // Multiplikativ qismga cheklash qo'shish (0.5 dan 1.5 gacha)
   const awayFormFactorLimited = Math.max(0.5, Math.min(1.5, awayFormFactor));
@@ -3429,6 +3684,12 @@ function calculateMatchStatistics(match) {
     Math.min(1.5, homeDefensiveStrength)
   );
 
+  // Winrate faktorini cheklash (0.7 dan 1.3 gacha)
+  const awayWinrateFactorLimited = Math.max(
+    0.7,
+    Math.min(1.3, awayWinrateFactor)
+  );
+
   const awayAvgGoalsUnlimited =
     adjustedAwayBaseGoals *
       awayFormFactorLimited *
@@ -3437,15 +3698,37 @@ function calculateMatchStatistics(match) {
       awayLeagueFactorLimited *
       awayPointsGapRatioLimited *
       awayAttackingStrengthLimited *
-      (1.0 / homeDefensiveStrengthLimited) + // Raqib himoyasi zaif bo'lsa, ko'proq gol
+      (1.0 / homeDefensiveStrengthLimited) * // Raqib himoyasi zaif bo'lsa, ko'proq gol
+      homeAttackFormPenaltyLimited * // Uy jamoaning hujum kuchliligi va formasi mehmon jamoaning gol urishini kamaytiradi
+      awayWinrateFactorLimited + // Market value asosida winrate: qimmatroq jamoa = ko'proq gol
     awayTrendBoosted +
     awayDisadvantageBoosted +
     awayPlayerImpactBoosted +
     homeOpponentDefenderBonusBoosted +
-    awayTableMotivationBoosted;
+    awayTableMotivationBoosted +
+    homeAdvantagePenalty + // Uy afzalligi: mehmon jamoa uchun -0.15 gol
+    homeTrendForAway * 0.3; // Uy jamoaning trendi mehmon jamoaning gol urishiga ta'sir qiladi
 
   // Realistik cheklash: 0.3 dan 3.5 gacha (futbol hisoblari odatda 0-4 orasida)
-  const awayAvgGoals = Math.max(0.3, Math.min(3.5, awayAvgGoalsUnlimited));
+  let awayAvgGoals = Math.max(0.3, Math.min(3.5, awayAvgGoalsUnlimited));
+
+  // ========== MARKET VALUE TAQQOSLASH: Qimmatroq jamoa uchun gol bonus ==========
+  // MarketValue farqi allaqachon hisoblangan (marketValueDifference)
+  // Agar farq 400 million yevrodan oshsa, qimmatroq jamoaga +3 gol qo'shiladi
+  // Winrate ko'rsatkichi ham allaqachon oshirilgan (yuqorida)
+  if (marketValueDifference >= 400) {
+    if (homeMarketValue > awayMarketValue) {
+      // Uy jamoa qimmatroq bo'lsa
+      homeAvgGoals += 3;
+    } else {
+      // Mehmon jamoa qimmatroq bo'lsa
+      awayAvgGoals += 3;
+    }
+  }
+
+  // Final cheklash: gol soni 0 dan kam bo'lmasligi kerak
+  homeAvgGoals = Math.max(0, homeAvgGoals);
+  awayAvgGoals = Math.max(0, awayAvgGoals);
 
   // Calculate goal probabilities
   const homeGoalProbabilities = [];
@@ -5206,6 +5489,11 @@ document
         });
       }, 50);
 
+      // Starter click funksiyasini qo'shish
+      setTimeout(() => {
+        setupStarterClick(matchDiv, match.home, match.away);
+      }, 100);
+
       // Unblock checkbox event listenerlarni qo'shish
       setTimeout(() => {
         const unblockCheckboxes =
@@ -5849,15 +6137,17 @@ function renderPlayerInputs(players, homeTeam, awayTeam, teamType) {
       const starterDisabledAttr = !isStarter ? "disabled" : "";
       const finalDisabledAttr = isBlocked ? "disabled" : starterDisabledAttr;
 
-      // Starter badge va draggable funksiyasi
+      // Starter badge
       const starterBadge = isStarter
-        ? `<span class="starter-badge starter-draggable" draggable="true" data-player-id="${player.PlayerID}" data-team-type="${teamType}" data-home-team="${homeTeam}" data-away-team="${awayTeam}" style="color: green; font-size: 16px; margin-left: 10px; font-weight: bold; cursor: grab; user-select: none;" title="Yulduzchani bosib turib, reserve o'yinchi ustiga joylashtiring">⭐ Starter</span>`
-        : `<span class="starter-badge starter-drop-zone" data-player-id="${player.PlayerID}" data-team-type="${teamType}" data-home-team="${homeTeam}" data-away-team="${awayTeam}" style="color: gray; font-size: 12px; margin-left: 10px;">🔹 Reserve</span>`;
+        ? `<span class="starter-badge starter-draggable" data-player-id="${player.PlayerID}" data-team-type="${teamType}" data-home-team="${homeTeam}" data-away-team="${awayTeam}" data-original-starter="true" style="color: green; font-size: 16px; margin-left: 10px; font-weight: bold; cursor: pointer; user-select: none;" title="Starter o'yinchi - bosib tanlang, keyin reserve o'yinchi ustiga bosing">⭐ Starter</span>`
+        : `<span class="starter-badge starter-drop-zone" data-player-id="${player.PlayerID}" data-team-type="${teamType}" data-home-team="${homeTeam}" data-away-team="${awayTeam}" data-original-starter="false" style="color: gray; font-size: 12px; margin-left: 10px; cursor: pointer;" title="Reserve o'yinchi - starter tanlangan bo'lsa, bosib starts ko'chiring">🔹 Reserve</span>`;
 
       return `
       <div class="player-input-row ${isBlocked ? "player-blocked" : ""} ${
         isStarter ? "player-starter" : "player-reserve"
-      }" data-player-id="${player.PlayerID}" data-team-type="${teamType}">
+      }" data-player-id="${
+        player.PlayerID
+      }" data-team-type="${teamType}" data-original-starter="${isStarter}">
         <div class="player-info">
           <img src="${
             player.photo || "./icons/TopPlayer.jfif"
@@ -5916,6 +6206,248 @@ function renderPlayerInputs(players, homeTeam, awayTeam, teamType) {
     `;
     })
     .join("");
+}
+
+// ================= STARTER CLICK FUNKSIYASI =================
+let selectedStarterPlayer = null; // Tanlangan starter o'yinchi
+
+function setupStarterClick(matchDiv, homeTeam, awayTeam) {
+  const matchKey = `${homeTeam}-${awayTeam}`;
+
+  // Birinchi starts egalarini saqlash (modal ochilganda starter: true bo'lgan o'yinchilar)
+  if (!starterSubstitutions[matchKey]) {
+    starterSubstitutions[matchKey] = {
+      home: { added: [], removed: [], originalStarters: [] },
+      away: { added: [], removed: [], originalStarters: [] },
+    };
+
+    // Birinchi starts egalarini saqlash
+    const homePlayers = matchDiv.querySelectorAll(
+      `[data-team-type="home"][data-original-starter="true"]`
+    );
+    const awayPlayers = matchDiv.querySelectorAll(
+      `[data-team-type="away"][data-original-starter="true"]`
+    );
+
+    homePlayers.forEach((playerRow) => {
+      const playerId = parseInt(playerRow.getAttribute("data-player-id"));
+      starterSubstitutions[matchKey].home.originalStarters.push(playerId);
+    });
+
+    awayPlayers.forEach((playerRow) => {
+      const playerId = parseInt(playerRow.getAttribute("data-player-id"));
+      starterSubstitutions[matchKey].away.originalStarters.push(playerId);
+    });
+  }
+
+  // Barcha o'yinchi rowlarni topish
+  const allPlayerRows = matchDiv.querySelectorAll(".player-input-row");
+
+  allPlayerRows.forEach((playerRow) => {
+    const playerId = parseInt(playerRow.getAttribute("data-player-id"));
+    const teamType = playerRow.getAttribute("data-team-type");
+    const isStarter =
+      playerRow.getAttribute("data-original-starter") === "true";
+
+    // Click event listener
+    playerRow.addEventListener("click", function (e) {
+      // Agar input yoki checkbox ustiga bosilgan bo'lsa, click ni e'tiborsiz qoldirish
+      if (
+        e.target.tagName === "INPUT" ||
+        e.target.tagName === "SELECT" ||
+        e.target.tagName === "LABEL" ||
+        e.target.closest("select") ||
+        e.target.closest("input[type='checkbox']")
+      ) {
+        return;
+      }
+
+      if (isStarter) {
+        // Starter o'yinchi tanlandi
+        // Avvalgi tanlangan o'yinchini tozalash
+        if (
+          selectedStarterPlayer &&
+          selectedStarterPlayer.matchKey === matchKey
+        ) {
+          const prevRow = matchDiv.querySelector(
+            `[data-player-id="${selectedStarterPlayer.playerId}"][data-team-type="${selectedStarterPlayer.teamType}"]`
+          );
+          if (prevRow) {
+            prevRow.style.backgroundColor = "";
+            prevRow.style.border = "";
+            // Strelkani olib tashlash
+            const prevArrow = prevRow.querySelector(".starter-arrow");
+            if (prevArrow) prevArrow.remove();
+          }
+        }
+
+        // Yangi tanlangan o'yinchi
+        selectedStarterPlayer = { playerId, teamType, matchKey };
+        playerRow.style.backgroundColor = "#fff3e0";
+        playerRow.style.border = "2px solid #ff9800";
+
+        // Qizil strelka qo'shish (pastga qaragan) - tanlangan holat
+        let arrow = playerRow.querySelector(".starter-arrow");
+        if (!arrow) {
+          arrow = document.createElement("span");
+          arrow.className = "starter-arrow starter-arrow-red";
+          arrow.innerHTML = "🔻";
+          arrow.style.cssText =
+            "position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 20px; color: #f44336; z-index: 10; pointer-events: none;";
+          playerRow.style.position = "relative";
+          const playerInfo = playerRow.querySelector(".player-info");
+          if (playerInfo) {
+            playerInfo.style.position = "relative";
+            playerInfo.appendChild(arrow);
+          }
+        }
+      } else if (
+        selectedStarterPlayer &&
+        selectedStarterPlayer.teamType === teamType &&
+        selectedStarterPlayer.matchKey === matchKey
+      ) {
+        // Reserve o'yinchi ustiga bosildi va starter tanlangan
+        const selectedPlayerId = selectedStarterPlayer.playerId;
+
+        if (selectedPlayerId === playerId) return; // O'ziga ko'chirish mumkin emas
+
+        // Starter o'yinchi va target o'yinchi rowlarni topish
+        const selectedPlayerRow = matchDiv.querySelector(
+          `[data-player-id="${selectedPlayerId}"][data-team-type="${teamType}"]`
+        );
+
+        if (!selectedPlayerRow || !playerRow) return;
+
+        // Starter badgelarni almashtirish
+        const selectedBadge =
+          selectedPlayerRow.querySelector(".starter-draggable");
+        const targetBadge = playerRow.querySelector(".starter-drop-zone");
+
+        if (!selectedBadge || !targetBadge) return;
+
+        // Badgelarni yangilash
+        selectedBadge.classList.remove("starter-draggable");
+        selectedBadge.classList.add("starter-drop-zone");
+        selectedBadge.setAttribute("data-original-starter", "false");
+        selectedBadge.style.color = "gray";
+        selectedBadge.style.fontSize = "12px";
+        selectedBadge.style.cursor = "pointer";
+        selectedBadge.textContent = "🔹 Reserve";
+
+        targetBadge.classList.remove("starter-drop-zone");
+        targetBadge.classList.add("starter-draggable");
+        targetBadge.setAttribute("data-original-starter", "true");
+        targetBadge.style.color = "green";
+        targetBadge.style.fontSize = "16px";
+        targetBadge.style.fontWeight = "bold";
+        targetBadge.style.cursor = "pointer";
+        targetBadge.textContent = "⭐ Starter";
+
+        // Row classlarni yangilash
+        selectedPlayerRow.classList.remove("player-starter");
+        selectedPlayerRow.classList.add("player-reserve");
+        selectedPlayerRow.setAttribute("data-original-starter", "false");
+        selectedPlayerRow.style.backgroundColor = "#ffebee";
+        selectedPlayerRow.style.border = "2px solid #f44336";
+
+        playerRow.classList.remove("player-reserve");
+        playerRow.classList.add("player-starter");
+        playerRow.setAttribute("data-original-starter", "true");
+        playerRow.style.backgroundColor = "#e8f5e9";
+        playerRow.style.border = "2px solid #4caf50";
+
+        // Strelkalarni qo'shish
+        // Chiqgan o'yinchi (qizil strelka - pastga)
+        let redArrow = selectedPlayerRow.querySelector(".starter-arrow");
+        if (!redArrow) {
+          redArrow = document.createElement("span");
+          redArrow.className = "starter-arrow starter-arrow-red";
+          redArrow.innerHTML = "🔻";
+          redArrow.style.cssText =
+            "position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 20px; color: #f44336; z-index: 10; pointer-events: none;";
+          selectedPlayerRow.style.position = "relative";
+          const selectedPlayerInfo =
+            selectedPlayerRow.querySelector(".player-info");
+          if (selectedPlayerInfo) {
+            selectedPlayerInfo.style.position = "relative";
+            selectedPlayerInfo.appendChild(redArrow);
+          }
+        }
+
+        // Kirgan o'yinchi (yashil strelka - yuqoriga)
+        let greenArrow = playerRow.querySelector(".starter-arrow");
+        if (!greenArrow) {
+          greenArrow = document.createElement("span");
+          greenArrow.className = "starter-arrow starter-arrow-green";
+          greenArrow.innerHTML = "🔺";
+          greenArrow.style.cssText =
+            "position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 20px; color: #4caf50; z-index: 10; pointer-events: none;";
+          playerRow.style.position = "relative";
+          const targetPlayerInfo = playerRow.querySelector(".player-info");
+          if (targetPlayerInfo) {
+            targetPlayerInfo.style.position = "relative";
+            targetPlayerInfo.appendChild(greenArrow);
+          }
+        }
+
+        // Inputlarni enable/disable qilish
+        const selectedInputs = selectedPlayerRow.querySelectorAll(
+          ".stat-input, .stat-checkbox"
+        );
+        selectedInputs.forEach((input) => {
+          input.disabled = true;
+        });
+
+        const targetInputs = playerRow.querySelectorAll(
+          ".stat-input, .stat-checkbox"
+        );
+        targetInputs.forEach((input) => {
+          if (
+            !input
+              .closest(".player-input-row")
+              .classList.contains("player-blocked")
+          ) {
+            input.disabled = false;
+          }
+        });
+
+        // starterSubstitutions obyektini yangilash
+        const substitutions = starterSubstitutions[matchKey][teamType];
+
+        // Eski starter removed ga qo'shish (agar original starter bo'lsa)
+        if (substitutions.originalStarters.includes(selectedPlayerId)) {
+          if (!substitutions.removed.includes(selectedPlayerId)) {
+            substitutions.removed.push(selectedPlayerId);
+          }
+        }
+
+        // Yangi starter added ga qo'shish (agar original reserve bo'lsa)
+        if (!substitutions.originalStarters.includes(playerId)) {
+          if (!substitutions.added.includes(playerId)) {
+            substitutions.added.push(playerId);
+          }
+        }
+
+        // Yangi starter added dan o'chirish (agar oldin removed bo'lgan bo'lsa)
+        const removedIndex = substitutions.removed.indexOf(playerId);
+        if (removedIndex > -1) {
+          substitutions.removed.splice(removedIndex, 1);
+        }
+
+        // Eski starter added dan o'chirish (agar oldin added bo'lgan bo'lsa)
+        const addedIndex = substitutions.added.indexOf(selectedPlayerId);
+        if (addedIndex > -1) {
+          substitutions.added.splice(addedIndex, 1);
+        }
+
+        // Tanlangan o'yinchini tozalash
+        selectedStarterPlayer = null;
+
+        // Event listenerlarni qayta qo'shish
+        setupStarterClick(matchDiv, homeTeam, awayTeam);
+      }
+    });
+  });
 }
 
 // Modalni yopish
