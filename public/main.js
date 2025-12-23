@@ -4,6 +4,8 @@ let selectedHomeTeam = null;
 let selectedAwayTeam = null;
 let currentUser = null; // Hozirgi foydalanuvchi ma'lumotlari
 let starterSubstitutions = {}; // Modalda zamena qilingan o'yinchilar: { "homeTeam-awayTeam": { home: { added: [playerIDs], removed: [playerIDs] }, away: { added: [playerIDs], removed: [playerIDs] } } }
+let selectedOutcomes = {}; // Tanlangan outcomes: { "homeTeam-awayTeam": { homePool: [...], awayPool: [...] } }
+let selectedExactScores = {}; // Tanlangan exact scores: { "homeTeam-awayTeam": ["1:0", "2:1", ...] }
 
 // localStorage'dan foydalanuvchi ma'lumotlarini yuklash
 function loadUserFromStorage() {
@@ -2009,10 +2011,132 @@ function toggleStatsAccordion(sectionId, header, section) {
 }
 
 // ================= GENERATE COUPONS =================
-// "Kupon yaratish" tugmasi bosilganda kupon yaratish
+// "Kupon yaratish" tugmasi boshlanganda kupon yaratish
 document.getElementById("generateCouponBtn").addEventListener("click", () => {
   generateCoupons(); // Faqat tugma bosilganda kuponlarni yaratish
 });
+
+// IshodShots checkbox va modal event listeners
+function initializeIshodShotsModal() {
+  const exactScoreCheckbox = document.getElementById("exactScoreCheckbox");
+  const ishodShotsCheckbox = document.getElementById("ishodShotsCheckbox");
+
+  // Exact Score checkbox event listener
+  if (exactScoreCheckbox) {
+    exactScoreCheckbox.addEventListener("change", (e) => {
+      if (e.target.checked) {
+        // Exact Score checked bo'lsa, IshodShots unchecked qilish
+        if (ishodShotsCheckbox) {
+          ishodShotsCheckbox.checked = false;
+          selectedOutcomes = {};
+        }
+        // Modal ochish
+        openExactScoreModal();
+      } else {
+        // Checkbox unchecked bo'lsa, tanlangan exact scores'larni tozalash
+        selectedExactScores = {};
+      }
+    });
+  }
+
+  // IshodShots checkbox event listener
+  if (ishodShotsCheckbox) {
+    ishodShotsCheckbox.addEventListener("change", (e) => {
+      if (e.target.checked) {
+        // IshodShots checked bo'lsa, Exact Score unchecked qilish
+        if (exactScoreCheckbox) {
+          exactScoreCheckbox.checked = false;
+        }
+        // Modal ochish
+        openIshodShotsModal();
+      } else {
+        // Checkbox unchecked bo'lsa, tanlangan outcomes'larni tozalash
+        selectedOutcomes = {};
+      }
+    });
+  }
+
+  // Modal yopish event listeners
+  const closeIshodShotsModal = document.getElementById("closeIshodShotsModal");
+  const cancelIshodShotsBtn = document.getElementById("cancelIshodShotsBtn");
+  const saveIshodShotsBtn = document.getElementById("saveIshodShotsBtn");
+
+  if (closeIshodShotsModal) {
+    closeIshodShotsModal.addEventListener("click", () => {
+      closeIshodShotsModalFunc();
+    });
+  }
+
+  if (cancelIshodShotsBtn) {
+    cancelIshodShotsBtn.addEventListener("click", () => {
+      closeIshodShotsModalFunc();
+      // Checkbox ni unchecked qilish
+      if (ishodShotsCheckbox) {
+        ishodShotsCheckbox.checked = false;
+      }
+    });
+  }
+
+  if (saveIshodShotsBtn) {
+    saveIshodShotsBtn.addEventListener("click", () => {
+      saveSelectedOutcomes();
+    });
+  }
+
+  // Modal tashqarisiga bosilganda yopish
+  const ishodShotsModal = document.getElementById("ishodShotsModal");
+  if (ishodShotsModal) {
+    ishodShotsModal.addEventListener("click", (e) => {
+      if (e.target === ishodShotsModal) {
+        closeIshodShotsModalFunc();
+      }
+    });
+  }
+
+  // Exact Score Modal event listeners
+  const closeExactScoreModal = document.getElementById("closeExactScoreModal");
+  const cancelExactScoreBtn = document.getElementById("cancelExactScoreBtn");
+  const saveExactScoreBtn = document.getElementById("saveExactScoreBtn");
+
+  if (closeExactScoreModal) {
+    closeExactScoreModal.addEventListener("click", () => {
+      closeExactScoreModalFunc();
+    });
+  }
+
+  if (cancelExactScoreBtn) {
+    cancelExactScoreBtn.addEventListener("click", () => {
+      closeExactScoreModalFunc();
+      // Checkbox ni unchecked qilish
+      if (exactScoreCheckbox) {
+        exactScoreCheckbox.checked = false;
+      }
+    });
+  }
+
+  if (saveExactScoreBtn) {
+    saveExactScoreBtn.addEventListener("click", () => {
+      saveSelectedExactScores();
+    });
+  }
+
+  // Exact Score Modal tashqarisiga bosilganda yopish
+  const exactScoreModal = document.getElementById("exactScoreModal");
+  if (exactScoreModal) {
+    exactScoreModal.addEventListener("click", (e) => {
+      if (e.target === exactScoreModal) {
+        closeExactScoreModalFunc();
+      }
+    });
+  }
+}
+
+// Initialize when DOM is ready
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeIshodShotsModal);
+} else {
+  initializeIshodShotsModal();
+}
 
 // ================= GENERATE COUPONS =================
 async function generateCoupons() {
@@ -2053,9 +2177,121 @@ async function generateCoupons() {
     // Asenkron tarzda kombinatsiyalarni yaratish (UI block qilmaslik uchun)
     await new Promise((resolve) => setTimeout(resolve, 10));
 
-    const allScores = matches.map((m) => generateAllPossibleScores(m));
+    // Check UI state
+    const exactScoreChecked =
+      document.getElementById("exactScoreCheckbox")?.checked ?? true;
+    const ishodShotsChecked =
+      document.getElementById("ishodShotsCheckbox")?.checked ?? false;
 
-    // Filter out empty score arrays
+    let allScores;
+    let allPools;
+
+    // Store pools globally for rendering
+    window.matchPools = null;
+
+    if (ishodShotsChecked) {
+      // Generate pools for express betting
+      allPools = matches.map((m) => generateMatchPools(m));
+      window.matchPools = allPools; // Store globally for rendering
+
+      // Convert pools to score-like format for compatibility
+      allScores = allPools.map((pool, index) => {
+        // Exact Score checked bo'lsa va tanlangan exact scores bo'lsa, ularni ishlatish
+        if (exactScoreChecked && pool.ExactScores.length > 0) {
+          // Use exact scores if available (tanlangan yoki avtomatik generatsiya qilingan)
+          return pool.ExactScores.map((score) => {
+            const [home, away] = score.split(":");
+            return {
+              home: parseInt(home),
+              away: parseInt(away),
+              probability: 1,
+              isPool: false,
+            };
+          });
+        } else {
+          // Use pools - create pool outcomes
+          // Determine which team is stronger for this match
+          const matchData = matches[index];
+          const matchStats = calculateMatchStatistics(matchData);
+          const homeIsStronger =
+            matchStats &&
+            (matchStats.homeAvgGoals || 0) > (matchStats.awayAvgGoals || 0);
+
+          const poolOutcomes = [];
+
+          // Add stronger team's pool first
+          if (homeIsStronger) {
+            // Home pool first (stronger team)
+            pool.HomePool.forEach((outcome) => {
+              poolOutcomes.push({
+                outcome,
+                probability: 0.5,
+                isPool: true,
+                poolType: "home",
+                matchIndex: index,
+              });
+            });
+            // Away pool second
+            pool.AwayPool.forEach((outcome) => {
+              poolOutcomes.push({
+                outcome,
+                probability: 0.5,
+                isPool: true,
+                poolType: "away",
+                matchIndex: index,
+              });
+            });
+          } else {
+            // Away pool first (stronger team)
+            pool.AwayPool.forEach((outcome) => {
+              poolOutcomes.push({
+                outcome,
+                probability: 0.5,
+                isPool: true,
+                poolType: "away",
+                matchIndex: index,
+              });
+            });
+            // Home pool second
+            pool.HomePool.forEach((outcome) => {
+              poolOutcomes.push({
+                outcome,
+                probability: 0.5,
+                isPool: true,
+                poolType: "home",
+                matchIndex: index,
+              });
+            });
+          }
+
+          return poolOutcomes;
+        }
+      });
+    } else {
+      // Use exact scores only - tanlangan exact scores'lardan foydalanish
+      allScores = matches.map((m) => {
+        const matchKey = `${m.home}-${m.away}`;
+        const savedScores = selectedExactScores[matchKey];
+
+        if (savedScores && savedScores.length > 0) {
+          // Tanlangan exact scores'lardan foydalanish
+          return savedScores.map((score) => {
+            const [home, away] = score.split(":");
+            return {
+              home: parseInt(home),
+              away: parseInt(away),
+              probability: 1,
+              weight: 1,
+            };
+          });
+        } else {
+          // Agar tanlangan exact scores bo'lmasa, avtomatik generatsiya
+          return generateAllPossibleScores(m);
+        }
+      });
+    }
+
+    // Filter out empty arrays
     const validScores = allScores.filter((scores) => scores.length > 0);
     if (validScores.length === 0) {
       alert(
@@ -2234,11 +2470,6 @@ async function generateCoupons() {
 
       allCoupons = cartesian(validScores);
 
-      // Bir kuponda bir xil hisoblar maksimal 2 marta takrorlanishini tekshirish
-      allCoupons = allCoupons.filter(
-        (coupon) => !hasMoreThanTwoDuplicateScores(coupon)
-      );
-
       // Har bir kombinatsiya uchun umumiy ehtimollikni hisoblash (OPTIMALLASHTIRILGAN)
       allCoupons = allCoupons.map((coupon) => {
         // Barcha matchlardagi ehtimolliklarni ko'paytirish
@@ -2339,10 +2570,10 @@ async function generateCoupons() {
       }
     }
 
-    // Agar lazy generation ishlatilmagan bo'lsa, tasodifiylashtirish
+    // Agar lazy generation ishlatilmagan bo'lsa, eng ehtimoliy gollar bo'yicha tanlash
     if (totalCombinations <= SAFE_LIMIT && allCoupons.length > actualTotal) {
       if (loadingText) {
-        loadingText.textContent = `Kuponlar tasodifiylashtirilmoqda... ${formatNumber(
+        loadingText.textContent = `Eng ehtimoliy gollar bo'yicha kuponlar tanlanmoqda... ${formatNumber(
           allCoupons.length
         )} ta kombinatsiyadan ${actualTotal} tasi tanlanmoqda... 50%`;
       }
@@ -2351,8 +2582,8 @@ async function generateCoupons() {
       }
       await new Promise((resolve) => setTimeout(resolve, 10));
 
-      // G'azabni tasodifiylashtirish va kerakli miqdorini olish
-      allCoupons.sort(() => Math.random() - 0.5);
+      // Eng ehtimoliy gollar bo'yicha tartiblangan (allaqachon tartiblangan)
+      // Faqat eng yuqori ehtimollikdagi kuponlarni olish
       allCoupons = allCoupons.slice(0, actualTotal);
     } else {
       // Lazy generation allaqachon tasodifiylashtirilgan va cheklangan
@@ -3777,22 +4008,29 @@ function generateAllPossibleScores(match) {
     return scores;
   }
 
-  // Eng ehtimoliy gollarni topish (statistikadan)
-  const homeMostLikely = stats.homeGoalProbabilities.reduce((max, current) =>
-    current.probability > max.probability ? current : max
-  );
-  const awayMostLikely = stats.awayGoalProbabilities.reduce((max, current) =>
-    current.probability > max.probability ? current : max
-  );
+  // Eng ehtimoliy gollarni topish
+  let homeMostLikely = { goals: 1, probability: 0 };
+  let awayMostLikely = { goals: 1, probability: 0 };
 
-  // Uy jamoa uchun: eng ehtimoliy goldan +2 gacha (realistikroq)
-  const maxHomeGoals = Math.min(7, homeMostLikely.goals + 2); // Maksimal 7 gol, lekin eng ehtimoliy + 2
-  // Mehmon jamoa uchun: eng ehtimoliy goldan +2 gacha (realistikroq)
-  const maxAwayGoals = Math.min(7, awayMostLikely.goals + 2); // Maksimal 7 gol, lekin eng ehtimoliy + 2
+  if (stats.homeGoalProbabilities && stats.homeGoalProbabilities.length > 0) {
+    homeMostLikely = stats.homeGoalProbabilities.reduce((max, current) =>
+      current.probability > max.probability ? current : max
+    );
+  }
 
-  // Eng ehtimoliy gol chegarasidan +2 gacha kombinatsiyalarni generatsiya qilish (realistikroq)
-  // Uy jamoa: 0 dan maxHomeGoals gacha (0, 1, 2, ..., maxHomeGoals)
-  // Mehmon jamoa: 0 dan maxAwayGoals gacha (0, 1, 2, ..., maxAwayGoals)
+  if (stats.awayGoalProbabilities && stats.awayGoalProbabilities.length > 0) {
+    awayMostLikely = stats.awayGoalProbabilities.reduce((max, current) =>
+      current.probability > max.probability ? current : max
+    );
+  }
+
+  // Eng ehtimoliy golgacha generatsiya qilish (cheklovlarsiz)
+  // Eng ehtimoliy gol + 3 gacha yoki minimal 7 gacha
+  const maxHomeGoals = Math.max(7, homeMostLikely.goals + 3);
+  const maxAwayGoals = Math.max(7, awayMostLikely.goals + 3);
+
+  // Eng ehtimoliy golgacha barcha kombinatsiyalarni generatsiya qilish
+  // Tasodifiy render qilish uchun barcha kombinatsiyalar yaratiladi
   for (let h = 0; h <= maxHomeGoals; h++) {
     for (let a = 0; a <= maxAwayGoals; a++) {
       // Ehtimolliklarni topish (agar stats da yo'q bo'lsa, poissonProbability dan hisoblash)
@@ -3849,6 +4087,698 @@ function generateAllPossibleScores(match) {
   });
 
   return scores;
+}
+
+// ================= POOL GENERATION =================
+// Generate conflict-free pools for express betting
+function generateMatchPools(match) {
+  const stats = calculateMatchStatistics(match);
+  if (!stats) {
+    return {
+      ExactScores: [],
+      HomePool: [],
+      AwayPool: [],
+    };
+  }
+
+  const exactScoreChecked =
+    document.getElementById("exactScoreCheckbox")?.checked ?? true;
+  const ishodShotsChecked =
+    document.getElementById("ishodShotsCheckbox")?.checked ?? false;
+
+  const result = {
+    ExactScores: [],
+    HomePool: [],
+    AwayPool: [],
+  };
+
+  // Generate exact scores if checkbox is checked
+  if (exactScoreChecked) {
+    const matchKey = `${match.home}-${match.away}`;
+    const savedScores = selectedExactScores[matchKey];
+
+    if (savedScores && savedScores.length > 0) {
+      // Tanlangan exact scores'lardan foydalanish
+      result.ExactScores = savedScores;
+    } else {
+      // Agar tanlangan exact scores bo'lmasa, avtomatik generatsiya
+      const scores = generateAllPossibleScores(match);
+      result.ExactScores = scores.map((s) => `${s.home}:${s.away}`);
+    }
+  }
+
+  // Generate pools if IshodShots is checked
+  if (ishodShotsChecked) {
+    const matchKey = `${match.home}-${match.away}`;
+    const savedOutcomes = selectedOutcomes[matchKey];
+
+    if (
+      savedOutcomes &&
+      (savedOutcomes.homePool.length > 0 || savedOutcomes.awayPool.length > 0)
+    ) {
+      // Tanlangan outcomes'lardan foydalanish
+      result.HomePool = savedOutcomes.homePool;
+      result.AwayPool = savedOutcomes.awayPool;
+    } else {
+      // Agar tanlangan outcomes bo'lmasa, avtomatik generatsiya
+      const pools = generateConflictFreePools(match, stats);
+      result.HomePool = pools.homePool;
+      result.AwayPool = pools.awayPool;
+    }
+  }
+
+  return result;
+}
+
+// Generate conflict-free pools based on probabilistic goals
+function generateConflictFreePools(match, stats) {
+  const homePool = [];
+  const awayPool = [];
+
+  // Get probabilistic exact score (most likely score from stats)
+  const homeMostLikely = stats.homeGoalProbabilities?.reduce((max, current) =>
+    current.probability > max.probability ? current : max
+  ) || { goals: Math.round(stats.homeAvgGoals || 1.0), probability: 0.3 };
+
+  const awayMostLikely = stats.awayGoalProbabilities?.reduce((max, current) =>
+    current.probability > max.probability ? current : max
+  ) || { goals: Math.round(stats.awayAvgGoals || 1.0), probability: 0.3 };
+
+  // Exact score predictions (probabilistic)
+  const homeGoalsExpected = homeMostLikely.goals;
+  const awayGoalsExpected = awayMostLikely.goals;
+
+  // Calculate probabilities based on exact score
+  const homeAvgGoals = stats.homeAvgGoals || homeGoalsExpected;
+  const awayAvgGoals = stats.awayAvgGoals || awayGoalsExpected;
+
+  // Determine which team is stronger (for sorting only, not for selection)
+  const homeIsStronger = homeAvgGoals > awayAvgGoals;
+
+  // Calculate BTTS probability from exact score
+  const bttsYesProb =
+    homeGoalsExpected > 0 && awayGoalsExpected > 0 ? 0.7 : 0.3;
+  const bttsNoProb = 1 - bttsYesProb;
+
+  // Calculate win probabilities from exact score
+  const homeWinProb =
+    homeGoalsExpected > awayGoalsExpected
+      ? 0.6
+      : homeGoalsExpected === awayGoalsExpected
+      ? 0.3
+      : 0.1;
+  const awayWinProb =
+    awayGoalsExpected > homeGoalsExpected
+      ? 0.6
+      : awayGoalsExpected === homeGoalsExpected
+      ? 0.3
+      : 0.1;
+  const drawProb = homeGoalsExpected === awayGoalsExpected ? 0.4 : 0.1;
+
+  // Calculate first half win probabilities from exact score
+  const homeFirstHalfWinProb =
+    homeGoalsExpected > awayGoalsExpected
+      ? homeWinProb * 0.5
+      : homeWinProb * 0.3;
+  const awayFirstHalfWinProb =
+    awayGoalsExpected > homeGoalsExpected
+      ? awayWinProb * 0.5
+      : awayWinProb * 0.3;
+
+  // Calculate team to score probabilities from exact score
+  const homeToScoreProb = homeGoalsExpected > 0 ? 0.85 : 0.15;
+  const awayToScoreProb = awayGoalsExpected > 0 ? 0.85 : 0.15;
+
+  // Calculate total goals probabilities from exact score
+  const totalGoals = homeGoalsExpected + awayGoalsExpected;
+  // These probabilities are calculated from exact score, not averages
+  const over05ProbFromExact = totalGoals > 0 ? 0.9 : 0.1;
+  const over15ProbFromExact = totalGoals >= 2 ? 0.7 : 0.3;
+  const over25ProbFromExact = totalGoals >= 3 ? 0.6 : 0.4;
+  const under25ProbFromExact = totalGoals < 3 ? 0.6 : 0.4;
+  const under35ProbFromExact = totalGoals < 4 ? 0.7 : 0.3;
+
+  // Also calculate using Poisson for more accurate probabilities
+  const over05Prob = calculateOverProbability(0.5, homeAvgGoals, awayAvgGoals);
+  const over15Prob = calculateOverProbability(1.5, homeAvgGoals, awayAvgGoals);
+  const over25Prob = calculateOverProbability(2.5, homeAvgGoals, awayAvgGoals);
+  const under25Prob = 1 - over25Prob;
+  const under35Prob =
+    1 - calculateOverProbability(3.5, homeAvgGoals, awayAvgGoals);
+
+  // 🏠 Home Pool (10 outcomes) - Uy jamoa outcomes
+  const homePoolCandidates = [];
+
+  // 1. Uy jamoa g'alabasi (1)
+  homePoolCandidates.push({
+    outcome: "Uy jamoa g'alabasi",
+    probability: homeWinProb,
+    type: "result",
+    conflict: "X2",
+  });
+
+  // 2. 1X (Uy jamoa g'alabasi yoki durang)
+  homePoolCandidates.push({
+    outcome: "1X",
+    probability: homeWinProb + drawProb,
+    type: "double-chance",
+    conflict: "X2",
+  });
+
+  // 3. Uy jamoa 0,5+ gol uradi
+  homePoolCandidates.push({
+    outcome: "Uy jamoa 0,5+ gol uradi",
+    probability: homeToScoreProb,
+    type: "team-goals",
+  });
+
+  // 4. Uy jamoa 1,5+ gol uradi
+  const homeOver15Prob = calculateTeamOverGoalsProb(homeAvgGoals, 1.5);
+  homePoolCandidates.push({
+    outcome: "Uy jamoa 1,5+ gol uradi",
+    probability: homeOver15Prob,
+    type: "team-goals",
+  });
+
+  // 5. Uy jamoa birinchi taymda yutadi
+  homePoolCandidates.push({
+    outcome: "Uy jamoa birinchi taymda yutadi",
+    probability: homeFirstHalfWinProb,
+    type: "first-half",
+  });
+
+  // 6. Uy jamoa +0,5 handicap
+  const homeHandicap05Prob = calculateHandicapProbability(
+    homeAvgGoals,
+    awayAvgGoals,
+    0.5,
+    true
+  );
+  homePoolCandidates.push({
+    outcome: "Uy jamoa +0,5 handicap",
+    probability: homeHandicap05Prob,
+    type: "handicap",
+  });
+
+  // 7. Uy jamoa +1 handicap
+  const homeHandicap1Prob = calculateHandicapProbability(
+    homeAvgGoals,
+    awayAvgGoals,
+    1.0,
+    true
+  );
+  homePoolCandidates.push({
+    outcome: "Uy jamoa +1 handicap",
+    probability: homeHandicap1Prob,
+    type: "handicap",
+  });
+
+  // 8. Uy jamoa istalgan vaqtda gol uradi (same as 0,5+)
+  homePoolCandidates.push({
+    outcome: "Uy jamoa istalgan vaqtda gol uradi",
+    probability: homeToScoreProb,
+    type: "team-score",
+  });
+
+  // 9. Uy jamoa 0,5+ gol uradi va jami gollar 2,5 dan kam
+  const homeScoreAndUnder25Prob = homeToScoreProb * under25Prob;
+  homePoolCandidates.push({
+    outcome: "Uy jamoa 0,5+ gol uradi va jami gollar 2,5 dan kam",
+    probability: homeScoreAndUnder25Prob,
+    type: "combined",
+    conflict: "Over 2.5",
+  });
+
+  // 10. Uy jamoa 1,5+ gol uradi va ikkala jamoa ham gol uradi (BTTS YES)
+  const homeOver15AndBTTSProb = homeOver15Prob * bttsYesProb;
+  homePoolCandidates.push({
+    outcome: "Uy jamoa 1,5+ gol uradi va ikkala jamoa ham gol uradi (BTTS YES)",
+    probability: homeOver15AndBTTSProb,
+    type: "combined",
+    conflict: "BTTS NO",
+  });
+
+  // Get cards and corners statistics
+  const homeTeam = teams.find((t) => t.name === match.home);
+  const awayTeam = teams.find((t) => t.name === match.away);
+  const homeYellowCardsAvg = calculateAverageCards(homeTeam, true);
+  const awayYellowCardsAvg = calculateAverageCards(awayTeam, true);
+  const homeRedCardsAvg = calculateAverageCards(homeTeam, false);
+  const awayRedCardsAvg = calculateAverageCards(awayTeam, false);
+  const homeCornersAvg = calculateAverageCorners(homeTeam);
+  const awayCornersAvg = calculateAverageCorners(awayTeam);
+
+  // Kartochka outcomes (Home team)
+  const homeYellowCardProb = homeYellowCardsAvg >= 1 ? 0.7 : 0.3;
+  const homeRedCardProb = homeRedCardsAvg >= 0.5 ? 0.4 : 0.1;
+  homePoolCandidates.push({
+    outcome: "Uy jamoa kamida 1 sariq kartochka",
+    probability: homeYellowCardProb,
+    type: "cards",
+  });
+  homePoolCandidates.push({
+    outcome: "Uy jamoa kamida 1 qizil kartochka",
+    probability: homeRedCardProb,
+    type: "cards",
+  });
+
+  // Uglovoy outcomes (Home team)
+  const homeMoreCornersProb = homeCornersAvg > awayCornersAvg ? 0.6 : 0.4;
+  homePoolCandidates.push({
+    outcome: "Uy jamoa ko'proq uglovoylar",
+    probability: homeMoreCornersProb,
+    type: "corners",
+  });
+
+  // Total/Under-Over outcomes (using probabilities already calculated above)
+  homePoolCandidates.push({
+    outcome: "Jami gollar 0,5+",
+    probability: over05Prob,
+    type: "total",
+    conflict: "Under 0.5",
+  });
+  homePoolCandidates.push({
+    outcome: "Jami gollar 1,5+",
+    probability: over15Prob,
+    type: "total",
+    conflict: "Under 1.5",
+  });
+  homePoolCandidates.push({
+    outcome: "Jami gollar 2,5+",
+    probability: over25Prob,
+    type: "total",
+    conflict: "Under 2.5",
+  });
+  homePoolCandidates.push({
+    outcome: "Under 2,5",
+    probability: under25Prob,
+    type: "total",
+    conflict: "Over 2.5",
+  });
+  homePoolCandidates.push({
+    outcome: "Under 3,5",
+    probability: under35Prob,
+    type: "total",
+    conflict: "Over 3.5",
+  });
+
+  // Select 10 conflict-free outcomes for Home Pool (weighted by exact score)
+  const selectedHomePool = selectConflictFreeOutcomesWeighted(
+    homePoolCandidates,
+    10,
+    homeGoalsExpected
+  );
+
+  // 🏟 Away Pool (10 outcomes) - Mehmon jamoa outcomes
+  const awayPoolCandidates = [];
+
+  // 1. Mehmon jamoa g'alabasi (2)
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa g'alabasi",
+    probability: awayWinProb,
+    type: "result",
+    conflict: "1X",
+  });
+
+  // 2. X2 (Mehmon jamoa g'alabasi yoki durang)
+  awayPoolCandidates.push({
+    outcome: "X2",
+    probability: awayWinProb + drawProb,
+    type: "double-chance",
+    conflict: "1X",
+  });
+
+  // 3. Mehmon jamoa 0,5+ gol uradi
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa 0,5+ gol uradi",
+    probability: awayToScoreProb,
+    type: "team-goals",
+  });
+
+  // 4. Mehmon jamoa 1,5+ gol uradi
+  const awayOver15Prob = calculateTeamOverGoalsProb(awayAvgGoals, 1.5);
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa 1,5+ gol uradi",
+    probability: awayOver15Prob,
+    type: "team-goals",
+  });
+
+  // 5. Mehmon jamoa birinchi taymda yutadi
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa birinchi taymda yutadi",
+    probability: awayFirstHalfWinProb,
+    type: "first-half",
+  });
+
+  // 6. Mehmon jamoa +0,5 handicap
+  const awayHandicap05Prob = calculateHandicapProbability(
+    homeAvgGoals,
+    awayAvgGoals,
+    0.5,
+    false
+  );
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa +0,5 handicap",
+    probability: awayHandicap05Prob,
+    type: "handicap",
+  });
+
+  // 7. Mehmon jamoa +1 handicap
+  const awayHandicap1Prob = calculateHandicapProbability(
+    homeAvgGoals,
+    awayAvgGoals,
+    1.0,
+    false
+  );
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa +1 handicap",
+    probability: awayHandicap1Prob,
+    type: "handicap",
+  });
+
+  // 8. Mehmon jamoa istalgan vaqtda gol uradi (same as 0,5+)
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa istalgan vaqtda gol uradi",
+    probability: awayToScoreProb,
+    type: "team-score",
+  });
+
+  // 9. Mehmon jamoa 0,5+ gol uradi va jami gollar 2,5 dan kam
+  const awayScoreAndUnder25Prob = awayToScoreProb * under25Prob;
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa 0,5+ gol uradi va jami gollar 2,5 dan kam",
+    probability: awayScoreAndUnder25Prob,
+    type: "combined",
+    conflict: "Over 2.5",
+  });
+
+  // 10. Mehmon jamoa 1,5+ gol uradi va ikkala jamoa ham gol uradi (BTTS YES)
+  const awayOver15AndBTTSProb = awayOver15Prob * bttsYesProb;
+  awayPoolCandidates.push({
+    outcome:
+      "Mehmon jamoa 1,5+ gol uradi va ikkala jamoa ham gol uradi (BTTS YES)",
+    probability: awayOver15AndBTTSProb,
+    type: "combined",
+    conflict: "BTTS NO",
+  });
+
+  // Kartochka outcomes (Away team)
+  const awayYellowCardProb = awayYellowCardsAvg >= 1 ? 0.7 : 0.3;
+  const awayRedCardProb = awayRedCardsAvg >= 0.5 ? 0.4 : 0.1;
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa kamida 1 sariq kartochka",
+    probability: awayYellowCardProb,
+    type: "cards",
+  });
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa kamida 1 qizil kartochka",
+    probability: awayRedCardProb,
+    type: "cards",
+  });
+
+  // Uglovoy outcomes (Away team)
+  const awayMoreCornersProb = awayCornersAvg > homeCornersAvg ? 0.6 : 0.4;
+  awayPoolCandidates.push({
+    outcome: "Mehmon jamoa ko'proq uglovoylar",
+    probability: awayMoreCornersProb,
+    type: "corners",
+  });
+
+  // Total/Under-Over outcomes (using already calculated probabilities from home pool section)
+  awayPoolCandidates.push({
+    outcome: "Jami gollar 0,5+",
+    probability: over05Prob,
+    type: "total",
+    conflict: "Under 0.5",
+  });
+  awayPoolCandidates.push({
+    outcome: "Jami gollar 1,5+",
+    probability: over15Prob,
+    type: "total",
+    conflict: "Under 1.5",
+  });
+  awayPoolCandidates.push({
+    outcome: "Jami gollar 2,5+",
+    probability: over25Prob,
+    type: "total",
+    conflict: "Under 2.5",
+  });
+  awayPoolCandidates.push({
+    outcome: "Under 2,5",
+    probability: under25Prob,
+    type: "total",
+    conflict: "Over 2.5",
+  });
+  awayPoolCandidates.push({
+    outcome: "Under 3,5",
+    probability: under35Prob,
+    type: "total",
+    conflict: "Over 3.5",
+  });
+
+  // Select 10 conflict-free outcomes for Away Pool (weighted by exact score)
+  const selectedAwayPool = selectConflictFreeOutcomesWeighted(
+    awayPoolCandidates,
+    10,
+    awayGoalsExpected
+  );
+
+  // Sort pools by strength - stronger team's pool outcomes first
+  // If home is stronger, home pool comes first; if away is stronger, away pool comes first
+  if (homeIsStronger) {
+    homePool.push(...selectedHomePool);
+    awayPool.push(...selectedAwayPool);
+  } else {
+    // Away is stronger - away pool first, home pool second
+    awayPool.push(...selectedAwayPool);
+    homePool.push(...selectedHomePool);
+  }
+
+  return { homePool, awayPool };
+}
+
+// Select conflict-free outcomes with weighted sampling based on exact score
+function selectConflictFreeOutcomesWeighted(
+  candidates,
+  count,
+  exactScoreGoals
+) {
+  const selected = [];
+  const conflicts = new Set();
+
+  // Weight outcomes based on exact score goals
+  // Outcomes related to goals get higher weight if exact score matches
+  const weightedCandidates = candidates.map((candidate) => {
+    let weight = candidate.probability;
+
+    // Boost weight for goal-related outcomes if exact score supports it
+    if (candidate.type === "team-goals" || candidate.type === "team-score") {
+      if (exactScoreGoals > 0) {
+        weight *= 1.3; // Boost if team is expected to score
+      }
+      if (candidate.outcome.includes("1,5+") && exactScoreGoals >= 2) {
+        weight *= 1.5; // Extra boost for 1.5+ if exact score is 2+
+      }
+    }
+
+    // Boost for result outcomes if exact score supports win
+    if (candidate.type === "result" || candidate.type === "double-chance") {
+      if (candidate.outcome.includes("g'alabasi") && exactScoreGoals > 0) {
+        weight *= 1.2;
+      }
+    }
+
+    return { ...candidate, weight };
+  });
+
+  // Sort by weighted probability (descending)
+  const sorted = [...weightedCandidates].sort((a, b) => b.weight - a.weight);
+
+  for (const candidate of sorted) {
+    if (selected.length >= count) break;
+
+    // Check conflicts
+    const hasConflict =
+      conflicts.has(candidate.outcome) ||
+      (candidate.conflict && conflicts.has(candidate.conflict));
+
+    if (!hasConflict) {
+      selected.push(candidate.outcome);
+      conflicts.add(candidate.outcome);
+      if (candidate.conflict) {
+        conflicts.add(candidate.conflict);
+      }
+    }
+  }
+
+  // Fill remaining slots if needed (weighted random selection)
+  if (selected.length < count) {
+    const remaining = sorted.filter((c) => !selected.includes(c.outcome));
+    const totalWeight = remaining.reduce((sum, c) => sum + c.weight, 0);
+
+    while (selected.length < count && remaining.length > 0) {
+      let random = Math.random() * totalWeight;
+      for (let i = 0; i < remaining.length; i++) {
+        random -= remaining[i].weight;
+        if (random <= 0) {
+          const selectedCandidate = remaining[i];
+          const hasConflict =
+            conflicts.has(selectedCandidate.outcome) ||
+            (selectedCandidate.conflict &&
+              conflicts.has(selectedCandidate.conflict));
+
+          if (!hasConflict) {
+            selected.push(selectedCandidate.outcome);
+            conflicts.add(selectedCandidate.outcome);
+            if (selectedCandidate.conflict) {
+              conflicts.add(selectedCandidate.conflict);
+            }
+          }
+
+          remaining.splice(i, 1);
+          totalWeight -= selectedCandidate.weight;
+          break;
+        }
+      }
+    }
+  }
+
+  // Shuffle for rotation
+  for (let i = selected.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [selected[i], selected[j]] = [selected[j], selected[i]];
+  }
+
+  return selected.slice(0, count);
+}
+
+// Helper functions for probability calculations
+function calculateBTTSProbability(stats) {
+  // Probability that both teams score
+  const homeToScore = calculateTeamToScoreProb(stats.homeAvgGoals || 1.0);
+  const awayToScore = calculateTeamToScoreProb(stats.awayAvgGoals || 1.0);
+  return homeToScore * awayToScore;
+}
+
+function calculateTeamToScoreProb(avgGoals) {
+  // Probability that team scores at least 1 goal
+  return 1 - Math.exp(-avgGoals);
+}
+
+function calculateCleanSheetProb(opponentAvgGoals) {
+  // Probability of clean sheet (opponent scores 0)
+  return Math.exp(-opponentAvgGoals);
+}
+
+function calculateOverProbability(threshold, homeAvg, awayAvg) {
+  // Simplified probability calculation for over/under
+  const totalAvg = homeAvg + awayAvg;
+  // Using Poisson approximation
+  let prob = 0;
+  for (let i = Math.floor(threshold) + 1; i <= 10; i++) {
+    prob += poissonProbability(i, totalAvg);
+  }
+  return Math.min(0.95, Math.max(0.05, prob));
+}
+
+// Calculate average cards from last matches
+function calculateAverageCards(team, isYellow) {
+  if (!team || !team.l5m || team.l5m.length === 0) {
+    return isYellow ? 2.0 : 0.1; // Default averages
+  }
+
+  let totalCards = 0;
+  let matchCount = 0;
+
+  team.l5m.slice(0, 5).forEach((match) => {
+    const cards = isYellow
+      ? (match.homeYellowCards?.length || 0) +
+        (match.awayYellowCards?.length || 0)
+      : (match.homeRedCards?.length || 0) + (match.awayRedCards?.length || 0);
+    totalCards += cards;
+    matchCount++;
+  });
+
+  return matchCount > 0 ? totalCards / matchCount : isYellow ? 2.0 : 0.1;
+}
+
+// Calculate average corners from last matches
+function calculateAverageCorners(team) {
+  if (!team || !team.l5m || team.l5m.length === 0) {
+    return 5.0; // Default average
+  }
+
+  let totalCorners = 0;
+  let matchCount = 0;
+
+  team.l5m.slice(0, 5).forEach((match) => {
+    const corners = (match.homeCorners || 0) + (match.awayCorners || 0);
+    totalCorners += corners;
+    matchCount++;
+  });
+
+  return matchCount > 0 ? totalCorners / matchCount : 5.0;
+}
+
+// Calculate win probability for a team
+function calculateWinProbability(homeAvg, awayAvg, isHome) {
+  // Simplified win probability using Poisson
+  let prob = 0;
+  if (isHome) {
+    // Home team wins
+    for (let h = 1; h <= 7; h++) {
+      for (let a = 0; a < h; a++) {
+        prob += poissonProbability(h, homeAvg) * poissonProbability(a, awayAvg);
+      }
+    }
+  } else {
+    // Away team wins
+    for (let a = 1; a <= 7; a++) {
+      for (let h = 0; h < a; h++) {
+        prob += poissonProbability(h, homeAvg) * poissonProbability(a, awayAvg);
+      }
+    }
+  }
+  return Math.min(0.95, Math.max(0.05, prob));
+}
+
+// Calculate probability that team scores over N goals
+function calculateTeamOverGoalsProb(avgGoals, threshold) {
+  let prob = 0;
+  for (let i = Math.floor(threshold) + 1; i <= 7; i++) {
+    prob += poissonProbability(i, avgGoals);
+  }
+  return Math.min(0.95, Math.max(0.05, prob));
+}
+
+// Calculate handicap probability
+function calculateHandicapProbability(homeAvg, awayAvg, handicap, isHome) {
+  // Handicap: add handicap to team's goals
+  if (isHome) {
+    // Home team with handicap
+    let prob = 0;
+    for (let h = 0; h <= 7; h++) {
+      for (let a = 0; a <= 7; a++) {
+        if (h + handicap > a) {
+          prob +=
+            poissonProbability(h, homeAvg) * poissonProbability(a, awayAvg);
+        }
+      }
+    }
+    return Math.min(0.95, Math.max(0.05, prob));
+  } else {
+    // Away team with handicap
+    let prob = 0;
+    for (let h = 0; h <= 7; h++) {
+      for (let a = 0; a <= 7; a++) {
+        if (a + handicap > h) {
+          prob +=
+            poissonProbability(h, homeAvg) * poissonProbability(a, awayAvg);
+        }
+      }
+    }
+    return Math.min(0.95, Math.max(0.05, prob));
+  }
 }
 
 // Weight bo'yicha tasodifiy tanlash funksiyasi
@@ -3953,14 +4883,10 @@ function generateCouponsLazy(validScores, maxCoupons) {
       }
     }
 
-    // Validatsiya: bir kuponda bir xil hisoblar maksimal 2 marta takrorlanishi mumkin
-    const hasTooManyDuplicates = hasMoreThanTwoDuplicateScores(combination);
-
     // Duplikatlarni tekshirish va qo'shish
     if (
       combination.length === validScores.length &&
-      !seen.has(combinationKey) &&
-      !hasTooManyDuplicates
+      !seen.has(combinationKey)
     ) {
       seen.add(combinationKey);
       result.push(combination);
@@ -3969,12 +4895,8 @@ function generateCouponsLazy(validScores, maxCoupons) {
     attempts++;
   }
 
-  // Final tasodifiylashtirish
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-
+  // Ehtimollik bo'yicha tartiblash (eng ehtimoliy gollar birinchi)
+  // Asosiy funksiyada qayta tartiblash bo'ladi, lekin bu yerda ham tartiblash yaxshi
   return result;
 }
 
@@ -4001,36 +4923,78 @@ function renderCoupon(coupon, num, couponId = null) {
     </div>
     <div class="coupon-id-display">ID: ${couponId}</div>`;
 
-  coupon.forEach((m, matchIndex) => {
-    const matchData = matches[matchIndex];
-    let homeClass = "",
-      awayClass = "",
-      scoreClass = "";
+  // Kupon ichidagi matchlarni tasodifiy tartiblash
+  // Barcha kuponlar uchun tasodifiy render qilish (0-0, 0-1, 0-2 kabi ketma-ket joylab bormasligi uchun)
+  let sortedCoupon = coupon.map((m, matchIndex) => ({
+    match: m,
+    matchIndex: matchIndex,
+  }));
 
-    // G'alaba, durang va mag'lubiyatni hisoblash
-    if (m.home > m.away) {
-      homeClass = "team-win";
-      awayClass = "team-lose";
-      scoreClass = "score-win";
-    } else if (m.home < m.away) {
-      homeClass = "team-lose";
-      awayClass = "team-win";
-      scoreClass = "score-lose";
-    } else {
-      homeClass = "team-draw";
-      awayClass = "team-draw";
-      scoreClass = "score-draw";
+  // Fisher-Yates shuffle algoritmi - barcha kuponlar uchun tasodifiy tartiblash
+  for (let i = sortedCoupon.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [sortedCoupon[i], sortedCoupon[j]] = [sortedCoupon[j], sortedCoupon[i]];
+  }
+
+  // Tartiblangan matchlarni render qilish
+  sortedCoupon.forEach((item) => {
+    const m = item.match;
+    const matchIndex = item.matchIndex || m.matchIndex || item.matchIndex;
+    const matchData = matches[matchIndex];
+
+    if (!matchData) {
+      console.warn("Match data not found for index:", matchIndex);
+      return;
     }
 
-    html += `
-      <div class="team-row">
-        <img src="${matchData.homeLogo}" class="team-logo"/>
-        <span class="${homeClass}">${matchData.home}</span>
-        <strong class="${scoreClass}">${m.home}:${m.away}</strong>
-        <span class="${awayClass}">${matchData.away}</span>
-        <img src="${matchData.awayLogo}" class="team-logo"/>
-      </div>
-    `;
+    // Check if this is a pool outcome or exact score
+    if (m && m.isPool && m.outcome) {
+      // Render pool outcome
+      html += `
+        <div class="team-row pool-outcome" style="padding: 10px; border-left: 3px solid #4caf50;">
+          <img src="${matchData.homeLogo}" class="team-logo"/>
+          <span style="font-weight: 500;">${matchData.home}</span>
+          <strong class="pool-outcome-text" style="color: #4caf50; font-size: 14px; padding: 0 10px;">${m.outcome}</strong>
+          <span style="font-weight: 500;">${matchData.away}</span>
+          <img src="${matchData.awayLogo}" class="team-logo"/>
+        </div>
+      `;
+    } else {
+      // Render exact score
+      let homeClass = "",
+        awayClass = "",
+        scoreClass = "";
+
+      // G'alaba, durang va mag'lubiyatni hisoblash
+      const homeGoals =
+        m.home !== undefined ? m.home : m[0] !== undefined ? m[0] : 0;
+      const awayGoals =
+        m.away !== undefined ? m.away : m[1] !== undefined ? m[1] : 0;
+
+      if (homeGoals > awayGoals) {
+        homeClass = "team-win";
+        awayClass = "team-lose";
+        scoreClass = "score-win";
+      } else if (homeGoals < awayGoals) {
+        homeClass = "team-lose";
+        awayClass = "team-win";
+        scoreClass = "score-lose";
+      } else {
+        homeClass = "team-draw";
+        awayClass = "team-draw";
+        scoreClass = "score-draw";
+      }
+
+      html += `
+        <div class="team-row">
+          <img src="${matchData.homeLogo}" class="team-logo"/>
+          <span class="${homeClass}">${matchData.home}</span>
+          <strong class="${scoreClass}">${homeGoals}:${awayGoals}</strong>
+          <span class="${awayClass}">${matchData.away}</span>
+          <img src="${matchData.awayLogo}" class="team-logo"/>
+        </div>
+      `;
+    }
   });
 
   html += `</div></div>`;
@@ -6745,4 +7709,795 @@ function updateTeamStats(homeTeam, awayTeam, homeGoals, awayGoals) {
   // Bu funksiya allaqachon updateLocalTeamsData da bajarilgan
   // Faqat dropdown ni yangilash
   renderDropdown("teamSelect", "teamDropdown");
+}
+
+// ================= ISHODSHOTS MODAL =================
+// IshodShots modalini ochish
+function openIshodShotsModal() {
+  if (matches.length === 0) {
+    alert("Iltimos, avval kamida bitta match qo'shing!");
+    const ishodShotsCheckbox = document.getElementById("ishodShotsCheckbox");
+    if (ishodShotsCheckbox) {
+      ishodShotsCheckbox.checked = false;
+    }
+    return;
+  }
+
+  const modal = document.getElementById("ishodShotsModal");
+  const container = document.getElementById("ishodShotsMatchesContainer");
+
+  if (!modal || !container) return;
+
+  container.innerHTML = "";
+
+  // Har bir match uchun outcomes'larni ko'rsatish
+  matches.forEach((match, index) => {
+    const matchKey = `${match.home}-${match.away}`;
+    const stats = calculateMatchStatistics(match);
+
+    if (!stats) {
+      console.warn("Stats topilmadi:", match);
+      return;
+    }
+
+    // Barcha mumkin bo'lgan outcomes'larni generatsiya qilish
+    const allOutcomes = generateAllOutcomesForMatch(match, stats);
+
+    // Avvalgi tanlangan outcomes'larni yuklash
+    const savedOutcomes = selectedOutcomes[matchKey] || {
+      homePool: [],
+      awayPool: [],
+    };
+
+    // Match container yaratish
+    const matchDiv = document.createElement("div");
+    matchDiv.className = "ishod-shots-match-container";
+    matchDiv.style.cssText =
+      "margin-bottom: 30px; padding: 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);";
+
+    // Tanlangan outcomes'larni ko'rsatish
+    const selectedHomeCount = savedOutcomes.homePool.length;
+    const selectedAwayCount = savedOutcomes.awayPool.length;
+
+    matchDiv.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #e0e0e0;">
+        <img src="${
+          match.homeLogo
+        }" style="width: 40px; height: 40px; object-fit: contain;">
+        <strong style="font-size: 18px;">${match.home}</strong>
+        <span style="color: #666;">vs</span>
+        <strong style="font-size: 18px;">${match.away}</strong>
+        <img src="${
+          match.awayLogo
+        }" style="width: 40px; height: 40px; object-fit: contain;">
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <!-- Uy jamoa outcomes -->
+        <div>
+          <h3 style="margin: 0 0 15px 0; color: #4caf50; font-size: 16px;">
+            🏠 Uy jamoa outcomes 
+            ${
+              selectedHomeCount > 0
+                ? `<span style="background: #4caf50; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 8px;">${selectedHomeCount} tanlangan</span>`
+                : ""
+            }
+          </h3>
+          ${
+            selectedHomeCount > 0
+              ? `
+            <div id="selectedHomeOutcomes-${index}" style="margin-bottom: 15px; padding: 12px; background: #e8f5e9; border-radius: 8px; border-left: 3px solid #4caf50;">
+              <div style="font-size: 13px; color: #2e7d32; margin-bottom: 10px; font-weight: 600;">✅ Tanlangan outcomes (${selectedHomeCount}):</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                ${savedOutcomes.homePool
+                  .map(
+                    (outcome) => `
+                  <span style="background: #4caf50; color: white; padding: 6px 12px; border-radius: 6px; font-size: 13px; opacity: 1; display: inline-block; font-weight: 500; box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);">${outcome}</span>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `
+              : ""
+          }
+          <div id="homeOutcomes-${index}" class="outcomes-list" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- Outcomes bu yerda render qilinadi -->
+          </div>
+        </div>
+        
+        <!-- Mehmon jamoa outcomes -->
+        <div>
+          <h3 style="margin: 0 0 15px 0; color: #2196F3; font-size: 16px;">
+            🏟 Mehmon jamoa outcomes
+            ${
+              selectedAwayCount > 0
+                ? `<span style="background: #2196F3; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 8px;">${selectedAwayCount} tanlangan</span>`
+                : ""
+            }
+          </h3>
+          ${
+            selectedAwayCount > 0
+              ? `
+            <div id="selectedAwayOutcomes-${index}" style="margin-bottom: 15px; padding: 12px; background: #e3f2fd; border-radius: 8px; border-left: 3px solid #2196F3;">
+              <div style="font-size: 13px; color: #1565c0; margin-bottom: 10px; font-weight: 600;">✅ Tanlangan outcomes (${selectedAwayCount}):</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                ${savedOutcomes.awayPool
+                  .map(
+                    (outcome) => `
+                  <span style="background: #2196F3; color: white; padding: 6px 12px; border-radius: 6px; font-size: 13px; opacity: 1; display: inline-block; font-weight: 500; box-shadow: 0 2px 4px rgba(33, 150, 243, 0.3);">${outcome}</span>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `
+              : ""
+          }
+          <div id="awayOutcomes-${index}" class="outcomes-list" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- Outcomes bu yerda render qilinadi -->
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.appendChild(matchDiv);
+
+    // Uy jamoa outcomes'larni render qilish
+    const homeOutcomesContainer = matchDiv.querySelector(
+      `#homeOutcomes-${index}`
+    );
+    allOutcomes.homePool.forEach((outcome) => {
+      const isSelected = savedOutcomes.homePool.includes(outcome);
+      const outcomeBtn = createOutcomeButton(
+        outcome,
+        isSelected,
+        "home",
+        index,
+        matchKey
+      );
+      homeOutcomesContainer.appendChild(outcomeBtn);
+    });
+
+    // Mehmon jamoa outcomes'larni render qilish
+    const awayOutcomesContainer = matchDiv.querySelector(
+      `#awayOutcomes-${index}`
+    );
+    allOutcomes.awayPool.forEach((outcome) => {
+      const isSelected = savedOutcomes.awayPool.includes(outcome);
+      const outcomeBtn = createOutcomeButton(
+        outcome,
+        isSelected,
+        "away",
+        index,
+        matchKey
+      );
+      awayOutcomesContainer.appendChild(outcomeBtn);
+    });
+  });
+
+  modal.style.display = "block";
+}
+
+// Outcome button yaratish
+function createOutcomeButton(
+  outcome,
+  isSelected,
+  poolType,
+  matchIndex,
+  matchKey
+) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `outcome-button ${isSelected ? "selected" : ""}`;
+  button.dataset.outcome = outcome;
+  button.dataset.poolType = poolType;
+  button.dataset.matchKey = matchKey;
+
+  // Button ichida text va galichka
+  button.innerHTML = isSelected
+    ? `<span style="display: flex; align-items: center; gap: 8px;"><span style="color: #4caf50; font-size: 16px;">✅</span><span style="color: #333;">${outcome}</span></span>`
+    : outcome;
+
+  // Birinchi bosilganda qora, keyin yashil
+  // isSelected false bo'lsa - qora (default)
+  // isSelected true bo'lsa - yashil (selected)
+  button.style.cssText = `
+    padding: 12px 16px;
+    background: ${isSelected ? "#f5f5f5" : "#f5f5f5"};
+    color: ${isSelected ? "#333" : "#333"};
+    border: 2px solid ${isSelected ? "#4caf50" : "#ddd"};
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: ${isSelected ? "600" : "400"};
+    text-align: left;
+    transition: all 0.2s;
+  `;
+
+  button.addEventListener("click", (e) => {
+    e.stopPropagation(); // Modal o'chib ketishini oldini olish
+    toggleOutcomeSelection(button, matchKey, poolType);
+  });
+
+  button.addEventListener("mouseenter", () => {
+    if (!isSelected) {
+      button.style.background = "#e8f5e9";
+      button.style.borderColor = "#4caf50";
+    }
+  });
+
+  button.addEventListener("mouseleave", () => {
+    if (!isSelected) {
+      button.style.background = "#f5f5f5";
+      button.style.borderColor = "#ddd";
+    }
+  });
+
+  return button;
+}
+
+// Outcome tanlash/yechish
+function toggleOutcomeSelection(button, matchKey, poolType) {
+  const outcome = button.dataset.outcome;
+  const isSelected = button.classList.contains("selected");
+
+  if (!selectedOutcomes[matchKey]) {
+    selectedOutcomes[matchKey] = { homePool: [], awayPool: [] };
+  }
+
+  if (isSelected) {
+    // Tanlovni olib tashlash - galichka olib tashlash
+    button.classList.remove("selected");
+    button.style.background = "#f5f5f5";
+    button.style.color = "#333";
+    button.style.borderColor = "#ddd";
+    button.style.fontWeight = "400";
+    button.innerHTML = outcome; // Galichka olib tashlash
+
+    if (poolType === "home") {
+      selectedOutcomes[matchKey].homePool = selectedOutcomes[
+        matchKey
+      ].homePool.filter((o) => o !== outcome);
+    } else {
+      selectedOutcomes[matchKey].awayPool = selectedOutcomes[
+        matchKey
+      ].awayPool.filter((o) => o !== outcome);
+    }
+  } else {
+    // Tanlash - galichka qo'shish, yozuv rangi qora bo'lib qoladi
+    button.classList.add("selected");
+    button.style.background = "#f5f5f5";
+    button.style.color = "#333";
+    button.style.borderColor = "#4caf50";
+    button.style.fontWeight = "600";
+    button.style.opacity = "1";
+    button.innerHTML = `<span style="display: flex; align-items: center; gap: 8px;"><span style="color: #4caf50; font-size: 16px;">✅</span><span style="color: #333;">${outcome}</span></span>`;
+
+    if (poolType === "home") {
+      if (!selectedOutcomes[matchKey].homePool.includes(outcome)) {
+        selectedOutcomes[matchKey].homePool.push(outcome);
+      }
+    } else {
+      if (!selectedOutcomes[matchKey].awayPool.includes(outcome)) {
+        selectedOutcomes[matchKey].awayPool.push(outcome);
+      }
+    }
+  }
+
+  // Tanlangan outcomes'larni yangilash
+  updateSelectedOutcomesDisplay(matchKey, poolType);
+}
+
+// Tanlangan outcomes'larni ko'rsatishni yangilash
+function updateSelectedOutcomesDisplay(matchKey, poolType) {
+  const matchIndex = matches.findIndex(
+    (m) => `${m.home}-${m.away}` === matchKey
+  );
+  if (matchIndex === -1) return;
+
+  const savedOutcomes = selectedOutcomes[matchKey] || {
+    homePool: [],
+    awayPool: [],
+  };
+
+  // Uy jamoa outcomes yangilash
+  const selectedHomeContainer = document.getElementById(
+    `selectedHomeOutcomes-${matchIndex}`
+  );
+  if (selectedHomeContainer) {
+    if (savedOutcomes.homePool.length > 0) {
+      const count = savedOutcomes.homePool.length;
+      selectedHomeContainer.innerHTML = `
+        <div style="font-size: 13px; color: #2e7d32; margin-bottom: 10px; font-weight: 600;">✅ Tanlangan outcomes (${count}):</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          ${savedOutcomes.homePool
+            .map(
+              (outcome) => `
+            <span style="background: #4caf50; color: white; padding: 6px 12px; border-radius: 6px; font-size: 13px; opacity: 1; display: inline-block; font-weight: 500; box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);">${outcome}</span>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+      selectedHomeContainer.style.background = "#e8f5e9";
+      selectedHomeContainer.style.display = "block";
+    } else {
+      selectedHomeContainer.style.display = "none";
+    }
+  }
+
+  // Mehmon jamoa outcomes yangilash
+  const selectedAwayContainer = document.getElementById(
+    `selectedAwayOutcomes-${matchIndex}`
+  );
+  if (selectedAwayContainer) {
+    if (savedOutcomes.awayPool.length > 0) {
+      const count = savedOutcomes.awayPool.length;
+      selectedAwayContainer.innerHTML = `
+        <div style="font-size: 13px; color: #1565c0; margin-bottom: 10px; font-weight: 600;">✅ Tanlangan outcomes (${count}):</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          ${savedOutcomes.awayPool
+            .map(
+              (outcome) => `
+            <span style="background: #2196F3; color: white; padding: 6px 12px; border-radius: 6px; font-size: 13px; opacity: 1; display: inline-block; font-weight: 500; box-shadow: 0 2px 4px rgba(33, 150, 243, 0.3);">${outcome}</span>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+      selectedAwayContainer.style.background = "#e3f2fd";
+      selectedAwayContainer.style.display = "block";
+    } else {
+      selectedAwayContainer.style.display = "none";
+    }
+  }
+
+  // Header'dagi counter yangilash
+  const homeOutcomesContainer = document.getElementById(
+    `homeOutcomes-${matchIndex}`
+  );
+  if (homeOutcomesContainer) {
+    const homeHeader = homeOutcomesContainer.parentElement?.querySelector("h3");
+    if (homeHeader) {
+      const count = savedOutcomes.homePool.length;
+      if (count > 0) {
+        homeHeader.innerHTML = `🏠 Uy jamoa outcomes <span style="background: #4caf50; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 8px;">${count} tanlangan</span>`;
+      } else {
+        homeHeader.innerHTML = `🏠 Uy jamoa outcomes`;
+      }
+    }
+  }
+
+  const awayOutcomesContainer = document.getElementById(
+    `awayOutcomes-${matchIndex}`
+  );
+  if (awayOutcomesContainer) {
+    const awayHeader = awayOutcomesContainer.parentElement?.querySelector("h3");
+    if (awayHeader) {
+      const count = savedOutcomes.awayPool.length;
+      if (count > 0) {
+        awayHeader.innerHTML = `🏟 Mehmon jamoa outcomes <span style="background: #2196F3; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 8px;">${count} tanlangan</span>`;
+      } else {
+        awayHeader.innerHTML = `🏟 Mehmon jamoa outcomes`;
+      }
+    }
+  }
+}
+
+// Barcha outcomes'larni generatsiya qilish (tanlash uchun)
+function generateAllOutcomesForMatch(match, stats) {
+  const homePool = [];
+  const awayPool = [];
+
+  // Get exact score predictions
+  const homeMostLikely = stats.homeGoalProbabilities?.reduce((max, current) =>
+    current.probability > max.probability ? current : max
+  ) || { goals: Math.round(stats.homeAvgGoals || 1.0) };
+
+  const awayMostLikely = stats.awayGoalProbabilities?.reduce((max, current) =>
+    current.probability > max.probability ? current : max
+  ) || { goals: Math.round(stats.awayAvgGoals || 1.0) };
+
+  const homeGoalsExpected = homeMostLikely.goals;
+  const awayGoalsExpected = awayMostLikely.goals;
+  const homeAvgGoals = stats.homeAvgGoals || homeGoalsExpected;
+  const awayAvgGoals = stats.awayAvgGoals || awayGoalsExpected;
+
+  // Calculate probabilities
+  const homeWinProb =
+    homeGoalsExpected > awayGoalsExpected
+      ? 0.6
+      : homeGoalsExpected === awayGoalsExpected
+      ? 0.3
+      : 0.1;
+  const awayWinProb =
+    awayGoalsExpected > homeGoalsExpected
+      ? 0.6
+      : awayGoalsExpected === homeGoalsExpected
+      ? 0.3
+      : 0.1;
+  const drawProb = homeGoalsExpected === awayGoalsExpected ? 0.4 : 0.1;
+  const bttsYesProb =
+    homeGoalsExpected > 0 && awayGoalsExpected > 0 ? 0.7 : 0.3;
+  const homeToScoreProb = homeGoalsExpected > 0 ? 0.85 : 0.15;
+  const awayToScoreProb = awayGoalsExpected > 0 ? 0.85 : 0.15;
+  const homeOver15Prob = calculateTeamOverGoalsProb(homeAvgGoals, 1.5);
+  const awayOver15Prob = calculateTeamOverGoalsProb(awayAvgGoals, 1.5);
+  const homeFirstHalfWinProb =
+    homeGoalsExpected > awayGoalsExpected
+      ? homeWinProb * 0.5
+      : homeWinProb * 0.3;
+  const awayFirstHalfWinProb =
+    awayGoalsExpected > homeGoalsExpected
+      ? awayWinProb * 0.5
+      : awayWinProb * 0.3;
+  const homeHandicap05Prob = calculateHandicapProbability(
+    homeAvgGoals,
+    awayAvgGoals,
+    0.5,
+    true
+  );
+  const homeHandicap1Prob = calculateHandicapProbability(
+    homeAvgGoals,
+    awayAvgGoals,
+    1.0,
+    true
+  );
+  const awayHandicap05Prob = calculateHandicapProbability(
+    homeAvgGoals,
+    awayAvgGoals,
+    0.5,
+    false
+  );
+  const awayHandicap1Prob = calculateHandicapProbability(
+    homeAvgGoals,
+    awayAvgGoals,
+    1.0,
+    false
+  );
+  const totalGoals = homeGoalsExpected + awayGoalsExpected;
+  const over25Prob = totalGoals >= 3 ? 0.6 : 0.4;
+  const under25Prob = totalGoals < 3 ? 0.6 : 0.4;
+
+  // Get cards and corners
+  const homeTeam = teams.find((t) => t.name === match.home);
+  const awayTeam = teams.find((t) => t.name === match.away);
+  const homeYellowCardsAvg = calculateAverageCards(homeTeam, true);
+  const awayYellowCardsAvg = calculateAverageCards(awayTeam, true);
+  const homeRedCardsAvg = calculateAverageCards(homeTeam, false);
+  const awayRedCardsAvg = calculateAverageCards(awayTeam, false);
+  const homeCornersAvg = calculateAverageCorners(homeTeam);
+  const awayCornersAvg = calculateAverageCorners(awayTeam);
+
+  // 🏠 Home Pool outcomes
+  homePool.push("G'1");
+  homePool.push("1X");
+  homePool.push("uy jamoaning 0,5 goli");
+  homePool.push("Uy jamoa 1,5+ gol uradi");
+  homePool.push("Uy jamoa birinchi taymda yutadi");
+  homePool.push("Uy jamoa +0,5 handicap");
+  homePool.push("Uy jamoa +1 handicap");
+  homePool.push("Uy jamoa istalgan vaqtda gol uradi");
+  homePool.push("Uy jamoa 0,5+ gol uradi va jami gollar 2,5 dan kam");
+  homePool.push(
+    "Uy jamoa 1,5+ gol uradi va ikkala jamoa ham gol uradi (BTTS YES)"
+  );
+  homePool.push("Uy jamoa kamida 1 sariq kartochka");
+  homePool.push("Uy jamoa kamida 1 qizil kartochka");
+  homePool.push("Uy jamoa ko'proq uglovoylar");
+  homePool.push("Jami gollar 0,5+");
+  homePool.push("Jami gollar 1,5+");
+  homePool.push("Jami gollar 2,5+");
+  homePool.push("Under 2,5");
+  homePool.push("Under 3,5");
+
+  // 🏟 Away Pool outcomes
+  awayPool.push("Mehmon jamoa g'alabasi");
+  awayPool.push("X2");
+  awayPool.push("Mehmon jamoa 0,5+ gol uradi");
+  awayPool.push("Mehmon jamoa 1,5+ gol uradi");
+  awayPool.push("Mehmon jamoa birinchi taymda yutadi");
+  awayPool.push("Mehmon jamoa +0,5 handicap");
+  awayPool.push("Mehmon jamoa +1 handicap");
+  awayPool.push("Mehmon jamoa istalgan vaqtda gol uradi");
+  awayPool.push("Mehmon jamoa 0,5+ gol uradi va jami gollar 2,5 dan kam");
+  awayPool.push(
+    "Mehmon jamoa 1,5+ gol uradi va ikkala jamoa ham gol uradi (BTTS YES)"
+  );
+  awayPool.push("Mehmon jamoa kamida 1 sariq kartochka");
+  awayPool.push("Mehmon jamoa kamida 1 qizil kartochka");
+  awayPool.push("Mehmon jamoa ko'proq uglovoylar");
+  awayPool.push("Jami gollar 0,5+");
+  awayPool.push("Jami gollar 1,5+");
+  awayPool.push("Jami gollar 2,5+");
+  awayPool.push("Under 2,5");
+  awayPool.push("Under 3,5");
+
+  return { homePool, awayPool };
+}
+
+// Tanlangan outcomes'larni saqlash
+function saveSelectedOutcomes() {
+  // Tanlangan outcomes'larni tekshirish
+  let hasSelection = false;
+  for (const matchKey in selectedOutcomes) {
+    if (
+      selectedOutcomes[matchKey].homePool.length > 0 ||
+      selectedOutcomes[matchKey].awayPool.length > 0
+    ) {
+      hasSelection = true;
+      break;
+    }
+  }
+
+  if (!hasSelection) {
+    alert("Iltimos, kamida bitta match uchun outcomes tanlang!");
+    return;
+  }
+
+  // Modalni yopish
+  closeIshodShotsModalFunc();
+
+  console.log("Tanlangan outcomes:", selectedOutcomes);
+  showSuccessMessage("Outcomes muvaffaqiyatli saqlandi!");
+}
+
+// Modalni yopish
+function closeIshodShotsModalFunc() {
+  const modal = document.getElementById("ishodShotsModal");
+  if (modal) {
+    modal.style.display = "none";
+  }
+}
+
+// ================= EXACT SCORE MODAL =================
+// Exact Score modalini ochish
+function openExactScoreModal() {
+  if (matches.length === 0) {
+    alert("Iltimos, avval kamida bitta match qo'shing!");
+    const exactScoreCheckbox = document.getElementById("exactScoreCheckbox");
+    if (exactScoreCheckbox) {
+      exactScoreCheckbox.checked = false;
+    }
+    return;
+  }
+
+  const modal = document.getElementById("exactScoreModal");
+  const container = document.getElementById("exactScoreMatchesContainer");
+
+  if (!modal || !container) return;
+
+  container.innerHTML = "";
+
+  // Barcha mumkin bo'lgan exact scores (7-0 dan 0-7 gacha)
+  const allScores = [];
+  for (let home = 0; home <= 7; home++) {
+    for (let away = 0; away <= 7; away++) {
+      allScores.push(`${home}:${away}`);
+    }
+  }
+
+  // Har bir match uchun exact scores'larni ko'rsatish
+  matches.forEach((match, index) => {
+    const matchKey = `${match.home}-${match.away}`;
+    const savedScores = selectedExactScores[matchKey] || [];
+
+    // Match container yaratish
+    const matchDiv = document.createElement("div");
+    matchDiv.className = "exact-score-match-container";
+    matchDiv.style.cssText =
+      "margin-bottom: 30px; padding: 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);";
+
+    const selectedCount = savedScores.length;
+    matchDiv.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #e0e0e0;">
+        <img src="${
+          match.homeLogo
+        }" style="width: 40px; height: 40px; object-fit: contain;">
+        <strong style="font-size: 18px;">${match.home}</strong>
+        <span style="color: #666;">vs</span>
+        <strong style="font-size: 18px;">${match.away}</strong>
+        <img src="${
+          match.awayLogo
+        }" style="width: 40px; height: 40px; object-fit: contain;">
+        ${
+          selectedCount > 0
+            ? `<span style="background: #4caf50; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 8px;">${selectedCount} tanlangan</span>`
+            : ""
+        }
+      </div>
+      
+      ${
+        selectedCount > 0
+          ? `
+        <div id="selectedExactScores-${index}" style="margin-bottom: 15px; padding: 12px; background: #e8f5e9; border-radius: 8px; border-left: 3px solid #4caf50;">
+          <div style="font-size: 13px; color: #2e7d32; margin-bottom: 10px; font-weight: 600;">✅ Tanlangan exact scores (${selectedCount}):</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            ${savedScores
+              .map(
+                (score) => `
+              <span style="background: #4caf50; color: white; padding: 6px 12px; border-radius: 6px; font-size: 13px; opacity: 1; display: inline-block; font-weight: 500; box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);">${score}</span>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+          : ""
+      }
+      
+      <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;">
+        ${allScores
+          .map((score) => {
+            const isSelected = savedScores.includes(score);
+            return `
+            <button 
+              class="exact-score-button ${isSelected ? "selected" : ""}"
+              data-score="${score}"
+              data-match-key="${matchKey}"
+              data-match-index="${index}"
+              style="
+                padding: 10px;
+                background: ${isSelected ? "#f5f5f5" : "#f5f5f5"};
+                color: ${isSelected ? "#333" : "#333"};
+                border: 2px solid ${isSelected ? "#4caf50" : "#ddd"};
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 13px;
+                font-weight: ${isSelected ? "600" : "400"};
+                transition: all 0.2s;
+              "
+            >
+              ${
+                isSelected
+                  ? `<span style="display: flex; align-items: center; justify-content: center; gap: 4px;"><span style="color: #4caf50; font-size: 14px;">✅</span><span>${score}</span></span>`
+                  : score
+              }
+            </button>
+          `;
+          })
+          .join("")}
+      </div>
+    `;
+
+    container.appendChild(matchDiv);
+
+    // Button event listeners
+    const buttons = matchDiv.querySelectorAll(".exact-score-button");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleExactScoreSelection(btn, matchKey);
+      });
+    });
+  });
+
+  modal.style.display = "block";
+}
+
+// Exact Score tanlash/yechish
+function toggleExactScoreSelection(button, matchKey) {
+  const score = button.dataset.score;
+  const isSelected = button.classList.contains("selected");
+
+  if (!selectedExactScores[matchKey]) {
+    selectedExactScores[matchKey] = [];
+  }
+
+  if (isSelected) {
+    // Tanlovni olib tashlash
+    button.classList.remove("selected");
+    button.style.borderColor = "#ddd";
+    button.style.fontWeight = "400";
+    button.innerHTML = score;
+    selectedExactScores[matchKey] = selectedExactScores[matchKey].filter(
+      (s) => s !== score
+    );
+  } else {
+    // Tanlash
+    button.classList.add("selected");
+    button.style.borderColor = "#4caf50";
+    button.style.fontWeight = "600";
+    button.innerHTML = `<span style="display: flex; align-items: center; justify-content: center; gap: 4px;"><span style="color: #4caf50; font-size: 14px;">✅</span><span>${score}</span></span>`;
+    if (!selectedExactScores[matchKey].includes(score)) {
+      selectedExactScores[matchKey].push(score);
+    }
+  }
+
+  // Tanlangan exact scores'larni yangilash
+  updateSelectedExactScoresDisplay(matchKey);
+}
+
+// Tanlangan exact scores'larni ko'rsatishni yangilash
+function updateSelectedExactScoresDisplay(matchKey) {
+  const matchIndex = matches.findIndex(
+    (m) => `${m.home}-${m.away}` === matchKey
+  );
+  if (matchIndex === -1) return;
+
+  const savedScores = selectedExactScores[matchKey] || [];
+  const selectedContainer = document.getElementById(
+    `selectedExactScores-${matchIndex}`
+  );
+
+  if (selectedContainer) {
+    if (savedScores.length > 0) {
+      const count = savedScores.length;
+      selectedContainer.innerHTML = `
+        <div style="font-size: 13px; color: #2e7d32; margin-bottom: 10px; font-weight: 600;">✅ Tanlangan exact scores (${count}):</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          ${savedScores
+            .map(
+              (score) => `
+            <span style="background: #4caf50; color: white; padding: 6px 12px; border-radius: 6px; font-size: 13px; opacity: 1; display: inline-block; font-weight: 500; box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);">${score}</span>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+      selectedContainer.style.display = "block";
+    } else {
+      selectedContainer.style.display = "none";
+    }
+  }
+
+  // Header'dagi counter yangilash
+  const matchDiv = document
+    .querySelector(`[data-match-key="${matchKey}"]`)
+    ?.closest(".exact-score-match-container");
+  if (matchDiv) {
+    const header = matchDiv.querySelector("div:first-child");
+    if (header) {
+      const count = savedScores.length;
+      const match = matches[matchIndex];
+      header.innerHTML = `
+        <img src="${
+          match.homeLogo
+        }" style="width: 40px; height: 40px; object-fit: contain;">
+        <strong style="font-size: 18px;">${match.home}</strong>
+        <span style="color: #666;">vs</span>
+        <strong style="font-size: 18px;">${match.away}</strong>
+        <img src="${
+          match.awayLogo
+        }" style="width: 40px; height: 40px; object-fit: contain;">
+        ${
+          count > 0
+            ? `<span style="background: #4caf50; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 8px;">${count} tanlangan</span>`
+            : ""
+        }
+      `;
+    }
+  }
+}
+
+// Tanlangan exact scores'larni saqlash
+function saveSelectedExactScores() {
+  // Tanlangan exact scores'larni tekshirish
+  let hasSelection = false;
+  for (const matchKey in selectedExactScores) {
+    if (selectedExactScores[matchKey].length > 0) {
+      hasSelection = true;
+      break;
+    }
+  }
+
+  if (!hasSelection) {
+    alert("Iltimos, kamida bitta match uchun exact scores tanlang!");
+    return;
+  }
+
+  // Modalni yopish
+  closeExactScoreModalFunc();
+
+  console.log("Tanlangan exact scores:", selectedExactScores);
+  showSuccessMessage("Exact scores muvaffaqiyatli saqlandi!");
+}
+
+// Exact Score Modalni yopish
+function closeExactScoreModalFunc() {
+  const modal = document.getElementById("exactScoreModal");
+  if (modal) {
+    modal.style.display = "none";
+  }
 }
