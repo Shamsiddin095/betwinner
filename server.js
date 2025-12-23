@@ -143,6 +143,10 @@ app.post("/api/updateAll", async (req, res) => {
         awayInjuries = [],
         homeUnblockedPlayers = [], // Unblock qilingan o'yinchilar
         awayUnblockedPlayers = [], // Unblock qilingan o'yinchilar
+        homeStarterSubstitutionsAdded = [], // Modalda zamena qilingan home o'yinchilar (reserve -> starter) - winrate yoziladi
+        awayStarterSubstitutionsAdded = [], // Modalda zamena qilingan away o'yinchilar (reserve -> starter) - winrate yoziladi
+        homeStarterSubstitutionsRemoved = [], // Modalda zamena qilingan home o'yinchilar (starter -> reserve) - winrate yozilmaydi
+        awayStarterSubstitutionsRemoved = [], // Modalda zamena qilingan away o'yinchilar (starter -> reserve) - winrate yozilmaydi
       } = matchData;
 
       // Sana - agar matchData dan kelgan bo'lsa, uni ishlatish, aks holda joriy sana
@@ -351,6 +355,69 @@ app.post("/api/updateAll", async (req, res) => {
       autoUnblockPlayers(homeTeamObj, newRound);
       autoUnblockPlayers(awayTeamObj, newRound);
 
+      // Modalda zamena qilingan o'yinchilar uchun starter holatini yangilash
+      // Zamena qilingan o'yinchilar (reserve -> starter) uchun starter: true
+      if (
+        homeStarterSubstitutionsAdded &&
+        homeStarterSubstitutionsAdded.length > 0
+      ) {
+        homeStarterSubstitutionsAdded.forEach((playerID) => {
+          const player = homeTeamObj.tp?.find((p) => p.PlayerID === playerID);
+          if (player) {
+            player.starter = true;
+            console.log(
+              `⭐ ${homeTeam} - ${player.name}: Starter: true qilindi (Modalda zamena qilingan)`
+            );
+          }
+        });
+      }
+
+      if (
+        awayStarterSubstitutionsAdded &&
+        awayStarterSubstitutionsAdded.length > 0
+      ) {
+        awayStarterSubstitutionsAdded.forEach((playerID) => {
+          const player = awayTeamObj.tp?.find((p) => p.PlayerID === playerID);
+          if (player) {
+            player.starter = true;
+            console.log(
+              `⭐ ${awayTeam} - ${player.name}: Starter: true qilindi (Modalda zamena qilingan)`
+            );
+          }
+        });
+      }
+
+      // Zamena qilingan o'yinchilar (starter -> reserve) uchun starter: false
+      if (
+        homeStarterSubstitutionsRemoved &&
+        homeStarterSubstitutionsRemoved.length > 0
+      ) {
+        homeStarterSubstitutionsRemoved.forEach((playerID) => {
+          const player = homeTeamObj.tp?.find((p) => p.PlayerID === playerID);
+          if (player) {
+            player.starter = false;
+            console.log(
+              `🔄 ${homeTeam} - ${player.name}: Starter: false qilindi (Modalda zamena qilingan)`
+            );
+          }
+        });
+      }
+
+      if (
+        awayStarterSubstitutionsRemoved &&
+        awayStarterSubstitutionsRemoved.length > 0
+      ) {
+        awayStarterSubstitutionsRemoved.forEach((playerID) => {
+          const player = awayTeamObj.tp?.find((p) => p.PlayerID === playerID);
+          if (player) {
+            player.starter = false;
+            console.log(
+              `🔄 ${awayTeam} - ${player.name}: Starter: false qilindi (Modalda zamena qilingan)`
+            );
+          }
+        });
+      }
+
       // TopPlayers statistikalarini yangilash (to'liq - kartochkalar bilan)
       updatePlayersStatsInTeam(homeTeamObj, matchData, "home");
       updatePlayersStatsInTeam(awayTeamObj, matchData, "away");
@@ -543,7 +610,39 @@ function updatePlayersStatsInTeamCrossLeague(team, matchData, teamType) {
   const injuries =
     teamType === "home" ? matchData.homeInjuries : matchData.awayInjuries;
 
+  // Modalda zamena qilingan o'yinchilarni olish
+  const starterSubstitutionsAdded =
+    teamType === "home"
+      ? matchData.homeStarterSubstitutionsAdded || []
+      : matchData.awayStarterSubstitutionsAdded || [];
+  const starterSubstitutionsRemoved =
+    teamType === "home"
+      ? matchData.homeStarterSubstitutionsRemoved || []
+      : matchData.awayStarterSubstitutionsRemoved || [];
+
   team.tp.forEach((player) => {
+    // O'yin boshida starter holatini saqlash (winrate update uchun - lekin cross-league da winrate yangilanmaydi)
+    const wasStarterAtStart = player.starter === true;
+
+    // Modalda zamena qilingan o'yinchilarni tekshirish
+    const wasAddedInModal = starterSubstitutionsAdded.includes(player.PlayerID); // Reserve -> Starter
+    const wasRemovedInModal = starterSubstitutionsRemoved.includes(
+      player.PlayerID
+    ); // Starter -> Reserve
+
+    // Update jarayonida starter holatini yangilash (modalda qilingan zamenalar asosida)
+    if (wasAddedInModal) {
+      player.starter = true;
+      console.log(
+        `⭐ ${team.name} - ${player.name}: Modalda zamena qilingan (reserve -> starter) [Cross-League]`
+      );
+    } else if (wasRemovedInModal) {
+      player.starter = false;
+      console.log(
+        `🔄 ${team.name} - ${player.name}: Modalda zamena qilingan (starter -> reserve) [Cross-League]`
+      );
+    }
+
     // Gollar
     const playerGoals = goalScorers.filter(
       (g) => g.playerID === player.PlayerID
@@ -564,6 +663,59 @@ function updatePlayersStatsInTeamCrossLeague(team, matchData, teamType) {
     const hasInjury = injuries.some((i) => i.playerID === player.PlayerID);
     if (hasInjury) {
       player.injury = true;
+      player.nextMatch = false; // Jarohat olgan o'yinchi keyingi o'yinda maydonga tushmaydi
+      console.log(
+        `🏥 ${team.name} - ${player.name}: Jarohat - nextMatch: false [Cross-League]`
+      );
+      // Agar starter bo'lsa, reserve ga o'tkazish va o'rniga yangi starter qo'yish
+      // Cross-league o'yinlarda winrate yangilanmaydi, shuning uchun faqat starter holatini yangilaymiz
+      if (player.starter) {
+        // Starter o'yinchini reserve ga o'tkazish
+        player.starter = false;
+        console.log(
+          `🔄 ${team.name} - ${player.name}: Starter dan olib tashlandi (nextMatch: false) [Cross-League]`
+        );
+        // O'rniga yangi starter qo'yish (pozitsiyasiga mos)
+        const position = player.position;
+        const replacementPlayer = team.tp.find(
+          (p) =>
+            p.PlayerID !== player.PlayerID &&
+            p.position === position &&
+            p.nextMatch === true &&
+            p.starter === false
+        );
+        if (replacementPlayer) {
+          replacementPlayer.starter = true;
+          console.log(
+            `⭐ ${team.name} - ${replacementPlayer.name}: Starter ga qo'shildi (${player.name} o'rniga, pozitsiya: ${position}) [Cross-League]`
+          );
+        } else {
+          console.log(
+            `⚠️ ${team.name}: ${position} pozitsiyasida almashtiruvchi o'yinchi topilmadi (${player.name} o'rniga) [Cross-League]`
+          );
+        }
+      }
+    }
+
+    // Cross-league o'yinlarda winrate yangilanmaydi, lekin agar o'yinchi starter: false bo'lsa va maydonga tushgan bo'lsa, starter: true qilish
+    const playerPlayed = playerGoals > 0 || playerAssists > 0 || hasInjury;
+    if (playerPlayed && !player.starter && !wasAddedInModal) {
+      // Boshqa bir starter o'yinchini starter: false qilish (11 ta starter saqlash uchun)
+      const currentStarters = team.tp.filter(
+        (p) => p.starter === true && p.PlayerID !== player.PlayerID
+      );
+      if (currentStarters.length >= 11) {
+        // Birinchi topilgan starter o'yinchini olib tashlash
+        const playerToRemove = currentStarters[0];
+        playerToRemove.starter = false;
+        console.log(
+          `🔄 ${team.name} - ${playerToRemove.name}: Starter dan olib tashlandi (${player.name} o'rniga) [Cross-League]`
+        );
+      }
+      player.starter = true;
+      console.log(
+        `⭐ ${team.name} - ${player.name}: Starter ga qo'shildi (maydonga tushdi) [Cross-League]`
+      );
     }
   });
 }
@@ -623,9 +775,20 @@ function updatePlayerWinrate(
   matchData,
   teamType,
   teamResult,
-  goalDifference
+  goalDifference,
+  wasStarterAtStart = false,
+  wasAddedInModal = false,
+  wasRemovedInModal = false
 ) {
   if (!player || !player.position) return;
+
+  // Winrate faqat quyidagi holatlarda yangilanadi:
+  // 1. O'yin boshida starter: true bo'lgan va modalda zamena qilinmagan (removed) o'yinchilar
+  // 2. Modalda zamena qilingan (added) o'yinchilar (reserve -> starter)
+  // Zamena qilingan (removed) o'yinchilar uchun winrate yozilmaydi
+  if (!((wasStarterAtStart && !wasRemovedInModal) || wasAddedInModal)) {
+    return;
+  }
 
   // Boshlang'ich winrate (0 dan pastga tushmaydi)
   let currentWinrate = player.winrate || 0;
@@ -733,7 +896,40 @@ function updatePlayersStatsInTeam(team, matchData, teamType) {
     else if (awayGoals < homeGoals) teamResult = "loss";
   }
 
+  // Modalda zamena qilingan o'yinchilarni olish
+  const starterSubstitutionsAdded =
+    teamType === "home"
+      ? matchData.homeStarterSubstitutionsAdded || []
+      : matchData.awayStarterSubstitutionsAdded || [];
+  const starterSubstitutionsRemoved =
+    teamType === "home"
+      ? matchData.homeStarterSubstitutionsRemoved || []
+      : matchData.awayStarterSubstitutionsRemoved || [];
+
   team.tp.forEach((player) => {
+    // O'yin boshida starter holatini saqlash (winrate update uchun)
+    const wasStarterAtStart = player.starter === true;
+
+    // Modalda zamena qilingan o'yinchilarni tekshirish (o'yin boshidagi holatni saqlashdan oldin)
+    const wasAddedInModal = starterSubstitutionsAdded.includes(player.PlayerID); // Reserve -> Starter (winrate yoziladi)
+    const wasRemovedInModal = starterSubstitutionsRemoved.includes(
+      player.PlayerID
+    ); // Starter -> Reserve (winrate yozilmaydi)
+
+    // Update jarayonida starter holatini yangilash (modalda qilingan zamenalar asosida)
+    // Bu qism o'yin boshidagi holatni saqlashdan keyin, lekin winrate hisoblashdan oldin bo'lishi kerak
+    if (wasAddedInModal) {
+      player.starter = true;
+      console.log(
+        `⭐ ${team.name} - ${player.name}: Modalda zamena qilingan (reserve -> starter)`
+      );
+    } else if (wasRemovedInModal) {
+      player.starter = false;
+      console.log(
+        `🔄 ${team.name} - ${player.name}: Modalda zamena qilingan (starter -> reserve)`
+      );
+    }
+
     // Gollar
     const playerGoals = goalScorers.filter(
       (g) => g.playerID === player.PlayerID
@@ -765,6 +961,10 @@ function updatePlayersStatsInTeam(team, matchData, teamType) {
         console.log(
           `⚠️ ${team.name} - ${player.name}: Ketma-ket 2 ta sariq kartochka - nextMatch: false`
         );
+        // Agar starter bo'lsa, reserve ga o'tkazish va o'rniga yangi starter qo'yish
+        if (player.starter) {
+          replaceStarterPlayer(team, player, teamResult);
+        }
       }
     }
 
@@ -777,23 +977,99 @@ function updatePlayersStatsInTeam(team, matchData, teamType) {
       console.log(
         `🔴 ${team.name} - ${player.name}: Qizil kartochka - nextMatch: false`
       );
+      // Agar starter bo'lsa, reserve ga o'tkazish va o'rniga yangi starter qo'yish
+      if (player.starter) {
+        replaceStarterPlayer(team, player, teamResult);
+      }
     }
 
     // Jarohat
     const hasInjury = injuries.some((i) => i.playerID === player.PlayerID);
     if (hasInjury) {
       player.injury = true;
+      player.nextMatch = false; // Jarohat olgan o'yinchi keyingi o'yinda maydonga tushmaydi
+      console.log(
+        `🏥 ${team.name} - ${player.name}: Jarohat - nextMatch: false`
+      );
+      // Agar starter bo'lsa, reserve ga o'tkazish va o'rniga yangi starter qo'yish
+      if (player.starter) {
+        replaceStarterPlayer(team, player, teamResult);
+      }
     }
 
-    // Player winrate yangilash
+    // Player winrate yangilash (faqat o'yin boshida starter: true bo'lgan yoki modalda zamena qilingan o'yinchilar uchun)
     updatePlayerWinrate(
       player,
       matchData,
       teamType,
       teamResult,
-      Math.abs(goalDifference)
+      Math.abs(goalDifference),
+      wasStarterAtStart,
+      wasAddedInModal,
+      wasRemovedInModal
     );
   });
+}
+
+// Starter o'yinchini reserve ga o'tkazish va o'rniga yangi starter qo'yish
+function replaceStarterPlayer(team, removedPlayer, matchResult) {
+  if (!removedPlayer || !removedPlayer.starter) {
+    return null; // Agar o'yinchi starter bo'lmasa, hech narsa qilmaymiz
+  }
+
+  // Starter o'yinchini reserve ga o'tkazish
+  removedPlayer.starter = false;
+  console.log(
+    `🔄 ${team.name} - ${removedPlayer.name}: Starter dan olib tashlandi (nextMatch: false)`
+  );
+
+  // Winrate ayirish (o'yinda qatnashmaganligi uchun)
+  if (removedPlayer.winrate !== undefined && matchResult) {
+    if (!removedPlayer.winrate) {
+      removedPlayer.winrate = 50; // Default 50%
+    }
+
+    // O'yinda qatnashmaganligi uchun winrate ayirish
+    if (matchResult === "win") {
+      removedPlayer.winrate = Math.max(0, removedPlayer.winrate - 1); // -1
+    } else if (matchResult === "loss") {
+      removedPlayer.winrate = Math.min(100, removedPlayer.winrate + 1); // +1 (mag'lubiyatdan qutulgan)
+    } else if (matchResult === "draw") {
+      removedPlayer.winrate = Math.min(
+        100,
+        Math.max(0, removedPlayer.winrate - 0.5)
+      ); // -0.5
+    }
+
+    console.log(
+      `📉 ${team.name} - ${
+        removedPlayer.name
+      }: Winrate ayirildi (qatnashmadi) -> ${removedPlayer.winrate.toFixed(1)}%`
+    );
+  }
+
+  // O'rniga yangi starter qo'yish (pozitsiyasiga mos)
+  const position = removedPlayer.position;
+  const replacementPlayer = team.tp.find(
+    (p) =>
+      p.PlayerID !== removedPlayer.PlayerID &&
+      p.position === position &&
+      p.nextMatch === true &&
+      p.starter === false
+  );
+
+  if (replacementPlayer) {
+    replacementPlayer.starter = true;
+    console.log(
+      `⭐ ${team.name} - ${replacementPlayer.name}: Starter ga qo'shildi (${removedPlayer.name} o'rniga, pozitsiya: ${position})`
+    );
+    return replacementPlayer;
+  } else {
+    console.log(
+      `⚠️ ${team.name}: ${position} pozitsiyasida almashtiruvchi o'yinchi topilmadi (${removedPlayer.name} o'rniga)`
+    );
+    return null;
+  }
 }
 
 // Ketma-ket 2 ta sariq kartochka tekshiruvi
