@@ -43,6 +43,64 @@ function clearUserFromStorage() {
   }
 }
 
+// ================= SCROLL POSITION SAVE & RESTORE =================
+// Scroll position ni saqlash
+function saveScrollPosition() {
+  try {
+    const scrollPosition =
+      window.scrollY ||
+      window.pageYOffset ||
+      document.documentElement.scrollTop;
+    sessionStorage.setItem("scrollPosition", scrollPosition.toString());
+  } catch (error) {
+    console.error("Scroll position saqlashda xatolik:", error);
+  }
+}
+
+// Scroll position ni restore qilish
+function restoreScrollPosition() {
+  try {
+    const savedScrollPosition = sessionStorage.getItem("scrollPosition");
+    if (savedScrollPosition !== null) {
+      const scrollPosition = parseInt(savedScrollPosition, 10);
+
+      // Content yuklanguncha bir necha marta urinish
+      let attempts = 0;
+      const maxAttempts = 10; // 10 marta urinish (1 soniya)
+
+      const tryRestore = () => {
+        attempts++;
+        const documentHeight = Math.max(
+          document.body.scrollHeight,
+          document.body.offsetHeight,
+          document.documentElement.clientHeight,
+          document.documentElement.scrollHeight,
+          document.documentElement.offsetHeight
+        );
+
+        // Agar document yaxshi yuklangan bo'lsa yoki maxAttempts ga yetgan bo'lsa
+        if (documentHeight > 500 || attempts >= maxAttempts) {
+          window.scrollTo({
+            top: scrollPosition,
+            behavior: "auto", // Instant scroll, smooth emas
+          });
+
+          // Scroll position ni o'chirish (bir marta restore qilingandan keyin)
+          sessionStorage.removeItem("scrollPosition");
+        } else {
+          // 100ms dan keyin yana urinish
+          setTimeout(tryRestore, 100);
+        }
+      };
+
+      // Birinchi urinish - DOM yuklangandan keyin
+      setTimeout(tryRestore, 100);
+    }
+  } catch (error) {
+    console.error("Scroll position restore qilishda xatolik:", error);
+  }
+}
+
 // Telegram Web App orqali foydalanuvchi ma'lumotlarini olish
 async function initializeTelegramUser() {
   try {
@@ -132,6 +190,34 @@ if (document.readyState === "loading") {
 } else {
   initializeUser();
 }
+
+// ================= SCROLL POSITION SAVE & RESTORE =================
+// Scroll position ni saqlash (sahifa yopilishidan oldin yoki reload qilinganda)
+window.addEventListener("beforeunload", saveScrollPosition);
+window.addEventListener("unload", saveScrollPosition);
+
+// Scroll position ni restore qilish (sahifa yuklangandan keyin)
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    // Kichik kechikish bilan restore qilish (barcha content yuklangandan keyin)
+    setTimeout(restoreScrollPosition, 200);
+  });
+} else {
+  // Agar DOM allaqachon yuklangan bo'lsa
+  setTimeout(restoreScrollPosition, 200);
+}
+
+// Scroll event listener - scroll position ni doimiy ravishda yangilash
+let scrollTimeout;
+window.addEventListener(
+  "scroll",
+  () => {
+    // Throttle - har 100ms da bir marta saqlash
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(saveScrollPosition, 100);
+  },
+  { passive: true }
+);
 
 // ================= FETCH LEAGUES =================
 // ================= FETCH LEAGUES =================
