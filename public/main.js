@@ -239,7 +239,12 @@ function showSuccessMessage(message) {
   const successDiv = document.createElement("div");
   successDiv.id = "successMessage";
   successDiv.className = "success-message";
-  successDiv.textContent = message;
+  // Ko'p qatorli xabarlarni qo'llab-quvvatlash
+  successDiv.innerHTML = message
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line)
+    .join("<br>");
 
   // Container ni topish va xabarni qo'shish
   const container = document.querySelector(".container");
@@ -620,7 +625,6 @@ function addMatchToList() {
     matches.push(match);
     renderMatchItem(match);
     // Tester modalga ham yuklash
-    updateTesterModal();
     // Muvaffaqiyatli xabar ko'rsatish
     showSuccessMessage(
       `✅ Match qo'shildi: ${selectedHomeTeam.name} vs ${selectedAwayTeam.name}`
@@ -771,7 +775,6 @@ function renderMatchItem(match) {
     matches = matches.filter((m) => m !== match);
     div.remove();
     // Tester modalni yangilash
-    updateTesterModal();
   });
 
   // Toggle stats visibility
@@ -8736,160 +8739,80 @@ function closeExactScoreModalFunc() {
   }
 }
 
-// ================= TESTER MODAL =================
-// Tester modalni ochish
-function openTesterModal() {
-  const modal = document.getElementById("testerModal");
-  if (!modal) {
-    console.error("Tester modal topilmadi");
-    return;
-  }
+// ================= EXPRESS SEARCH BY MOST LIKELY GOALS =================
+// ================= EXPRESS SEARCH BY MOST LIKELY GOALS =================
+// Eski tester modal funksiyalari olib tashlandi - endi searchExpressByMostLikelyGoals ishlatiladi
 
-  // Agar matchlar bo'lmasa, custom message ko'rsatish
+// ================= EXPRESS SEARCH BY MOST LIKELY GOALS =================
+// TesterBtn orqali selectlardan olingan gollarni expresslardan qidirish
+function searchExpressByMostLikelyGoals() {
+  // Matchlar bo'lmasa, xabar ko'rsatish
   if (matches.length === 0) {
     showErrorMessage("⚠️ Iltimos, avval matchlarni tanlang!");
     return;
   }
 
-  // Modalni ko'rsatish
-  modal.style.display = "block";
-
-  // Matchlarni yuklash
-  loadMatchesToTester();
-}
-
-// Tester modalga matchlarni yuklash
-function loadMatchesToTester() {
-  const container = document.getElementById("testerMatchesContainer");
-  if (!container) {
-    console.error("Tester matches container topilmadi");
+  // Expresslar generatsiya qilinmagan bo'lsa, xabar ko'rsatish
+  if (!window.allCouponsData || window.allCouponsData.length === 0) {
+    showErrorMessage(
+      "⚠️ Hech qanday express generatsiya qilinmagan. Iltimos, avval Generator tugmasini bosing!"
+    );
     return;
   }
 
-  // Container ni tozalash
-  container.innerHTML = "";
+  // Har bir match uchun selectlardan gollarni olish
+  const selectedScores = [];
+  const matchItems = document.querySelectorAll(".match-item");
 
-  // Har bir match uchun input yaratish
-  matches.forEach((match, index) => {
-    const matchDiv = document.createElement("div");
-    matchDiv.className = "tester-match-item";
-
-    matchDiv.innerHTML = `
-      <div class="tester-match-teams">
-        <div class="tester-team tester-home-team">
-          <img src="${match.homeLogo}" class="tester-team-logo" alt="${match.home}">
-          <span class="tester-team-name">${match.home}</span>
-        </div>
-        <div class="tester-score-inputs">
-          <input 
-            type="number" 
-            min="0" 
-            max="20" 
-            value="0" 
-            class="tester-home-score" 
-            data-match-index="${index}"
-          >
-          <span class="tester-score-separator">-</span>
-          <input 
-            type="number" 
-            min="0" 
-            max="20" 
-            value="0" 
-            class="tester-away-score" 
-            data-match-index="${index}"
-          >
-        </div>
-        <div class="tester-team tester-away-team">
-          <img src="${match.awayLogo}" class="tester-team-logo" alt="${match.away}">
-          <span class="tester-team-name">${match.away}</span>
-        </div>
-      </div>
-    `;
-
-    container.appendChild(matchDiv);
-  });
-}
-
-// Tester modalni yangilash (agar ochiq bo'lsa)
-function updateTesterModal() {
-  const modal = document.getElementById("testerModal");
-  if (modal && modal.style.display === "block") {
-    // Agar modal ochiq bo'lsa, matchlarni yangilash
-    loadMatchesToTester();
-  }
-}
-
-// Tester modalda qidiruv qilish
-function searchTesterExpress() {
-  const resultDiv = document.getElementById("testerResult");
-  if (!resultDiv) {
-    console.error("Tester result div topilmadi");
+  if (matchItems.length !== matches.length) {
+    showErrorMessage("⚠️ Matchlar ro'yxati bilan UI mos kelmayapti!");
     return;
   }
 
-  // Kiritilgan hisoblarni olish
-  const enteredScores = [];
-  let allScoresEntered = true;
+  for (let index = 0; index < matchItems.length; index++) {
+    const matchItem = matchItems[index];
+    const homeGoalsSelect = matchItem.querySelector(".homeGoalsSelect");
+    const awayGoalsSelect = matchItem.querySelector(".awayGoalsSelect");
 
-  matches.forEach((match, index) => {
-    const homeInput = document.querySelector(
-      `.tester-home-score[data-match-index="${index}"]`
-    );
-    const awayInput = document.querySelector(
-      `.tester-away-score[data-match-index="${index}"]`
-    );
-
-    if (!homeInput || !awayInput) {
-      allScoresEntered = false;
+    if (!homeGoalsSelect || !awayGoalsSelect) {
+      showErrorMessage(
+        `⚠️ Match ${index + 1} uchun select elementlari topilmadi!`
+      );
       return;
     }
 
-    const homeScore = parseInt(homeInput.value) || 0;
-    const awayScore = parseInt(awayInput.value) || 0;
+    const homeScore = parseInt(homeGoalsSelect.value) || 0;
+    const awayScore = parseInt(awayGoalsSelect.value) || 0;
 
-    enteredScores.push({
+    selectedScores.push({
       home: homeScore,
       away: awayScore,
       matchIndex: index,
+      match: matches[index],
     });
-  });
+  }
 
-  if (!allScoresEntered) {
-    resultDiv.style.display = "block";
-    resultDiv.style.background = "#ffebee";
-    resultDiv.style.color = "#c62828";
-    resultDiv.style.border = "1px solid #c62828";
-    resultDiv.innerHTML = "❌ Xatolik: Barcha hisoblarni kiriting!";
+  if (selectedScores.length === 0 || selectedScores.length !== matches.length) {
+    showErrorMessage("⚠️ Gollarni olishda xatolik yuz berdi!");
     return;
   }
 
-  // Render qilingan expresslarni tekshirish
-  if (!window.allCouponsData || window.allCouponsData.length === 0) {
-    resultDiv.style.display = "block";
-    resultDiv.style.background = "#fff3cd";
-    resultDiv.style.color = "#856404";
-    resultDiv.style.border = "1px solid #ffc107";
-    resultDiv.innerHTML =
-      "⚠️ Hech qanday express generatsiya qilinmagan. Iltimos, avval Generator tugmasini bosing!";
-    return;
-  }
-
-  // Har bir expressni tekshirish
+  // Expresslardan qidirish
   let foundExpress = null;
 
   for (let i = 0; i < window.allCouponsData.length; i++) {
     const { coupon, index: expressNumber } = window.allCouponsData[i];
 
     // Agar coupon uzunligi matchlar soniga mos kelmasa, o'tkazib yuborish
-    if (coupon.length !== enteredScores.length) {
+    if (coupon.length !== selectedScores.length) {
       continue;
     }
 
     let isMatch = true;
 
     // Har bir match uchun tekshirish
-    for (let j = 0; j < enteredScores.length; j++) {
-      const enteredScore = enteredScores[j];
+    for (let j = 0; j < selectedScores.length; j++) {
+      const score = selectedScores[j];
       const couponMatch = coupon[j];
 
       if (!couponMatch) {
@@ -8920,8 +8843,8 @@ function searchTesterExpress() {
       if (
         couponHome === null ||
         couponAway === null ||
-        couponHome !== enteredScore.home ||
-        couponAway !== enteredScore.away
+        couponHome !== score.home ||
+        couponAway !== score.away
       ) {
         isMatch = false;
         break;
@@ -8935,35 +8858,19 @@ function searchTesterExpress() {
   }
 
   // Natijani ko'rsatish
-  resultDiv.style.display = "block";
-  resultDiv.className = "tester-result";
-
   if (foundExpress) {
-    resultDiv.classList.add("tester-result-success");
-    resultDiv.innerHTML = `
-      <div class="tester-result-header">
-        <span class="tester-result-icon">✅</span>
-        <h3>Moslik topildi!</h3>
-      </div>
-      <div class="tester-result-content">
-        <div class="tester-express-number">
-          <strong>Express raqami: <span class="highlight">${foundExpress}</span></strong>
-        </div>
-        <div class="tester-scores-list">
-          <strong>Kiritilgan hisoblar:</strong>
-          <ul>
-            ${enteredScores
-              .map(
-                (score, idx) =>
-                  `<li>${matches[idx].home} <strong>${score.home}-${score.away}</strong> ${matches[idx].away}</li>`
-              )
-              .join("")}
-          </ul>
-        </div>
-      </div>
-    `;
+    const scoresText = selectedScores
+      .map(
+        (score) =>
+          `${score.match.home} ${score.home}-${score.away} ${score.match.away}`
+      )
+      .join(", ");
 
-    // Express elementini highlight qilish
+    showSuccessMessage(
+      `✅ Moslik topildi! Express ${foundExpress}\nTanlangan hisoblar: ${scoresText}`
+    );
+
+    // Express elementini check qilish va highlight qilish
     const allCoupons = document.querySelectorAll(".coupon");
     allCoupons.forEach((couponEl) => {
       const header = couponEl.querySelector(".coupon-header h3");
@@ -8971,110 +8878,68 @@ function searchTesterExpress() {
         // Scroll qilish
         couponEl.scrollIntoView({ behavior: "smooth", block: "center" });
 
-        // Highlight qilish
+        // Checkboxni topish va check qilish
+        const checkbox = couponEl.querySelector(".coupon-select-checkbox");
+        if (checkbox && !checkbox.checked) {
+          // Checkboxni check qilish
+          checkbox.checked = true;
+
+          // Change event ni trigger qilish
+          // setupCouponSelectionListeners bu eventni eshitadi va:
+          // - coupon-selected class qo'shadi
+          // - saveSelectedCoupon ni chaqiradi
+          const changeEvent = new Event("change", { bubbles: true });
+          checkbox.dispatchEvent(changeEvent);
+        } else if (checkbox && checkbox.checked) {
+          // Agar allaqachon checked bo'lsa, faqat class qo'shish
+          couponEl.classList.add("coupon-selected");
+        }
+
+        // Highlight animatsiyasi (vaqtinchalik)
         const originalBoxShadow = couponEl.style.boxShadow;
         const originalBorder = couponEl.style.border;
 
-        couponEl.style.boxShadow = "0 0 20px rgba(40, 167, 69, 0.5)";
-        couponEl.style.border = "3px solid #28a745";
-        couponEl.style.transition = "all 0.3s ease";
+        couponEl.style.boxShadow = "0 0 30px rgba(76, 175, 80, 0.6)";
+        couponEl.style.border = "3px solid #4caf50";
+        couponEl.style.transition = "all 0.4s ease";
 
-        // 3 soniyadan so'ng highlight olib tashlash
+        // 2 soniyadan so'ng highlight animatsiyasini olib tashlash (lekin check holati qoladi)
         setTimeout(() => {
-          couponEl.style.boxShadow = originalBoxShadow;
-          couponEl.style.border = originalBorder;
-        }, 3000);
+          couponEl.style.boxShadow = "";
+          couponEl.style.border = "";
+        }, 2000);
 
-        return; // Topilganidan keyin to'xtash
+        return;
       }
     });
-
-    // Modalni yopish (2 soniyadan so'ng)
-    setTimeout(() => {
-      const modal = document.getElementById("testerModal");
-      if (modal) {
-        modal.style.display = "none";
-      }
-    }, 2000);
   } else {
-    resultDiv.classList.add("tester-result-warning");
-    resultDiv.innerHTML = `
-      <div class="tester-result-header">
-        <span class="tester-result-icon">⚠️</span>
-        <h3>Moslik topilmadi</h3>
-      </div>
-      <div class="tester-result-content">
-        <div class="tester-scores-list">
-          <strong>Kiritilgan hisoblar:</strong>
-          <ul>
-            ${enteredScores
-              .map(
-                (score, idx) =>
-                  `<li>${matches[idx].home} <strong>${score.home}-${score.away}</strong> ${matches[idx].away}</li>`
-              )
-              .join("")}
-          </ul>
-        </div>
-        <p style="margin-top: 10px; color: #666; font-size: 14px;">
-          Yaratilgan kombinatsiyalar ichida mavjud emas moslik. Iltimos, boshqa hisoblarni kiriting yoki expresslarni qayta generatsiya qiling.
-        </p>
-      </div>
-    `;
+    const scoresText = selectedScores
+      .map(
+        (score) =>
+          `${score.match.home} ${score.home}-${score.away} ${score.match.away}`
+      )
+      .join(", ");
+
+    showErrorMessage(
+      `⚠️ Moslik topilmadi!\nTanlangan hisoblar: ${scoresText}\nIltimos, boshqa hisoblarni kiriting yoki expresslarni qayta generatsiya qiling.`
+    );
   }
 }
 
-// Tester modalni yopish
-function closeTesterModal() {
-  const modal = document.getElementById("testerModal");
-  if (modal) {
-    modal.style.display = "none";
-  }
-  const resultDiv = document.getElementById("testerResult");
-  if (resultDiv) {
-    resultDiv.style.display = "none";
-    resultDiv.innerHTML = "";
-  }
-}
-
-// Tester modal event listeners
-function initializeTesterModal() {
+// Tester button event listener
+function initializeTesterButton() {
   const testerBtn = document.getElementById("testerBtn");
-  const closeTesterModalBtn = document.getElementById("closeTesterModal");
-  const cancelTesterBtn = document.getElementById("cancelTesterBtn");
-  const searchTesterBtn = document.getElementById("searchTesterBtn");
-  const testerModal = document.getElementById("testerModal");
 
   if (testerBtn) {
-    testerBtn.addEventListener("click", openTesterModal);
-  }
-
-  if (closeTesterModalBtn) {
-    closeTesterModalBtn.addEventListener("click", closeTesterModal);
-  }
-
-  if (cancelTesterBtn) {
-    cancelTesterBtn.addEventListener("click", closeTesterModal);
-  }
-
-  if (searchTesterBtn) {
-    searchTesterBtn.addEventListener("click", searchTesterExpress);
-  }
-
-  // Modal tashqarisiga bosilganda yopish
-  if (testerModal) {
-    testerModal.addEventListener("click", (e) => {
-      if (e.target === testerModal) {
-        closeTesterModal();
-      }
-    });
+    testerBtn.addEventListener("click", searchExpressByMostLikelyGoals);
   }
 }
 
-// Initialize tester modal when DOM is ready
+// Initialize tester button when DOM is ready
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initializeTesterModal);
+  document.addEventListener("DOMContentLoaded", initializeTesterButton);
 } else {
-  initializeTesterModal();
+  initializeTesterButton();
 }
 
 // ================= TESTER BUTTON ANIMATION =================
