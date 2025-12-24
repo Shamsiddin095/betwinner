@@ -259,6 +259,39 @@ function showSuccessMessage(message) {
   }
 }
 
+// ================= ERROR MESSAGE =================
+function showErrorMessage(message) {
+  // Eski error xabarlarni olib tashlash
+  const existingMessage = document.getElementById("errorMessage");
+  if (existingMessage) {
+    existingMessage.remove();
+  }
+
+  // Yangi error xabar yaratish
+  const errorDiv = document.createElement("div");
+  errorDiv.id = "errorMessage";
+  errorDiv.className = "error-message";
+  errorDiv.textContent = message;
+
+  // Container ni topish va xabarni qo'shish
+  const container = document.querySelector(".container");
+  if (container) {
+    container.insertBefore(errorDiv, container.firstChild);
+
+    // 4 soniyadan so'ng xabarni yashirish
+    setTimeout(() => {
+      errorDiv.style.opacity = "0";
+      errorDiv.style.transform = "translateX(-50%) translateY(-100px)";
+      errorDiv.style.transition = "all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)";
+      setTimeout(() => {
+        if (errorDiv.parentNode) {
+          errorDiv.parentNode.removeChild(errorDiv);
+        }
+      }, 400);
+    }, 4000);
+  }
+}
+
 // ================= LOAD LEAGUES =================
 // Loading spinner ni ko'rsatish
 const loadingSpinner = document.getElementById("loadingSpinner");
@@ -303,7 +336,7 @@ loadTeams()
       customSelectContainer.style.display = "flex";
     }
 
-    alert("Failed to load league data");
+    showErrorMessage("❌ Liga ma'lumotlarini yuklashda xatolik yuz berdi!");
   });
 
 // ================= CALCULATE TEAM TABLE STATS =================
@@ -526,16 +559,41 @@ function updateDropdownOptions() {
 function addMatchToList() {
   console.log("addMatchToList chaqirildi");
 
+  // Xatolikni to'g'ri boshqarish: Jamolarni tanlashni tekshirish
   if (!selectedHomeTeam || !selectedAwayTeam) {
-    alert("Jamolarni tanlang!");
+    showErrorMessage("⚠️ Iltimos, uy va mehmon jamoalarini tanlang!");
     return;
   }
 
+  // Xatolikni to'g'ri boshqarish: Bir xil jamoa tanlashni tekshirish
   if (selectedHomeTeam.name === selectedAwayTeam.name) {
-    alert("Uy va mehmon jamoasi bir xil bo'lishi mumkin emas.");
+    showErrorMessage("⚠️ Uy va mehmon jamoasi bir xil bo'lishi mumkin emas!");
     return;
   }
 
+  // Xatolikni to'g'ri boshqarish: Takrorlanishni tekshirish
+  const matchKey = `${selectedHomeTeam.name}-${selectedAwayTeam.name}`;
+  const reverseMatchKey = `${selectedAwayTeam.name}-${selectedHomeTeam.name}`;
+
+  const isDuplicate = matches.some((existingMatch) => {
+    const existingKey = `${existingMatch.home}-${existingMatch.away}`;
+    const existingReverseKey = `${existingMatch.away}-${existingMatch.home}`;
+    return (
+      existingKey === matchKey ||
+      existingKey === reverseMatchKey ||
+      existingReverseKey === matchKey ||
+      existingReverseKey === reverseMatchKey
+    );
+  });
+
+  if (isDuplicate) {
+    showErrorMessage(
+      `⚠️ Bu match allaqachon qo'shilgan! (${selectedHomeTeam.name} vs ${selectedAwayTeam.name})`
+    );
+    return;
+  }
+
+  // Match yaratish
   const match = {
     home: selectedHomeTeam.name,
     away: selectedAwayTeam.name,
@@ -556,10 +614,23 @@ function addMatchToList() {
   };
 
   console.log("Match ma'lumotlari:", match); // Match ma'lumotlarini konsolga chiqarish
-  matches.push(match);
-  renderMatchItem(match);
-  // Tester modalga ham yuklash
-  updateTesterModal();
+
+  // Match qo'shish
+  try {
+    matches.push(match);
+    renderMatchItem(match);
+    // Tester modalga ham yuklash
+    updateTesterModal();
+    // Muvaffaqiyatli xabar ko'rsatish
+    showSuccessMessage(
+      `✅ Match qo'shildi: ${selectedHomeTeam.name} vs ${selectedAwayTeam.name}`
+    );
+  } catch (error) {
+    console.error("Match qo'shishda xatolik:", error);
+    showErrorMessage(
+      "❌ Match qo'shishda xatolik yuz berdi. Iltimos, qayta urinib ko'ring."
+    );
+  }
 }
 
 // ================= CALCULATE MOST LIKELY GOALS =================
@@ -2458,8 +2529,8 @@ async function generateCoupons() {
     // Filter out empty arrays
     const validScores = allScores.filter((scores) => scores.length > 0);
     if (validScores.length === 0) {
-      alert(
-        "Hech qanday hisoblar yaratib bo'lmadi. Iltimos, statistikani tekshiring."
+      showErrorMessage(
+        "⚠️ Hech qanday hisoblar yaratib bo'lmadi. Iltimos, statistikani tekshiring."
       );
       return;
     }
@@ -2859,8 +2930,8 @@ async function generateCoupons() {
     await new Promise((resolve) => setTimeout(resolve, 300));
   } catch (error) {
     console.error("Kupon generatsiya qilishda xatolik:", error);
-    alert(
-      "Kupon generatsiya qilishda xatolik yuz berdi. Qaytadan urinib ko'ring."
+    showErrorMessage(
+      "❌ Kupon generatsiya qilishda xatolik yuz berdi. Qaytadan urinib ko'ring."
     );
   } finally {
     // Loading effect ni olib tashlash
@@ -5212,7 +5283,7 @@ function setupSaveCouponsButton() {
 // Barcha tanlangan kuponlarni saqlash
 async function saveAllSelectedCoupons() {
   if (selectedCoupons.length === 0) {
-    alert("Iltimos, saqlash uchun kamida bitta kupon tanlang!");
+    showErrorMessage("⚠️ Iltimos, saqlash uchun kamida bitta kupon tanlang!");
     return;
   }
 
@@ -5247,8 +5318,8 @@ async function saveAllSelectedCoupons() {
               }
             } catch (parseError) {
               console.error("JSON parsing xatolik:", parseError);
-              alert(
-                "Serverdan noto'g'ri javob keldi. Iltimos, qaytadan urinib ko'ring."
+              showErrorMessage(
+                "❌ Serverdan noto'g'ri javob keldi. Iltimos, qaytadan urinib ko'ring."
               );
               return;
             }
@@ -5265,8 +5336,8 @@ async function saveAllSelectedCoupons() {
                 currentUser
               );
             } else {
-              alert(
-                "Serverdan noto'g'ri ma'lumot keldi. Iltimos, qaytadan urinib ko'ring."
+              showErrorMessage(
+                "❌ Serverdan noto'g'ri ma'lumot keldi. Iltimos, qaytadan urinib ko'ring."
               );
               return;
             }
@@ -5282,7 +5353,7 @@ async function saveAllSelectedCoupons() {
               console.error("Error response parsing xatolik:", parseError);
               errorMessage = `Server xatolik: ${registerResponse.status} ${registerResponse.statusText}`;
             }
-            alert(`Ro'yxatdan o'tishda xatolik: ${errorMessage}`);
+            showErrorMessage(`❌ Ro'yxatdan o'tishda xatolik: ${errorMessage}`);
             return;
           }
         } else {
@@ -5416,12 +5487,14 @@ async function saveAllSelectedCoupons() {
       );
     }
     if (errorCount > 0) {
-      alert(`${errorCount} ta kupon saqlashda xatolik yuz berdi.`);
+      showErrorMessage(
+        `⚠️ ${errorCount} ta kupon saqlashda xatolik yuz berdi.`
+      );
     }
   } catch (error) {
     console.error("Kuponlarni saqlashda xatolik:", error);
-    alert(
-      "Kuponlarni saqlashda xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring."
+    showErrorMessage(
+      "❌ Kuponlarni saqlashda xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring."
     );
 
     const saveBtn = document.getElementById("saveSelectedCouponsBtn");
@@ -5510,7 +5583,7 @@ async function showRegistrationModal() {
       const username = document.getElementById("usernameInput")?.value.trim();
 
       if (!chatId) {
-        alert("Chat ID kiritish majburiy!");
+        showErrorMessage("⚠️ Chat ID kiritish majburiy!");
         return;
       }
 
@@ -5539,8 +5612,8 @@ async function showRegistrationModal() {
             }
           } catch (parseError) {
             console.error("JSON parsing xatolik:", parseError);
-            alert(
-              "Serverdan noto'g'ri javob keldi. Iltimos, qaytadan urinib ko'ring."
+            showErrorMessage(
+              "❌ Serverdan noto'g'ri javob keldi. Iltimos, qaytadan urinib ko'ring."
             );
             return;
           }
@@ -5559,8 +5632,8 @@ async function showRegistrationModal() {
             showSuccessMessage("Muvaffaqiyatli ro'yxatdan o'tdingiz!");
             resolve(true);
           } else {
-            alert(
-              "Serverdan noto'g'ri ma'lumot keldi. Iltimos, qaytadan urinib ko'ring."
+            showErrorMessage(
+              "❌ Serverdan noto'g'ri ma'lumot keldi. Iltimos, qaytadan urinib ko'ring."
             );
           }
         } else {
@@ -5589,12 +5662,12 @@ async function showRegistrationModal() {
             console.error("Error response parsing xatolik:", parseError);
             errorMessage = `Server xatolik: ${response.status} ${response.statusText}`;
           }
-          alert(`Ro'yxatdan o'tishda xatolik: ${errorMessage}`);
+          showErrorMessage(`❌ Ro'yxatdan o'tishda xatolik: ${errorMessage}`);
         }
       } catch (error) {
         console.error("Ro'yxatdan o'tishda xatolik:", error);
-        alert(
-          `Ro'yxatdan o'tishda xatolik yuz berdi: ${
+        showErrorMessage(
+          `❌ Ro'yxatdan o'tishda xatolik yuz berdi: ${
             error.message || "Noma'lum xatolik"
           }. Iltimos, qaytadan urinib ko'ring.`
         );
@@ -5677,8 +5750,8 @@ document
 
         // Sana validatsiyasi
         if (!matchDate) {
-          alert(
-            `Iltimos, ${match.home} vs ${match.away} o'yini uchun sanani kiriting.`
+          showErrorMessage(
+            `⚠️ Iltimos, ${match.home} vs ${match.away} o'yini uchun sanani kiriting.`
           );
           matchDateInput?.focus();
           return null;
@@ -5686,8 +5759,8 @@ document
 
         const datePattern = /^(\d{2})\.(\d{2})\.(\d{4})$/;
         if (!datePattern.test(matchDate)) {
-          alert(
-            `Sana formati noto'g'ri. Iltimos, ${match.home} vs ${match.away} o'yini uchun DD.MM.YYYY formatida kiriting.`
+          showErrorMessage(
+            `⚠️ Sana formati noto'g'ri. Iltimos, ${match.home} vs ${match.away} o'yini uchun DD.MM.YYYY formatida kiriting.`
           );
           matchDateInput?.focus();
           return null;
@@ -5709,8 +5782,8 @@ document
           inputDate.getMonth() !== parseInt(month) - 1 ||
           inputDate.getFullYear() !== parseInt(year)
         ) {
-          alert(
-            `Sana noto'g'ri kiritilgan. Iltimos, ${match.home} vs ${match.away} o'yini uchun to'g'ri sanani kiriting.`
+          showErrorMessage(
+            `⚠️ Sana noto'g'ri kiritilgan. Iltimos, ${match.home} vs ${match.away} o'yini uchun to'g'ri sanani kiriting.`
           );
           matchDateInput?.focus();
           return null;
@@ -5718,8 +5791,8 @@ document
 
         // Kelajakdagi sana tekshiruvi
         if (inputDate > todayDate) {
-          alert(
-            `Sana kelajakda bo'lishi mumkin emas. Iltimos, ${match.home} vs ${match.away} o'yini uchun hozirgi yoki o'tgan sanani kiriting.`
+          showErrorMessage(
+            `⚠️ Sana kelajakda bo'lishi mumkin emas. Iltimos, ${match.home} vs ${match.away} o'yini uchun hozirgi yoki o'tgan sanani kiriting.`
           );
           matchDateInput?.focus();
           return null;
@@ -5741,8 +5814,8 @@ document
           homeGoals < 0 ||
           awayGoals < 0
         ) {
-          alert(
-            "Iltimos, gol qiymatlarini to'g'ri kiriting (0 yoki undan katta)."
+          showErrorMessage(
+            "⚠️ Iltimos, gol qiymatlarini to'g'ri kiriting (0 yoki undan katta)."
           );
           return null;
         }
@@ -5951,7 +6024,7 @@ document
       .filter((match) => match !== null);
 
     if (updatedMatches.length === 0) {
-      alert("Iltimos, ma'lumotlarni to'g'ri kiriting.");
+      showErrorMessage("⚠️ Iltimos, ma'lumotlarni to'g'ri kiriting.");
       return;
     }
 
@@ -6208,8 +6281,8 @@ document
       }
 
       // Foydalanuvchiga aniq xatolik xabarini ko'rsatish
-      alert(
-        `Xatolik: ${errorMessage}\n\nIltimos, server ishlayotganini va ma'lumotlar to'g'ri ekanligini tekshiring.`
+      showErrorMessage(
+        `❌ Xatolik: ${errorMessage}\n\nIltimos, server ishlayotganini va ma'lumotlar to'g'ri ekanligini tekshiring.`
       );
 
       // Server ishlamasa ham local yangilash (ixtiyoriy)
@@ -6222,8 +6295,8 @@ document
         updatedMatches.forEach((matchData) => {
           updateLocalTeamsData(matchData);
         });
-        alert(
-          "Ma'lumotlar faqat local tarzda yangilandi (serverga ulanib bo'lmadi)!"
+        showErrorMessage(
+          "⚠️ Ma'lumotlar faqat local tarzda yangilandi (serverga ulanib bo'lmadi)!"
         );
       }
 
@@ -6301,7 +6374,7 @@ function showAdminPasswordModal() {
         ?.value.trim();
 
       if (!password) {
-        alert("Parol kiritish majburiy!");
+        showErrorMessage("⚠️ Parol kiritish majburiy!");
         return;
       }
 
@@ -6311,7 +6384,9 @@ function showAdminPasswordModal() {
         closeModal();
         resolve(true);
       } else {
-        alert("Noto'g'ri parol! Iltimos, qaytadan urinib ko'ring.");
+        showErrorMessage(
+          "❌ Noto'g'ri parol! Iltimos, qaytadan urinib ko'ring."
+        );
         document.getElementById("adminPasswordInput").value = "";
       }
     };
@@ -7874,7 +7949,7 @@ function updateTeamStats(homeTeam, awayTeam, homeGoals, awayGoals) {
 // IshodShots modalini ochish
 function openIshodShotsModal() {
   if (matches.length === 0) {
-    alert("Iltimos, avval kamida bitta match qo'shing!");
+    showErrorMessage("⚠️ Iltimos, avval kamida bitta match qo'shing!");
     const ishodShotsCheckbox = document.getElementById("ishodShotsCheckbox");
     if (ishodShotsCheckbox) {
       ishodShotsCheckbox.checked = false;
@@ -8329,49 +8404,47 @@ function generateAllOutcomesForMatch(match, stats) {
   const homeCornersAvg = calculateAverageCorners(homeTeam);
   const awayCornersAvg = calculateAverageCorners(awayTeam);
 
-  // 🏠 Home Pool outcomes
+  // 🏠 Home Pool outcomes (Uy jamoa - G'1)
   homePool.push("G'1");
-  homePool.push("1X");
-  homePool.push("uy jamoaning 0,5 goli");
-  homePool.push("Uy jamoa 1,5+ gol uradi");
-  homePool.push("Uy jamoa birinchi taymda yutadi");
-  homePool.push("Uy jamoa +0,5 handicap");
-  homePool.push("Uy jamoa +1 handicap");
-  homePool.push("Uy jamoa istalgan vaqtda gol uradi");
-  homePool.push("Uy jamoa 0,5+ gol uradi va jami gollar 2,5 dan kam");
-  homePool.push(
-    "Uy jamoa 1,5+ gol uradi va ikkala jamoa ham gol uradi (BTTS YES)"
-  );
-  homePool.push("Uy jamoa kamida 1 sariq kartochka");
-  homePool.push("Uy jamoa kamida 1 qizil kartochka");
-  homePool.push("Uy jamoa ko'proq uglovoylar");
-  homePool.push("Jami gollar 0,5+");
-  homePool.push("Jami gollar 1,5+");
-  homePool.push("Jami gollar 2,5+");
-  homePool.push("Under 2,5");
-  homePool.push("Under 3,5");
+  homePool.push("Total 0,5 K");
+  homePool.push("Total 2,5 K");
+  homePool.push("Total 2,5 O");
+  homePool.push("Total 3,5 O");
+  homePool.push("Taymlar birida G'1");
+  homePool.push("Taymlar birida X");
+  homePool.push("Ketma-ket 2 Gol HA");
+  homePool.push("Ketma-ket 2 Gol : Yo'q");
+  homePool.push("1-taym T 0,5K");
+  homePool.push("2-taym T 0,5K");
+  homePool.push("Asosiy o'yin 12");
+  homePool.push("Asosiy o'yin 1x");
+  homePool.push("1-taym 1x");
+  homePool.push("2-taym 1x");
+  homePool.push("1-taym 12");
+  homePool.push("2-taym 12");
+  homePool.push("Asosiy O'yin Penalty:Yo'q");
+  homePool.push("Dubl :Yo'q");
 
-  // 🏟 Away Pool outcomes
-  awayPool.push("Mehmon jamoa g'alabasi");
-  awayPool.push("X2");
-  awayPool.push("Mehmon jamoa 0,5+ gol uradi");
-  awayPool.push("Mehmon jamoa 1,5+ gol uradi");
-  awayPool.push("Mehmon jamoa birinchi taymda yutadi");
-  awayPool.push("Mehmon jamoa +0,5 handicap");
-  awayPool.push("Mehmon jamoa +1 handicap");
-  awayPool.push("Mehmon jamoa istalgan vaqtda gol uradi");
-  awayPool.push("Mehmon jamoa 0,5+ gol uradi va jami gollar 2,5 dan kam");
-  awayPool.push(
-    "Mehmon jamoa 1,5+ gol uradi va ikkala jamoa ham gol uradi (BTTS YES)"
-  );
-  awayPool.push("Mehmon jamoa kamida 1 sariq kartochka");
-  awayPool.push("Mehmon jamoa kamida 1 qizil kartochka");
-  awayPool.push("Mehmon jamoa ko'proq uglovoylar");
-  awayPool.push("Jami gollar 0,5+");
-  awayPool.push("Jami gollar 1,5+");
-  awayPool.push("Jami gollar 2,5+");
-  awayPool.push("Under 2,5");
-  awayPool.push("Under 3,5");
+  // 🏟 Away Pool outcomes (Mehmon jamoa - G'2)
+  awayPool.push("G'2");
+  awayPool.push("Total 0,5 K");
+  awayPool.push("Total 2,5 K");
+  awayPool.push("Total 2,5 O");
+  awayPool.push("Total 3,5 O");
+  awayPool.push("Taymlar birida G'2");
+  awayPool.push("Taymlar birida X");
+  awayPool.push("Ketma-ket 2 Gol HA");
+  awayPool.push("Ketma-ket 2 Gol : Yo'q");
+  awayPool.push("1-taym T 0,5K");
+  awayPool.push("2-taym T 0,5K");
+  awayPool.push("Asosiy o'yin 12");
+  awayPool.push("Asosiy o'yin 2x");
+  awayPool.push("1-taym 2x");
+  awayPool.push("2-taym 2x");
+  awayPool.push("1-taym 12");
+  awayPool.push("2-taym 12");
+  awayPool.push("Asosiy O'yin Penalty:Yo'q");
+  awayPool.push("Dubl :Yo'q");
 
   return { homePool, awayPool };
 }
@@ -8391,7 +8464,7 @@ function saveSelectedOutcomes() {
   }
 
   if (!hasSelection) {
-    alert("Iltimos, kamida bitta match uchun outcomes tanlang!");
+    showErrorMessage("⚠️ Iltimos, kamida bitta match uchun outcomes tanlang!");
     return;
   }
 
@@ -8414,7 +8487,7 @@ function closeIshodShotsModalFunc() {
 // Exact Score modalini ochish
 function openExactScoreModal() {
   if (matches.length === 0) {
-    alert("Iltimos, avval kamida bitta match qo'shing!");
+    showErrorMessage("⚠️ Iltimos, avval kamida bitta match qo'shing!");
     const exactScoreCheckbox = document.getElementById("exactScoreCheckbox");
     if (exactScoreCheckbox) {
       exactScoreCheckbox.checked = false;
@@ -8642,7 +8715,9 @@ function saveSelectedExactScores() {
   }
 
   if (!hasSelection) {
-    alert("Iltimos, kamida bitta match uchun exact scores tanlang!");
+    showErrorMessage(
+      "⚠️ Iltimos, kamida bitta match uchun exact scores tanlang!"
+    );
     return;
   }
 
@@ -8660,3 +8735,371 @@ function closeExactScoreModalFunc() {
     modal.style.display = "none";
   }
 }
+
+// ================= TESTER MODAL =================
+// Tester modalni ochish
+function openTesterModal() {
+  const modal = document.getElementById("testerModal");
+  if (!modal) {
+    console.error("Tester modal topilmadi");
+    return;
+  }
+
+  // Agar matchlar bo'lmasa, custom message ko'rsatish
+  if (matches.length === 0) {
+    showErrorMessage("⚠️ Iltimos, avval matchlarni tanlang!");
+    return;
+  }
+
+  // Modalni ko'rsatish
+  modal.style.display = "block";
+
+  // Matchlarni yuklash
+  loadMatchesToTester();
+}
+
+// Tester modalga matchlarni yuklash
+function loadMatchesToTester() {
+  const container = document.getElementById("testerMatchesContainer");
+  if (!container) {
+    console.error("Tester matches container topilmadi");
+    return;
+  }
+
+  // Container ni tozalash
+  container.innerHTML = "";
+
+  // Har bir match uchun input yaratish
+  matches.forEach((match, index) => {
+    const matchDiv = document.createElement("div");
+    matchDiv.className = "tester-match-item";
+
+    matchDiv.innerHTML = `
+      <div class="tester-match-teams">
+        <div class="tester-team tester-home-team">
+          <img src="${match.homeLogo}" class="tester-team-logo" alt="${match.home}">
+          <span class="tester-team-name">${match.home}</span>
+        </div>
+        <div class="tester-score-inputs">
+          <input 
+            type="number" 
+            min="0" 
+            max="20" 
+            value="0" 
+            class="tester-home-score" 
+            data-match-index="${index}"
+          >
+          <span class="tester-score-separator">-</span>
+          <input 
+            type="number" 
+            min="0" 
+            max="20" 
+            value="0" 
+            class="tester-away-score" 
+            data-match-index="${index}"
+          >
+        </div>
+        <div class="tester-team tester-away-team">
+          <img src="${match.awayLogo}" class="tester-team-logo" alt="${match.away}">
+          <span class="tester-team-name">${match.away}</span>
+        </div>
+      </div>
+    `;
+
+    container.appendChild(matchDiv);
+  });
+}
+
+// Tester modalni yangilash (agar ochiq bo'lsa)
+function updateTesterModal() {
+  const modal = document.getElementById("testerModal");
+  if (modal && modal.style.display === "block") {
+    // Agar modal ochiq bo'lsa, matchlarni yangilash
+    loadMatchesToTester();
+  }
+}
+
+// Tester modalda qidiruv qilish
+function searchTesterExpress() {
+  const resultDiv = document.getElementById("testerResult");
+  if (!resultDiv) {
+    console.error("Tester result div topilmadi");
+    return;
+  }
+
+  // Kiritilgan hisoblarni olish
+  const enteredScores = [];
+  let allScoresEntered = true;
+
+  matches.forEach((match, index) => {
+    const homeInput = document.querySelector(
+      `.tester-home-score[data-match-index="${index}"]`
+    );
+    const awayInput = document.querySelector(
+      `.tester-away-score[data-match-index="${index}"]`
+    );
+
+    if (!homeInput || !awayInput) {
+      allScoresEntered = false;
+      return;
+    }
+
+    const homeScore = parseInt(homeInput.value) || 0;
+    const awayScore = parseInt(awayInput.value) || 0;
+
+    enteredScores.push({
+      home: homeScore,
+      away: awayScore,
+      matchIndex: index,
+    });
+  });
+
+  if (!allScoresEntered) {
+    resultDiv.style.display = "block";
+    resultDiv.style.background = "#ffebee";
+    resultDiv.style.color = "#c62828";
+    resultDiv.style.border = "1px solid #c62828";
+    resultDiv.innerHTML = "❌ Xatolik: Barcha hisoblarni kiriting!";
+    return;
+  }
+
+  // Render qilingan expresslarni tekshirish
+  if (!window.allCouponsData || window.allCouponsData.length === 0) {
+    resultDiv.style.display = "block";
+    resultDiv.style.background = "#fff3cd";
+    resultDiv.style.color = "#856404";
+    resultDiv.style.border = "1px solid #ffc107";
+    resultDiv.innerHTML =
+      "⚠️ Hech qanday express generatsiya qilinmagan. Iltimos, avval Generator tugmasini bosing!";
+    return;
+  }
+
+  // Har bir expressni tekshirish
+  let foundExpress = null;
+
+  for (let i = 0; i < window.allCouponsData.length; i++) {
+    const { coupon, index: expressNumber } = window.allCouponsData[i];
+
+    // Agar coupon uzunligi matchlar soniga mos kelmasa, o'tkazib yuborish
+    if (coupon.length !== enteredScores.length) {
+      continue;
+    }
+
+    let isMatch = true;
+
+    // Har bir match uchun tekshirish
+    for (let j = 0; j < enteredScores.length; j++) {
+      const enteredScore = enteredScores[j];
+      const couponMatch = coupon[j];
+
+      if (!couponMatch) {
+        isMatch = false;
+        break;
+      }
+
+      // Pool outcome bo'lsa, tekshirishni o'tkazib yuborish
+      if (couponMatch.isPool && couponMatch.outcome) {
+        isMatch = false;
+        break;
+      }
+
+      // Exact score tekshirish
+      const couponHome =
+        couponMatch.home !== undefined
+          ? couponMatch.home
+          : couponMatch[0] !== undefined
+          ? couponMatch[0]
+          : null;
+      const couponAway =
+        couponMatch.away !== undefined
+          ? couponMatch.away
+          : couponMatch[1] !== undefined
+          ? couponMatch[1]
+          : null;
+
+      if (
+        couponHome === null ||
+        couponAway === null ||
+        couponHome !== enteredScore.home ||
+        couponAway !== enteredScore.away
+      ) {
+        isMatch = false;
+        break;
+      }
+    }
+
+    if (isMatch) {
+      foundExpress = expressNumber;
+      break;
+    }
+  }
+
+  // Natijani ko'rsatish
+  resultDiv.style.display = "block";
+  resultDiv.className = "tester-result";
+
+  if (foundExpress) {
+    resultDiv.classList.add("tester-result-success");
+    resultDiv.innerHTML = `
+      <div class="tester-result-header">
+        <span class="tester-result-icon">✅</span>
+        <h3>Moslik topildi!</h3>
+      </div>
+      <div class="tester-result-content">
+        <div class="tester-express-number">
+          <strong>Express raqami: <span class="highlight">${foundExpress}</span></strong>
+        </div>
+        <div class="tester-scores-list">
+          <strong>Kiritilgan hisoblar:</strong>
+          <ul>
+            ${enteredScores
+              .map(
+                (score, idx) =>
+                  `<li>${matches[idx].home} <strong>${score.home}-${score.away}</strong> ${matches[idx].away}</li>`
+              )
+              .join("")}
+          </ul>
+        </div>
+      </div>
+    `;
+
+    // Express elementini highlight qilish
+    const allCoupons = document.querySelectorAll(".coupon");
+    allCoupons.forEach((couponEl) => {
+      const header = couponEl.querySelector(".coupon-header h3");
+      if (header && header.textContent.trim() === `Express ${foundExpress}`) {
+        // Scroll qilish
+        couponEl.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        // Highlight qilish
+        const originalBoxShadow = couponEl.style.boxShadow;
+        const originalBorder = couponEl.style.border;
+
+        couponEl.style.boxShadow = "0 0 20px rgba(40, 167, 69, 0.5)";
+        couponEl.style.border = "3px solid #28a745";
+        couponEl.style.transition = "all 0.3s ease";
+
+        // 3 soniyadan so'ng highlight olib tashlash
+        setTimeout(() => {
+          couponEl.style.boxShadow = originalBoxShadow;
+          couponEl.style.border = originalBorder;
+        }, 3000);
+
+        return; // Topilganidan keyin to'xtash
+      }
+    });
+
+    // Modalni yopish (2 soniyadan so'ng)
+    setTimeout(() => {
+      const modal = document.getElementById("testerModal");
+      if (modal) {
+        modal.style.display = "none";
+      }
+    }, 2000);
+  } else {
+    resultDiv.classList.add("tester-result-warning");
+    resultDiv.innerHTML = `
+      <div class="tester-result-header">
+        <span class="tester-result-icon">⚠️</span>
+        <h3>Moslik topilmadi</h3>
+      </div>
+      <div class="tester-result-content">
+        <div class="tester-scores-list">
+          <strong>Kiritilgan hisoblar:</strong>
+          <ul>
+            ${enteredScores
+              .map(
+                (score, idx) =>
+                  `<li>${matches[idx].home} <strong>${score.home}-${score.away}</strong> ${matches[idx].away}</li>`
+              )
+              .join("")}
+          </ul>
+        </div>
+        <p style="margin-top: 10px; color: #666; font-size: 14px;">
+          Yaratilgan kombinatsiyalar ichida mavjud emas moslik. Iltimos, boshqa hisoblarni kiriting yoki expresslarni qayta generatsiya qiling.
+        </p>
+      </div>
+    `;
+  }
+}
+
+// Tester modalni yopish
+function closeTesterModal() {
+  const modal = document.getElementById("testerModal");
+  if (modal) {
+    modal.style.display = "none";
+  }
+  const resultDiv = document.getElementById("testerResult");
+  if (resultDiv) {
+    resultDiv.style.display = "none";
+    resultDiv.innerHTML = "";
+  }
+}
+
+// Tester modal event listeners
+function initializeTesterModal() {
+  const testerBtn = document.getElementById("testerBtn");
+  const closeTesterModalBtn = document.getElementById("closeTesterModal");
+  const cancelTesterBtn = document.getElementById("cancelTesterBtn");
+  const searchTesterBtn = document.getElementById("searchTesterBtn");
+  const testerModal = document.getElementById("testerModal");
+
+  if (testerBtn) {
+    testerBtn.addEventListener("click", openTesterModal);
+  }
+
+  if (closeTesterModalBtn) {
+    closeTesterModalBtn.addEventListener("click", closeTesterModal);
+  }
+
+  if (cancelTesterBtn) {
+    cancelTesterBtn.addEventListener("click", closeTesterModal);
+  }
+
+  if (searchTesterBtn) {
+    searchTesterBtn.addEventListener("click", searchTesterExpress);
+  }
+
+  // Modal tashqarisiga bosilganda yopish
+  if (testerModal) {
+    testerModal.addEventListener("click", (e) => {
+      if (e.target === testerModal) {
+        closeTesterModal();
+      }
+    });
+  }
+}
+
+// Initialize tester modal when DOM is ready
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeTesterModal);
+} else {
+  initializeTesterModal();
+}
+
+// ================= TESTER BUTTON ANIMATION =================
+// Tester button wiggle animation every 5 minutes
+function startTesterButtonAnimation() {
+  const testerBtn = document.getElementById("testerBtn");
+  if (!testerBtn) return;
+
+  // Remove any existing animation
+  testerBtn.style.animation = "none";
+
+  // Trigger reflow
+  void testerBtn.offsetWidth;
+
+  // Apply wiggle animation
+  testerBtn.style.animation = "testerButtonWiggle 0.8s ease-in-out";
+
+  // After animation completes, reset to idle
+  setTimeout(() => {
+    testerBtn.style.animation = "testerButtonIdle 0.5s ease-in-out";
+  }, 800);
+}
+
+// Start animation every 5 minutes (300000 milliseconds)
+setInterval(startTesterButtonAnimation, 300000);
+
+// Also trigger animation on page load after 5 minutes
+setTimeout(startTesterButtonAnimation, 300000);

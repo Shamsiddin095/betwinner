@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#4caf50" />
+    <meta name="theme-color" content="#000000" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Express Generator with Stats</title>
@@ -16,6 +16,8 @@
     />
   </head>
   <body>
+    <!-- Tester Button - Fixed position -->
+    <button id="testerBtn">🔍</button>
     <div class="container">
       <!-- Modalni ochish tugmasi -->
       <button id="OpenModalUpdate">➕ ⚽</button>
@@ -303,6 +305,49 @@
             >
               ✅ Saqlash
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tester Modal -->
+      <div id="testerModal" class="modal" style="display: none">
+        <div
+          class="modal-content"
+          style="max-width: 90%; max-height: 90vh; overflow-y: auto"
+        >
+          <span class="close" id="closeTesterModal">❌</span>
+          <h2>🔍 Express Tester</h2>
+          <p style="margin-bottom: 20px; color: #666">
+            Tanlangan matchlar uchun real hisoblarni kiriting va mos express
+            raqamini toping.
+          </p>
+
+          <div id="testerMatchesContainer">
+            <!-- Matchlar bu yerda render qilinadi -->
+          </div>
+
+          <div
+            id="testerResult"
+            style="
+              margin-top: 20px;
+              padding: 15px;
+              border-radius: 8px;
+              display: none;
+            "
+          ></div>
+
+          <div
+            style="
+              margin-top: 30px;
+              padding-top: 20px;
+              border-top: 2px solid #ddd;
+              display: flex;
+              gap: 15px;
+              justify-content: flex-end;
+            "
+          >
+            <button id="cancelTesterBtn">Bekor qilish</button>
+            <button id="searchTesterBtn">🔍 Qidiruv</button>
           </div>
         </div>
       </div>
