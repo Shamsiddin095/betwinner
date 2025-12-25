@@ -2823,6 +2823,11 @@ label {
 }
 
 .card-item.red-card {
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+}
+
+.card-item.injury-card {
+  background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
   background-color: #ffcdd2;
   color: #c62828;
 }
@@ -2993,10 +2998,104 @@ label {
   flex-direction: column;
   gap: 20px;
   margin: 0 auto;
-  max-width: 700px;
+  width: 100%;
+  max-width: 100%;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   position: relative;
   margin-top: 40px;
+}
+
+/* Floating input panel - starter player uchun */
+.player-stats-floating-panel {
+  position: fixed !important;
+  right: 20px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background: #ffffff !important;
+  border: 2px solid #ffeb3b !important;
+  border-radius: 12px !important;
+  padding: 20px !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2) !important;
+  z-index: 10000 !important;
+  display: none !important;
+  flex-direction: column !important;
+  gap: 15px !important;
+  min-width: 200px !important;
+  max-width: 250px !important;
+  max-height: 80vh !important;
+  overflow-y: auto !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.player-stats-floating-panel.active {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.player-stats-floating-panel .panel-header {
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #ffeb3b;
+  color: #000;
+}
+
+.player-stats-floating-panel .stat-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.player-stats-floating-panel .stat-input-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.player-stats-floating-panel select,
+.player-stats-floating-panel input[type="checkbox"] {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.player-stats-floating-panel input[type="checkbox"] {
+  width: auto;
+  height: 20px;
+  width: 20px;
+}
+
+.player-stats-floating-panel .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.player-stats-floating-panel .close-panel {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #f44336;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-stats-floating-panel .close-panel:hover {
+  background: #d32f2f;
 }
 
 /* Match items */
@@ -3195,21 +3294,1185 @@ label {
   flex-shrink: 0;
 }
 
-/* Players container wrapper - yonma-yon joylashtirish */
+/* Players container wrapper - ustma-ust joylashtirish (column) */
 .players-container-wrapper {
   display: flex;
-  gap: 15px;
+  flex-direction: column;
+  gap: 20px;
   margin-top: 15px;
   width: 100%;
 }
 
-.players-section {
+/* Players layout container - Reserve panel va Starter container */
+.players-layout-container {
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+  width: 100%;
+  min-height: 350px;
+}
+
+@media (max-width: 768px) {
+  .players-layout-container {
+    flex-direction: column;
+  }
+}
+
+/* Reserve players panel - chap tomonda */
+.reserve-players-panel {
+  width: 280px;
+  min-width: 280px;
+  max-height: 600px;
+  overflow-y: auto;
+  padding: 10px;
+  background-color: #f9fafb;
+  border-radius: 8px;
+  border: 2px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Universal Control Panel */
+.universal-control-panel {
+  background-color: #fff;
+  border: 2px solid #3b82f6;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.control-title {
+  font-size: 12px;
+  font-weight: bold;
+  color: #3b82f6;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.control-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-item {
+  width: 100%;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background-color: #f0f9ff;
+  border: 2px solid #3b82f6;
+  border-radius: 6px;
+  cursor: grab;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.control-item:hover {
+  background-color: #dbeafe;
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+}
+
+.control-item:active {
+  cursor: grabbing;
+  transform: scale(0.95);
+}
+
+.control-item.dragging {
+  opacity: 0.5;
+}
+
+/* Stat display container */
+.stat-display-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.stat-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  flex: 1;
+  min-height: 20px;
+}
+
+.stat-badge {
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 2px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.stat-badge:hover {
+  background-color: rgba(244, 67, 54, 0.2);
+  transform: scale(1.2);
+}
+
+.stat-badge.badge-hover {
+  background-color: rgba(244, 67, 54, 0.3);
+}
+
+/* Field container ichidagi stat badges */
+.field-container .stat-display-container {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.field-container .stat-badges {
+  justify-content: center;
+  min-height: 16px;
+  gap: 1px;
+}
+
+.field-container .stat-badge {
+  font-size: 10px;
+  padding: 1px;
+}
+
+/* Universal Control Panel */
+.universal-control-panel {
+  background-color: #fff;
+  border: 2px solid #3b82f6;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.control-title {
+  font-size: 12px;
+  font-weight: bold;
+  color: #3b82f6;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.control-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-item {
+  width: 100%;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background-color: #f0f9ff;
+  border: 2px solid #3b82f6;
+  border-radius: 6px;
+  cursor: grab;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.control-item:hover {
+  background-color: #dbeafe;
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+}
+
+.control-item:active {
+  cursor: grabbing;
+  transform: scale(0.95);
+}
+
+.control-item.dragging {
+  opacity: 0.5;
+}
+
+/* Stat display container */
+.stat-display-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.stat-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  flex: 1;
+  min-height: 20px;
+}
+
+.stat-badge {
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 2px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.stat-badge:hover {
+  background-color: rgba(244, 67, 54, 0.2);
+  transform: scale(1.2);
+}
+
+.stat-badge.badge-hover {
+  background-color: rgba(244, 67, 54, 0.3);
+}
+
+/* Field container ichidagi stat badges */
+.field-container .stat-badges {
+  gap: 1px;
+}
+
+.field-container .stat-badge {
+  font-size: 10px;
+  padding: 1px;
+}
+
+.reserve-players-container {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* Reserve container ichidagi player card - kichik */
+.reserve-players-container .player-card {
+  padding: 6px;
+  font-size: 11px;
+  width: calc(50% - 3px);
+  min-width: calc(50% - 3px);
+  max-width: calc(50% - 3px);
+  box-sizing: border-box;
+}
+
+.reserve-players-container .player-card-header {
+  gap: 4px;
+  margin-bottom: 2px;
+  padding-bottom: 2px;
+}
+
+.reserve-players-container .player-shirt-number {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+.reserve-players-container .player-card-info {
+  gap: 1px;
+}
+
+.reserve-players-container .player-card-info strong {
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.reserve-players-container .player-position {
+  font-size: 8px;
+}
+
+.reserve-players-container .player-card-stats {
+  gap: 4px;
+  margin-top: 4px;
+  display: none; /* Rezervdagi o'yinchilarda inputlarni yashirish */
+}
+
+.reserve-players-container .stat-input-group-card {
+  gap: 2px;
+}
+
+.reserve-players-container .stat-input-group-card label {
+  font-size: 9px;
+}
+
+.reserve-players-container .stat-input-card {
+  padding: 2px;
+  font-size: 10px;
+}
+
+.reserve-players-container .stat-checkbox-card {
+  width: 14px;
+  height: 14px;
+}
+
+/* Starter players container - asosiy o'ng tomonda */
+.starter-players-container {
   flex: 1;
   min-width: 0;
   padding: 10px;
-  background-color: #fff;
+  background-color: #f0f9ff;
+  border-radius: 8px;
+  border: 2px solid #bae6fd;
+}
+
+.starter-players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+  min-height: 300px;
+}
+
+.starter-players-field {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* Maydon sxemasi */
+.field-container {
+  width: 100%;
+  max-width: 800px;
+  min-height: 500px;
+  max-height: 650px;
+  aspect-ratio: 8/5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 15px;
+  background-color: #2d5016;
+  border-radius: 8px;
+  margin-top: 10px;
+  background-image: url("./icons/512pxFootball.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.field-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  padding: 3px;
+  min-height: 0;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.field-line-gk {
+  justify-content: center;
+  flex: 0 0 12%;
+  max-height: 12%;
+}
+
+.field-line-def {
+  justify-content: space-around;
+  flex: 0 0 20%;
+  max-height: 20%;
+}
+
+.field-line-mid {
+  justify-content: space-around;
+  flex: 0 0 20%;
+  max-height: 20%;
+}
+
+.field-line-cam {
+  justify-content: space-around;
+  flex: 0 0 20%;
+  max-height: 20%;
+}
+
+.field-line-fwd {
+  justify-content: space-around;
+  flex: 0 0 20%;
+  max-height: 20%;
+}
+
+.field-line-cam {
+  justify-content: space-around;
+  flex: 0 0 20%;
+  max-height: 20%;
+}
+
+/* Formation selector */
+.formation-selector-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  border: 2px solid #ffeb3b;
+}
+
+.formation-selector-container label {
+  font-size: 14px;
+  font-weight: bold;
+  color: #000;
+  white-space: nowrap;
+}
+
+.formation-select {
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #000;
+  background: linear-gradient(135deg, #fff 0%, #f5f5f5 100%);
+  border: 2px solid #000;
   border-radius: 6px;
-  border: 1px solid #e0e0e0;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+  min-width: 150px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 16px;
+  padding-right: 32px;
+}
+
+.formation-select:hover {
+  background-color: #fff;
+  border-color: #ffeb3b;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.formation-select:focus {
+  border-color: #ffeb3b;
+  box-shadow: 0 0 0 3px rgba(255, 235, 59, 0.3);
+}
+
+.formation-select option {
+  padding: 8px;
+  background-color: #fff;
+  color: #000;
+}
+
+/* Maydon ichidagi player card - kattalashtirilgan */
+.field-container .player-card {
+  min-width: 140px;
+  max-width: 160px;
+  width: 140px;
+  flex: 0 0 140px;
+  background-color: rgba(255, 255, 255, 0.98);
+  border: 2px solid #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  padding: 4px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column; /* Column layout - stats bottom uchun */
+  align-items: flex-start;
+  gap: 6px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+}
+
+.field-container .player-card:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  z-index: 10;
+}
+
+/* Card error styles */
+.player-card.card-error {
+  background-color: #ffebee !important;
+  border-color: #f44336 !important;
+  border-width: 3px !important;
+  animation: shake 0.5s;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+.card-error-message {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #f44336;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(244, 67, 54, 0.4);
+  pointer-events: none;
+}
+
+/* Maydon ichidagi error message kichikroq */
+.field-container .card-error-message {
+  top: -30px;
+  padding: 4px 8px;
+  font-size: 9px;
+  border-radius: 4px;
+}
+
+.card-error-message::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #f44336;
+}
+
+.panel-title {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #ddd;
+}
+
+/* Player card styles */
+.player-card {
+  background-color: #fff;
+  border-radius: 8px;
+  border: 2px solid #e5e7eb;
+  padding: 12px;
+  transition: all 0.3s ease;
+  cursor: move;
+  position: relative;
+}
+
+.player-card.player-starter-card {
+  background-color: #f0fdf4;
+  border-color: #10b981;
+}
+
+.player-card.player-reserve-card {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+  opacity: 0.9;
+}
+
+.player-card.player-draggable {
+  cursor: grab;
+}
+
+.player-card.player-draggable:active {
+  cursor: grabbing;
+}
+
+.player-card.player-drop-zone {
+  cursor: pointer;
+}
+
+.player-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.player-card.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+}
+
+.player-card.drop-zone-active {
+  background-color: #dbeafe;
+  border: 2px dashed #3b82f6;
+  transform: scale(1.05);
+}
+
+.player-card.player-blocked {
+  background-color: #ffebee;
+  border-color: #f44336;
+  opacity: 0.7;
+}
+
+.player-card-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Player shirt number - photo o'rniga */
+.player-shirt-number {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  color: #fff;
+  font-size: 20px;
+  font-weight: bold;
+  border: 2px solid #2e7d32;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.player-shirt-number-small {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  border: 2px solid #2e7d32;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+/* Maydon ichidagi player card header - rasm to'liq ko'rinadi */
+.field-container .player-card-top .player-card-header {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  flex: 0 0 auto;
+}
+
+.field-container .player-card-top .player-shirt-number {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  border: 2px solid #2e7d32;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+/* Player info - rasm pastida */
+.field-container .player-card-top .player-card-info {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.field-container .player-card-info strong {
+  font-size: 9px;
+  line-height: 1.2;
+  display: block;
+  word-break: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 20px;
+  white-space: nowrap;
+  font-weight: 600;
+  color: #333;
+}
+
+.field-container .player-position-card {
+  font-size: 7px;
+  color: #666;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Player card top side - player info */
+.field-container .player-card-top {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Player stats - o'ng tomonida column */
+.field-container .player-card-stats-column {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 0 0 auto;
+  padding: 2px;
+}
+
+.field-container .player-card-stats {
+  display: none; /* Reserve o'yinchilar uchun stats yashirin */
+}
+
+/* Player card stats bottom - card tagida flex */
+.field-container .player-card-stats-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px;
+  margin-top: 4px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+/* Goal input - yumaloq */
+.field-container .stat-input-goal {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #4caf50;
+  background-color: #fff;
+  text-align: center;
+  font-size: 12px;
+  font-weight: bold;
+  color: #4caf50;
+  cursor: pointer;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.field-container .stat-input-goal:hover {
+  background-color: #e8f5e9;
+  transform: scale(1.1);
+}
+
+.field-container .stat-input-goal:focus {
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+}
+
+/* Assist input - yumaloq */
+.field-container .stat-input-assist {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #2196f3;
+  background-color: #fff;
+  text-align: center;
+  font-size: 12px;
+  font-weight: bold;
+  color: #2196f3;
+  cursor: pointer;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.field-container .stat-input-assist:hover {
+  background-color: #e3f2fd;
+  transform: scale(1.1);
+}
+
+.field-container .stat-input-assist:focus {
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
+}
+
+/* Yellow card checkbox */
+.field-container .stat-checkbox-yellow {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 2px solid #fbc02d;
+  background-color: #fff;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  outline: none;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.field-container .stat-checkbox-yellow:checked {
+  background-color: #fbc02d;
+  border-color: #f9a825;
+}
+
+.field-container .stat-checkbox-yellow:checked::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.field-container .stat-checkbox-yellow:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px rgba(251, 192, 45, 0.2);
+}
+
+/* Red card checkbox */
+.field-container .stat-checkbox-red {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 2px solid #f44336;
+  background-color: #fff;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  outline: none;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.field-container .stat-checkbox-red:checked {
+  background-color: #f44336;
+  border-color: #d32f2f;
+}
+
+.field-container .stat-checkbox-red:checked::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.field-container .stat-checkbox-red:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.2);
+}
+
+/* Injury checkbox */
+.field-container .stat-checkbox-injury {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 2px solid #ff9800;
+  background-color: #fff;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  outline: none;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.field-container .stat-checkbox-injury:checked {
+  background-color: #ff9800;
+  border-color: #f57c00;
+}
+
+.field-container .stat-checkbox-injury:checked::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.field-container .stat-checkbox-injury:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.2);
+}
+
+.field-container .stat-display-container {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.field-container .stat-badges {
+  justify-content: center;
+  min-height: 16px;
+  gap: 1px;
+}
+
+.field-container .stat-badge {
+  font-size: 10px;
+  padding: 1px;
+}
+
+/* Player control badges - yuqori o'ng burchak */
+.player-control-badges {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  z-index: 10;
+  max-width: 80px;
+  justify-content: flex-end;
+}
+
+.control-badge {
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 2px;
+  border-radius: 4px;
+  display: inline-block;
+  background-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.control-badge:hover {
+  background-color: rgba(244, 67, 54, 0.2);
+  transform: scale(1.2);
+}
+
+.control-badge.badge-hover {
+  background-color: rgba(244, 67, 54, 0.3);
+}
+
+/* Field container ichidagi control badges */
+.field-container .player-control-badges {
+  top: 2px;
+  right: 2px;
+  max-width: 60px;
+  gap: 1px;
+}
+
+.field-container .control-badge {
+  font-size: 10px;
+  padding: 1px;
+}
+
+.player-card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.player-card-info strong {
+  font-size: 14px;
+  color: #333;
+}
+
+.player-position-card {
+  font-size: 11px;
+  color: #666;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Maydon ichidagi player card info kichikroq */
+.field-container .player-card-info strong {
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.field-container .player-position-card {
+  font-size: 8px;
+  color: #666;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.field-container .player-position {
+  font-size: 8px;
+}
+
+.player-position {
+  font-size: 12px;
+  color: #666;
+}
+
+.starter-badge-card {
+  display: inline-block;
+  padding: 2px 8px;
+  background-color: #d1fae5;
+  color: #065f46;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* Maydon ichidagi badge kichikroq */
+.field-container .starter-badge-card,
+.field-container .reserve-badge-card {
+  padding: 1px 4px;
+  font-size: 8px;
+}
+
+.reserve-badge-card {
+  display: inline-block;
+  padding: 2px 8px;
+  background-color: #f3f4f6;
+  color: #4b5563;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.blocked-badge-card {
+  display: inline-block;
+  padding: 2px 8px;
+  background-color: #fee2e2;
+  color: #991b1b;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+.field-container .blocked-badge-card {
+  padding: 1px 4px;
+  font-size: 7px;
+  margin-top: 2px;
+}
+
+.player-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+/* Maydon ichidagi stats kichikroq */
+.field-container .player-card-stats {
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.stat-input-group-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-container .stat-input-group-card {
+  gap: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.stat-input-group-card label {
+  font-size: 11px;
+  color: #666;
+  font-weight: 500;
+}
+
+.field-container .stat-input-group-card label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  width: auto;
+  flex-shrink: 0;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.stat-input-card {
+  width: 100%;
+  padding: 4px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 12px;
+  background-color: #fff;
+  transition: all 0.2s;
+}
+
+.field-container .stat-input-card {
+  padding: 2px 3px;
+  font-size: 8px;
+  border: 1.5px solid #ccc;
+  border-radius: 4px;
+  width: 35px;
+  min-width: 35px;
+  text-align: center;
+  background-color: #fff;
+  flex: 0 0 auto;
+}
+
+.field-container .stat-input-card:hover {
+  border-color: #3b82f6;
+}
+
+.field-container .stat-input-card:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.stat-checkbox-card {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #3b82f6;
+}
+
+.field-container .stat-checkbox-card {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+  accent-color: #3b82f6;
+  margin: 0;
+}
+
+.no-players-text {
+  text-align: center;
+  color: #999;
+  font-style: italic;
+  padding: 20px;
+}
+
+.players-section {
+  width: 100%;
+  padding: 15px;
+  background-color: #fff;
+  border-radius: 8px;
+  border: 2px solid #e0e0e0;
+  margin-bottom: 10px;
 }
 
 .players-section-header {
@@ -3361,6 +4624,23 @@ label {
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid #ddd;
+}
+
+/* Player shirt number small - reserve players uchun */
+.player-shirt-number-small {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  border: 2px solid #2e7d32;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
 }
 
 .player-stats-inputs {
@@ -4223,6 +5503,109 @@ label {
 
   .players-section {
     width: 100%;
+  }
+
+  .players-layout-container {
+    flex-direction: column;
+    min-height: auto;
+  }
+
+  .reserve-players-panel {
+    width: 100%;
+    min-width: 100%;
+    max-height: 300px;
+  }
+
+  .starter-players-container {
+    width: 100%;
+  }
+
+  .starter-players-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    min-height: 200px;
+  }
+
+  /* Maydon sxemasi mobile uchun */
+  .field-container {
+    min-height: 250px;
+    max-height: 320px;
+    padding: 6px 8px;
+  }
+
+  .field-line {
+    gap: 4px;
+    padding: 3px;
+    min-height: 45px;
+  }
+
+  .field-line-gk {
+    min-height: 40px;
+  }
+
+  .field-line-def {
+    min-height: 45px;
+  }
+
+  .field-line-mid {
+    min-height: 50px;
+  }
+
+  .field-line-fwd {
+    min-height: 45px;
+  }
+
+  /* Maydon ichidagi player card mobile */
+  .field-container .player-card {
+    min-width: 80px;
+    max-width: 95px;
+    width: 80px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .field-container .player-shirt-number {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .field-container .player-card-info strong {
+    font-size: 8px;
+    max-height: 16px;
+  }
+
+  .field-container .player-position-card {
+    font-size: 6px;
+  }
+
+  .field-container .starter-badge-card,
+  .field-container .reserve-badge-card {
+    padding: 1px 3px;
+    font-size: 7px;
+  }
+
+  .field-container .stat-input-group-card {
+    gap: 1px;
+  }
+
+  .field-container .stat-input-group-card label {
+    font-size: 10px;
+  }
+
+  .field-container .stat-input-card {
+    padding: 1px 2px;
+    font-size: 7px;
+    width: 28px;
+    min-width: 28px;
+  }
+
+  .field-container .stat-checkbox-card {
+    width: 14px;
+    height: 14px;
+  }
+
+  .field-container .player-card-stats {
+    gap: 2px;
   }
 
   .match-date-input-small {

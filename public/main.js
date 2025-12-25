@@ -6,6 +6,69 @@ let currentUser = null; // Hozirgi foydalanuvchi ma'lumotlari
 let starterSubstitutions = {}; // Modalda zamena qilingan o'yinchilar: { "homeTeam-awayTeam": { home: { added: [playerIDs], removed: [playerIDs] }, away: { added: [playerIDs], removed: [playerIDs] } } }
 let selectedOutcomes = {}; // Tanlangan outcomes: { "homeTeam-awayTeam": { homePool: [...], awayPool: [...] } }
 let selectedExactScores = {}; // Tanlangan exact scores: { "homeTeam-awayTeam": ["1:0", "2:1", ...] }
+let teamFormations = {}; // Jamoalar sxemalari: { "homeTeam-awayTeam": { home: "1-4-4-2", away: "1-4-4-2" } }
+
+// Futbol sxemalari (real futbol ma'lumotlaridan)
+const formations = [
+  // Classic formations
+  { name: "1-4-4-2", structure: { GK: 1, DEF: 4, MID: 4, CAM: 0, FWD: 2 } },
+  { name: "1-4-3-3", structure: { GK: 1, DEF: 4, MID: 3, CAM: 0, FWD: 3 } },
+  { name: "1-4-2-3-1", structure: { GK: 1, DEF: 4, MID: 2, CAM: 3, FWD: 1 } },
+  { name: "1-4-5-1", structure: { GK: 1, DEF: 4, MID: 5, CAM: 0, FWD: 1 } },
+
+  // Three-man defense
+  { name: "1-3-5-2", structure: { GK: 1, DEF: 3, MID: 5, CAM: 0, FWD: 2 } },
+  { name: "1-3-4-3", structure: { GK: 1, DEF: 3, MID: 4, CAM: 0, FWD: 3 } },
+  { name: "1-3-4-2-1", structure: { GK: 1, DEF: 3, MID: 4, CAM: 2, FWD: 1 } },
+  { name: "1-3-4-1-2", structure: { GK: 1, DEF: 3, MID: 4, CAM: 1, FWD: 2 } },
+  { name: "1-3-6-1", structure: { GK: 1, DEF: 3, MID: 6, CAM: 0, FWD: 1 } },
+
+  // Five-man defense
+  { name: "1-5-4-1", structure: { GK: 1, DEF: 5, MID: 4, CAM: 0, FWD: 1 } },
+  { name: "1-5-3-2", structure: { GK: 1, DEF: 5, MID: 3, CAM: 0, FWD: 2 } },
+  { name: "1-5-2-2-1", structure: { GK: 1, DEF: 5, MID: 2, CAM: 2, FWD: 1 } },
+
+  // Two-man defense (attacking)
+  { name: "1-2-4-3-1", structure: { GK: 1, DEF: 2, MID: 4, CAM: 3, FWD: 1 } },
+  { name: "1-2-3-4-1", structure: { GK: 1, DEF: 2, MID: 3, CAM: 4, FWD: 1 } },
+
+  // Four-man defense with CAM variations
+  { name: "1-4-1-4-1", structure: { GK: 1, DEF: 4, MID: 1, CAM: 4, FWD: 1 } },
+  { name: "1-4-2-2-2", structure: { GK: 1, DEF: 4, MID: 2, CAM: 2, FWD: 2 } },
+  { name: "1-4-3-2-1", structure: { GK: 1, DEF: 4, MID: 3, CAM: 2, FWD: 1 } },
+  { name: "1-4-3-1-2", structure: { GK: 1, DEF: 4, MID: 3, CAM: 1, FWD: 2 } },
+  { name: "1-4-2-1-3", structure: { GK: 1, DEF: 4, MID: 2, CAM: 1, FWD: 3 } },
+  { name: "1-4-4-1-1", structure: { GK: 1, DEF: 4, MID: 4, CAM: 1, FWD: 1 } },
+  { name: "1-4-1-3-2", structure: { GK: 1, DEF: 4, MID: 1, CAM: 3, FWD: 2 } },
+  { name: "1-4-1-2-3", structure: { GK: 1, DEF: 4, MID: 1, CAM: 2, FWD: 3 } },
+
+  // Diamond formations
+  { name: "1-4-1-2-1-2", structure: { GK: 1, DEF: 4, MID: 1, CAM: 2, FWD: 2 } },
+
+  // Modern formations with CAM
+  { name: "1-3-3-1-3", structure: { GK: 1, DEF: 3, MID: 3, CAM: 1, FWD: 3 } },
+  {
+    name: "1-4-3-3 False 9",
+    structure: { GK: 1, DEF: 4, MID: 3, CAM: 3, FWD: 0 },
+  },
+  {
+    name: "1-4-4-2 False 9",
+    structure: { GK: 1, DEF: 4, MID: 4, CAM: 2, FWD: 0 },
+  },
+
+  // Ultra defensive (valid 11 players)
+  { name: "1-6-3-1", structure: { GK: 1, DEF: 6, MID: 3, CAM: 0, FWD: 1 } },
+  { name: "1-5-5-0", structure: { GK: 1, DEF: 5, MID: 5, CAM: 0, FWD: 0 } }, // Ultra defensive
+
+  // Ultra attacking (valid 11 players)
+  { name: "1-3-2-4-1", structure: { GK: 1, DEF: 3, MID: 2, CAM: 4, FWD: 1 } },
+  { name: "1-2-5-2", structure: { GK: 1, DEF: 2, MID: 5, CAM: 0, FWD: 2 } },
+  { name: "1-2-4-4", structure: { GK: 1, DEF: 2, MID: 4, CAM: 0, FWD: 4 } },
+
+  // Special formations
+  { name: "1-4-4-1-1", structure: { GK: 1, DEF: 4, MID: 4, CAM: 1, FWD: 1 } }, // 4-4-1-1 variant
+  { name: "1-4-1-2-3", structure: { GK: 1, DEF: 4, MID: 1, CAM: 2, FWD: 3 } },
+];
 
 // localStorage'dan foydalanuvchi ma'lumotlarini yuklash
 function loadUserFromStorage() {
@@ -1755,6 +1818,14 @@ function renderMiniStats(match, statsContainer) {
         ? lastMatch.awayRedCards || []
         : lastMatch.homeRedCards || [];
 
+      // Jarohatlar
+      const teamInjuries = isHomeInMatch
+        ? lastMatch.homeInjuries || []
+        : lastMatch.awayInjuries || [];
+      const opponentInjuries = isHomeInMatch
+        ? lastMatch.awayInjuries || []
+        : lastMatch.homeInjuries || [];
+
       homeLastFiveHTML += `
         <div class="last-match-item ${resultClass}">
           <div class="match-score-row">
@@ -1827,6 +1898,20 @@ function renderMiniStats(match, statsContainer) {
                         .join("")
                     : ""
                 }
+                ${
+                  teamInjuries.length > 0
+                    ? teamInjuries
+                        .map(
+                          (i) => `
+                  <span class="card-item injury-card">
+                    <span class="card-icon">🏥</span>
+                    <span class="card-player-name">${i.playerName || i}</span>
+                  </span>
+                `
+                        )
+                        .join("")
+                    : ""
+                }
               </div>
               <div class="team-cards">
                 ${
@@ -1851,6 +1936,20 @@ function renderMiniStats(match, statsContainer) {
                   <span class="card-item red-card">
                     <span class="card-icon">🟥</span>
                     <span class="card-player-name">${c.playerName || c}</span>
+                  </span>
+                `
+                        )
+                        .join("")
+                    : ""
+                }
+                ${
+                  opponentInjuries.length > 0
+                    ? opponentInjuries
+                        .map(
+                          (i) => `
+                  <span class="card-item injury-card">
+                    <span class="card-icon">🏥</span>
+                    <span class="card-player-name">${i.playerName || i}</span>
                   </span>
                 `
                         )
@@ -1960,6 +2059,14 @@ function renderMiniStats(match, statsContainer) {
         ? lastMatch.awayRedCards || []
         : lastMatch.homeRedCards || [];
 
+      // Jarohatlar
+      const teamInjuries = isHomeInMatch
+        ? lastMatch.homeInjuries || []
+        : lastMatch.awayInjuries || [];
+      const opponentInjuries = isHomeInMatch
+        ? lastMatch.awayInjuries || []
+        : lastMatch.homeInjuries || [];
+
       awayLastFiveHTML += `
         <div class="last-match-item ${resultClass}">
           <div class="match-score-row">
@@ -2039,6 +2146,20 @@ function renderMiniStats(match, statsContainer) {
                         .join("")
                     : ""
                 }
+                ${
+                  (isHomeInMatch ? teamInjuries : opponentInjuries).length > 0
+                    ? (isHomeInMatch ? teamInjuries : opponentInjuries)
+                        .map(
+                          (i) => `
+                  <span class="card-item injury-card">
+                    <span class="card-icon">🏥</span>
+                    <span class="card-player-name">${i.playerName || i}</span>
+                  </span>
+                `
+                        )
+                        .join("")
+                    : ""
+                }
               </div>
               <div class="team-cards">
                 ${
@@ -2064,6 +2185,20 @@ function renderMiniStats(match, statsContainer) {
                   <span class="card-item red-card">
                     <span class="card-icon">🟥</span>
                     <span class="card-player-name">${c.playerName || c}</span>
+                  </span>
+                `
+                        )
+                        .join("")
+                    : ""
+                }
+                ${
+                  (isHomeInMatch ? opponentInjuries : teamInjuries).length > 0
+                    ? (isHomeInMatch ? opponentInjuries : teamInjuries)
+                        .map(
+                          (i) => `
+                  <span class="card-item injury-card">
+                    <span class="card-icon">🏥</span>
+                    <span class="card-player-name">${i.playerName || i}</span>
                   </span>
                 `
                         )
@@ -5835,7 +5970,23 @@ document
         const matchDateInput = document.getElementById(
           `matchDateInput-${match.home}-${match.away}`
         );
-        const matchDate = matchDateInput?.value.trim() || "";
+        let matchDate = "";
+        if (matchDateInput) {
+          matchDate = matchDateInput.value.trim();
+        } else {
+          console.error(
+            `❌ MatchDate input topilmadi: matchDateInput-${match.home}-${match.away}`
+          );
+        }
+
+        // Debug: Sana qiymatini tekshirish
+        console.log(`📅 MatchDate input: ${match.home} vs ${match.away}`, {
+          inputId: `matchDateInput-${match.home}-${match.away}`,
+          inputElement: matchDateInput,
+          matchDateValue: matchDate,
+          inputValue: matchDateInput?.value,
+          inputExists: !!matchDateInput,
+        });
 
         // Sana validatsiyasi
         if (!matchDate) {
@@ -5941,21 +6092,24 @@ document
         const awayInjuries = [];
         const awayUnblockedPlayers = []; // Unblock qilingan o'yinchilar
 
-        // Uy jamoa o'yinchilari
+        // Match key - bir marta e'lon qilish
+        const matchKey = `${match.home}-${match.away}`;
+
+        // Uy jamoa o'yinchilari - playerStats dan olish
         (homeTeam?.tp || []).forEach((player) => {
           const prefix = `homePlayer-${match.home}-${match.away}-${player.PlayerID}`;
-          const goals = parseInt(
-            document.getElementById(`${prefix}-goals`)?.value || 0
-          );
-          const assists = parseInt(
-            document.getElementById(`${prefix}-assists`)?.value || 0
-          );
-          const yellow =
-            document.getElementById(`${prefix}-yellow`)?.checked || false;
-          const red =
-            document.getElementById(`${prefix}-red`)?.checked || false;
-          const injury =
-            document.getElementById(`${prefix}-injury`)?.checked || false;
+          const stats = playerStats[matchKey]?.["home"]?.[player.PlayerID] || {
+            goals: 0,
+            assists: 0,
+            yellow: false,
+            red: false,
+            injury: false,
+          };
+          const goals = stats.goals || 0;
+          const assists = stats.assists || 0;
+          const yellow = stats.yellow || false;
+          const red = stats.red || false;
+          const injury = stats.injury || false;
           const unblock =
             document.getElementById(`${prefix}-unblock`)?.checked || false;
 
@@ -6080,7 +6234,6 @@ document
         });
 
         // Zamena qilingan o'yinchilarni olish
-        const matchKey = `${match.home}-${match.away}`;
         const substitutions = starterSubstitutions[matchKey] || {
           home: { added: [], removed: [] },
           away: { added: [], removed: [] },
@@ -6148,6 +6301,18 @@ document
           (m) =>
             `${m.homeTeam} vs ${m.awayTeam} (${m.matchDate || "sana yo'q"})`
         ),
+      });
+
+      // Debug: Har bir match uchun matchDate ni tekshirish
+      updatedMatches.forEach((m) => {
+        console.log(
+          `📅 MatchDate yuborilmoqda: ${m.homeTeam} vs ${m.awayTeam}`,
+          {
+            matchDate: m.matchDate,
+            matchDateType: typeof m.matchDate,
+            matchDateLength: m.matchDate?.length,
+          }
+        );
       });
       const res = await fetch(apiUrl, {
         method: "POST",
@@ -6675,27 +6840,63 @@ document
       }" class="match-date-error"></span>
       </div>
 
-      <!-- Players container - yonma-yon -->
+      <!-- Players container - Reserve panel (chap) va Starter container (o'ng) -->
       <div class="players-container-wrapper">
         <!-- Uy jamoa o'yinchilari -->
         <div class="players-section">
           <div class="players-section-header">
             <h4>${match.home}</h4>
-            <button type="button" class="toggle-players-btn" data-team="home" data-match="${
-              match.home
-            }-${match.away}">
-              👁️
-            </button>
           </div>
-          <div id="homePlayers-${match.home}-${
+          <div class="players-layout-container">
+            <!-- Reserve o'yinchilar - chap panel -->
+            <div class="reserve-players-panel">
+              <h5 class="panel-title">🔹 Reserve</h5>
+              <div id="homeReservePlayers-${match.home}-${
         match.away
-      }" class="players-container" style="display: none;">
-            ${renderPlayerInputs(
-              homeTeam?.tp || [],
-              match.home,
-              match.away,
-              "home"
-            )}
+      }" class="reserve-players-container">
+                ${renderReservePlayers(
+                  homeTeam?.tp || [],
+                  match.home,
+                  match.away,
+                  "home"
+                )}
+              </div>
+            </div>
+            <!-- Starter o'yinchilar - asosiy container (maydon sxemasi) -->
+            <div class="starter-players-container">
+              <div class="formation-selector-container">
+                <label for="formation-select-home-${match.home}-${
+        match.away
+      }" style="font-weight: bold; margin-right: 8px;">Sxema:</label>
+                <select class="formation-select" id="formation-select-home-${
+                  match.home
+                }-${match.away}" data-home-team="${
+        match.home
+      }" data-away-team="${match.away}" data-team-type="home">
+                  ${formations
+                    .map(
+                      (f) =>
+                        `<option value="${f.name}" ${
+                          getFormation(match.home, match.away, "home") ===
+                          f.name
+                            ? "selected"
+                            : ""
+                        }>${f.name}</option>`
+                    )
+                    .join("")}
+                </select>
+              </div>
+              <div id="homeStarterPlayers-${match.home}-${
+        match.away
+      }" class="starter-players-field">
+                ${renderStarterPlayers(
+                  homeTeam?.tp || [],
+                  match.home,
+                  match.away,
+                  "home"
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -6703,21 +6904,57 @@ document
         <div class="players-section">
           <div class="players-section-header">
             <h4>${match.away}</h4>
-            <button type="button" class="toggle-players-btn" data-team="away" data-match="${
-              match.home
-            }-${match.away}">
-              👁️
-            </button>
           </div>
-          <div id="awayPlayers-${match.home}-${
+          <div class="players-layout-container">
+            <!-- Reserve o'yinchilar - chap panel -->
+            <div class="reserve-players-panel">
+              <h5 class="panel-title">🔹 Reserve</h5>
+              <div id="awayReservePlayers-${match.home}-${
         match.away
-      }" class="players-container" style="display: none;">
-            ${renderPlayerInputs(
-              awayTeam?.tp || [],
-              match.home,
-              match.away,
-              "away"
-            )}
+      }" class="reserve-players-container">
+                ${renderReservePlayers(
+                  awayTeam?.tp || [],
+                  match.home,
+                  match.away,
+                  "away"
+                )}
+              </div>
+            </div>
+            <!-- Starter o'yinchilar - asosiy container (maydon sxemasi) -->
+            <div class="starter-players-container">
+              <div class="formation-selector-container">
+                <label for="formation-select-away-${match.home}-${
+        match.away
+      }" style="font-weight: bold; margin-right: 8px;">Sxema:</label>
+                <select class="formation-select" id="formation-select-away-${
+                  match.home
+                }-${match.away}" data-home-team="${
+        match.home
+      }" data-away-team="${match.away}" data-team-type="away">
+                  ${formations
+                    .map(
+                      (f) =>
+                        `<option value="${f.name}" ${
+                          getFormation(match.home, match.away, "away") ===
+                          f.name
+                            ? "selected"
+                            : ""
+                        }>${f.name}</option>`
+                    )
+                    .join("")}
+                </select>
+              </div>
+              <div id="awayStarterPlayers-${match.home}-${
+        match.away
+      }" class="starter-players-field">
+                ${renderStarterPlayers(
+                  awayTeam?.tp || [],
+                  match.home,
+                  match.away,
+                  "away"
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -6762,19 +6999,8 @@ document
         });
       });
 
-      // Player rasmlari uchun error handler qo'shish
-      setTimeout(() => {
-        const playerImages = matchDiv.querySelectorAll(".player-photo-small");
-        playerImages.forEach((img) => {
-          img.addEventListener("error", function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            this.onerror = null;
-            this.src = "./icons/TopPlayer.jfif";
-            return false;
-          });
-        });
-      }, 50);
+      // Player shirt numberlarini ko'rsatish (photo o'rniga)
+      // Error handler endi kerak emas, chunki rasmlar o'rniga numberlar ko'rsatiladi
 
       // Starter click funksiyasini qo'shish
       setTimeout(() => {
@@ -6846,6 +7072,9 @@ document
 
         // Starter zamena funksiyasini qo'shish (drag & drop)
         setupStarterSubstitution(match.home, match.away);
+
+        // Player card inputlarini setup qilish
+        setupPlayerCardInputs(match.home, match.away);
       }, 100);
     });
   });
@@ -7141,89 +7370,480 @@ function setupGoalValidation(homeTeam, awayTeam) {
   }
 }
 
-// Starter zamena funksiyasi (drag & drop)
+// Sxema selector event listenerlarni sozlash (select change event bilan)
+function setupFormationSelectors(homeTeam, awayTeam) {
+  const matchKey = `${homeTeam}-${awayTeam}`;
+
+  // Agar allaqachon listenerlar qo'shilgan bo'lsa, qayta qo'shmaslik
+  if (window[`formationListenersAdded_${matchKey}`]) {
+    return;
+  }
+
+  // Home team select
+  const homeSelect = document.getElementById(
+    `formation-select-home-${homeTeam}-${awayTeam}`
+  );
+  if (homeSelect) {
+    homeSelect.addEventListener("change", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const selectedFormation = e.target.value;
+      changeFormation(homeTeam, awayTeam, "home", selectedFormation);
+    });
+  }
+
+  // Away team select
+  const awaySelect = document.getElementById(
+    `formation-select-away-${homeTeam}-${awayTeam}`
+  );
+  if (awaySelect) {
+    awaySelect.addEventListener("change", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const selectedFormation = e.target.value;
+      changeFormation(homeTeam, awayTeam, "away", selectedFormation);
+    });
+  }
+
+  // Flag qo'yish - listenerlar qo'shilgan
+  window[`formationListenersAdded_${matchKey}`] = true;
+}
+
+// Starter zamena funksiyasi (drag & drop) - ikki tomonlama
 function setupStarterSubstitution(homeTeam, awayTeam) {
-  // Barcha draggable starter yulduzchalarni topish (faqat event listener yo'q bo'lganlar)
-  const draggableStarters = document.querySelectorAll(
-    `.starter-draggable[data-home-team="${homeTeam}"][data-away-team="${awayTeam}"]:not([data-listener-added])`
+  const matchKey = `${homeTeam}-${awayTeam}`;
+
+  // Sxema selectorlarni sozlash
+  setupFormationSelectors(homeTeam, awayTeam);
+
+  // Barcha draggable o'yinchi kartalarini topish (starter va reserve)
+  const draggablePlayers = document.querySelectorAll(
+    `.player-card[data-home-team="${homeTeam}"][data-away-team="${awayTeam}"]:not([data-listener-added])`
   );
 
-  // Barcha drop zone reserve o'yinchilarni topish (faqat event listener yo'q bo'lganlar)
+  // Barcha drop zone o'yinchi kartalarini topish (starter va reserve)
   const dropZones = document.querySelectorAll(
-    `.starter-drop-zone[data-home-team="${homeTeam}"][data-away-team="${awayTeam}"]:not([data-listener-added])`
+    `.player-card[data-home-team="${homeTeam}"][data-away-team="${awayTeam}"]:not([data-listener-added])`
   );
 
-  // Drag start event
-  draggableStarters.forEach((starter) => {
-    starter.setAttribute("data-listener-added", "true");
+  // Starter containerlar va reserve containerlar
+  const starterContainers = [
+    document.getElementById(`homeStarterPlayers-${homeTeam}-${awayTeam}`),
+    document.getElementById(`awayStarterPlayers-${homeTeam}-${awayTeam}`),
+  ].filter(Boolean);
 
-    starter.addEventListener("dragstart", (e) => {
+  const reserveContainers = [
+    document.getElementById(`homeReservePlayers-${homeTeam}-${awayTeam}`),
+    document.getElementById(`awayReservePlayers-${homeTeam}-${awayTeam}`),
+  ].filter(Boolean);
+
+  // Drag start event - barcha draggable o'yinchilar uchun
+  draggablePlayers.forEach((playerCard) => {
+    playerCard.setAttribute("data-listener-added", "true");
+
+    playerCard.addEventListener("dragstart", (e) => {
       e.dataTransfer.effectAllowed = "move";
       e.dataTransfer.setData(
         "text/plain",
         JSON.stringify({
-          playerID: starter.getAttribute("data-player-id"),
-          teamType: starter.getAttribute("data-team-type"),
+          playerID: playerCard.getAttribute("data-player-id"),
+          teamType: playerCard.getAttribute("data-team-type"),
+          isStarter:
+            playerCard.getAttribute("data-original-starter") === "true",
         })
       );
-      starter.style.opacity = "0.5";
+      playerCard.style.opacity = "0.5";
+      playerCard.classList.add("dragging");
     });
 
-    starter.addEventListener("dragend", (e) => {
-      starter.style.opacity = "1";
+    playerCard.addEventListener("dragend", (e) => {
+      playerCard.style.opacity = "1";
+      playerCard.classList.remove("dragging");
       // Barcha drop zonelardan highlight olib tashlash
-      const allDropZones = document.querySelectorAll(
-        `.starter-drop-zone[data-home-team="${homeTeam}"][data-away-team="${awayTeam}"]`
-      );
-      allDropZones.forEach((zone) => {
-        zone.closest(".player-input-row")?.classList.remove("drop-zone-active");
+      document.querySelectorAll(".drop-zone-active").forEach((zone) => {
+        zone.classList.remove("drop-zone-active");
       });
     });
   });
 
-  // Drop zone eventlar
+  // Drop zone eventlar - barcha o'yinchi kartalar va containerlar uchun
   dropZones.forEach((dropZone) => {
     dropZone.setAttribute("data-listener-added", "true");
 
     dropZone.addEventListener("dragover", (e) => {
+      // Agar card drop zone ichida bo'lsa, player substitution drop eventini to'xtatish
+      const cardDropZone = dropZone.querySelector(".card-drop-zone");
+      if (cardDropZone && cardDropZone.contains(e.target)) {
+        return; // Card drop zone o'zi boshqaradi
+      }
+
+      // Agar control item (goal, yellow, red) drag qilingan bo'lsa, player substitution drop eventini to'xtatish
+      try {
+        const dragData = JSON.parse(e.dataTransfer.getData("text/plain"));
+        if (
+          dragData.controlType &&
+          ["goal", "yellow", "red"].includes(dragData.controlType)
+        ) {
+          return; // Faqat card drop zone ga drop qilish mumkin
+        }
+      } catch (error) {
+        // Drag data yo'q yoki xatolik, davom etish
+      }
+
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
-      dropZone.closest(".player-input-row")?.classList.add("drop-zone-active");
+      dropZone.classList.add("drop-zone-active");
     });
 
     dropZone.addEventListener("dragleave", (e) => {
-      dropZone
-        .closest(".player-input-row")
-        ?.classList.remove("drop-zone-active");
+      // Agar card drop zone ga o'tayotgan bo'lsa, drop-zone-active ni olib tashlamaslik
+      const cardDropZone = dropZone.querySelector(".card-drop-zone");
+      if (cardDropZone && cardDropZone.contains(e.relatedTarget)) {
+        return;
+      }
+      dropZone.classList.remove("drop-zone-active");
     });
 
     dropZone.addEventListener("drop", (e) => {
+      // Agar card drop zone ichida bo'lsa, player substitution drop eventini to'xtatish
+      const cardDropZone = dropZone.querySelector(".card-drop-zone");
+      if (cardDropZone && cardDropZone.contains(e.target)) {
+        return; // Card drop zone o'zi boshqaradi
+      }
+
+      // Agar control item (goal, yellow, red) drag qilingan bo'lsa, player substitution drop eventini to'xtatish
+      try {
+        const dragData = JSON.parse(e.dataTransfer.getData("text/plain"));
+        if (
+          dragData.controlType &&
+          ["goal", "yellow", "red"].includes(dragData.controlType)
+        ) {
+          return; // Faqat card drop zone ga drop qilish mumkin
+        }
+      } catch (error) {
+        // Drag data yo'q yoki xatolik, davom etish
+      }
+
       e.preventDefault();
-      dropZone
-        .closest(".player-input-row")
-        ?.classList.remove("drop-zone-active");
+      e.stopPropagation(); // Event bubbling ni to'xtatish - container eventlar ishlamasligi uchun
+      dropZone.classList.remove("drop-zone-active");
 
       try {
         const dragData = JSON.parse(e.dataTransfer.getData("text/plain"));
-        const starterPlayerID = parseInt(dragData.playerID);
-        const reservePlayerID = parseInt(
-          dropZone.getAttribute("data-player-id")
-        );
-        const teamType = dropZone.getAttribute("data-team-type");
+        const draggedPlayerID = parseInt(dragData.playerID);
+        const draggedTeamType = dragData.teamType;
+        const draggedIsStarter = dragData.isStarter;
 
-        // Zamena qilish
-        performStarterSubstitution(
-          homeTeam,
-          awayTeam,
-          teamType,
-          starterPlayerID,
-          reservePlayerID
-        );
+        // Drop qilingan joyni aniqlash
+        let targetPlayerID = null;
+        let targetIsStarter = null;
+        let targetTeamType = null;
+
+        // Faqat o'yinchi karta ustiga drop qilinganda zamena qilish
+        if (dropZone.classList.contains("player-card")) {
+          targetPlayerID = parseInt(dropZone.getAttribute("data-player-id"));
+          targetIsStarter =
+            dropZone.getAttribute("data-original-starter") === "true";
+          targetTeamType = dropZone.getAttribute("data-team-type");
+
+          // Agar bir xil o'yinchi bo'lsa, bekor qilish
+          if (targetPlayerID === draggedPlayerID) {
+            return;
+          }
+
+          // Agar bir xil team type bo'lmasa, bekor qilish (faqat bir xil jamoa ichida almashtirish mumkin)
+          if (targetTeamType && draggedTeamType !== targetTeamType) {
+            return;
+          }
+
+          // O'yinchi bilan o'yinchi almashtirish (zamena)
+          // Agar target starter bo'lsa va dragged reserve bo'lsa yoki aksincha
+          if (targetIsStarter !== draggedIsStarter) {
+            const substitutionResult = performStarterSubstitution(
+              homeTeam,
+              awayTeam,
+              draggedTeamType,
+              targetIsStarter ? targetPlayerID : draggedPlayerID, // Starter player ID
+              targetIsStarter ? draggedPlayerID : targetPlayerID // Reserve player ID
+            );
+            // Agar zamena muvaffaqiyatsiz bo'lsa (darvozabon xatosi), hech narsa qilmaymiz
+            if (!substitutionResult) {
+              return;
+            }
+          }
+        }
+        // Container ustiga drop qilishga ruxsat bermaymiz - faqat player card ustiga drop qilish mumkin
       } catch (error) {
-        console.error("Starter zamena xatolik:", error);
+        console.error("Drag drop xatolik:", error);
       }
     });
   });
+
+  // Field containerlarni topish
+  const fieldContainers = starterContainers
+    .map((container) => container.querySelector(".field-container"))
+    .filter(Boolean);
+
+  // Containerlar uchun drop eventlar (starter containers va field containers)
+  starterContainers.forEach((container) => {
+    const containerId = container.id;
+    const containerTeamType = containerId.startsWith("home") ? "home" : "away";
+
+    // Field container ni topish
+    const fieldContainer = container.querySelector(".field-container");
+    const targetContainer = fieldContainer || container;
+
+    targetContainer.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      targetContainer.classList.add("drop-zone-active");
+    });
+
+    targetContainer.addEventListener("dragleave", (e) => {
+      targetContainer.classList.remove("drop-zone-active");
+    });
+
+    targetContainer.addEventListener("drop", (e) => {
+      // Agar player card ustiga drop qilingan bo'lsa, container eventini bekor qilish
+      const playerCard = e.target.closest(".player-card");
+      if (playerCard) {
+        return; // Player card drop event o'zi boshqaradi
+      }
+
+      // Container bo'sh qismiga drop qilishga ruxsat bermaymiz
+      // Faqat player card ustiga drop qilish mumkin
+      e.preventDefault();
+      e.stopPropagation();
+      targetContainer.classList.remove("drop-zone-active");
+    });
+  });
+
+  // Field line containerlar uchun ham drop eventlar
+  fieldContainers.forEach((fieldContainer) => {
+    const fieldLines = fieldContainer.querySelectorAll(".field-line");
+    fieldLines.forEach((fieldLine) => {
+      fieldLine.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        fieldLine.classList.add("drop-zone-active");
+      });
+
+      fieldLine.addEventListener("dragleave", (e) => {
+        fieldLine.classList.remove("drop-zone-active");
+      });
+
+      fieldLine.addEventListener("drop", (e) => {
+        // Agar player card ustiga drop qilingan bo'lsa, field line eventini bekor qilish
+        const playerCard = e.target.closest(".player-card");
+        if (playerCard) {
+          return; // Player card drop event o'zi boshqaradi
+        }
+
+        // Field line bo'sh qismiga drop qilishga ruxsat bermaymiz
+        // Faqat player card ustiga drop qilish mumkin
+        e.preventDefault();
+        e.stopPropagation();
+        fieldLine.classList.remove("drop-zone-active");
+      });
+    });
+  });
+
+  reserveContainers.forEach((container) => {
+    const containerId = container.id;
+    const containerTeamType = containerId.startsWith("home") ? "home" : "away";
+
+    container.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      container.classList.add("drop-zone-active");
+    });
+
+    container.addEventListener("dragleave", (e) => {
+      container.classList.remove("drop-zone-active");
+    });
+
+    container.addEventListener("drop", (e) => {
+      // Agar player card ustiga drop qilingan bo'lsa, container eventini bekor qilish
+      const playerCard = e.target.closest(".player-card");
+      if (playerCard) {
+        return; // Player card drop event o'zi boshqaradi
+      }
+
+      // Container bo'sh qismiga drop qilishga ruxsat bermaymiz
+      // Faqat player card ustiga drop qilish mumkin
+      e.preventDefault();
+      e.stopPropagation();
+      container.classList.remove("drop-zone-active");
+    });
+  });
+}
+
+// Starterlar sonini hisoblash
+function getStarterCount(team) {
+  if (!team || !team.tp) return 0;
+  return team.tp.filter((p) => p.starter === true).length;
+}
+
+// O'yinchi holatini o'zgartirish (starter <-> reserve)
+function performPlayerStatusChange(
+  homeTeam,
+  awayTeam,
+  teamType,
+  playerID,
+  newIsStarter
+) {
+  // Team object ni topish
+  const team = teams.find(
+    (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+  );
+
+  if (!team || !team.tp) {
+    console.error("Jamoa topilmadi");
+    return false;
+  }
+
+  // O'yinchini topish
+  const player = team.tp.find((p) => p.PlayerID === playerID);
+
+  if (!player) {
+    console.error("O'yinchi topilmadi");
+    return false;
+  }
+
+  const oldIsStarter = player.starter === true;
+
+  // Agar holat o'zgarmagan bo'lsa, hech narsa qilmaymiz
+  if (oldIsStarter === newIsStarter) {
+    return false;
+  }
+
+  // Agar starter qilmoqchi bo'lsak va allaqachon 11 ta yoki ko'proq starter bo'lsa
+  if (newIsStarter) {
+    const currentStarterCount = getStarterCount(team);
+    console.log(
+      `📊 Starterlar soni: ${currentStarterCount}/11 (${player.name} qo'shilmoqda)`
+    );
+    if (currentStarterCount >= 11) {
+      // Avtomatik ravishda bitta starter ni reserve ga o'tkazish
+      const starters = team.tp.filter(
+        (p) => p.PlayerID !== playerID && p.starter === true
+      );
+      if (starters.length > 0) {
+        // Birinchi topilgan starter ni reserve ga o'tkazish
+        const playerToRemove = starters[0];
+        playerToRemove.starter = false;
+        console.log(
+          `🔄 Avtomatik zamena: ${playerToRemove.name} reserve ga o'tkazildi (11 ta limit)`
+        );
+
+        // UI ni yangilash
+        updatePlayerCardUI(
+          homeTeam,
+          awayTeam,
+          teamType,
+          playerToRemove.PlayerID,
+          false
+        );
+
+        // Zamena qilingan o'yinchilarni saqlash
+        const matchKey = `${homeTeam}-${awayTeam}`;
+        if (!starterSubstitutions[matchKey]) {
+          starterSubstitutions[matchKey] = {
+            home: { added: [], removed: [] },
+            away: { added: [], removed: [] },
+          };
+        }
+        if (
+          !starterSubstitutions[matchKey][teamType].removed.includes(
+            playerToRemove.PlayerID
+          )
+        ) {
+          starterSubstitutions[matchKey][teamType].removed.push(
+            playerToRemove.PlayerID
+          );
+        }
+      } else {
+        console.warn("⚠️ 11 ta starter limit, lekin zamena qilish mumkin emas");
+        return false;
+      }
+    }
+  }
+
+  // Holatni o'zgartirish
+  player.starter = newIsStarter;
+
+  console.log(
+    `🔄 Holat o'zgardi: ${player.name} (starter: ${oldIsStarter} -> ${newIsStarter})`
+  );
+
+  // Zamena qilingan o'yinchilarni saqlash (winrate update uchun)
+  const matchKey = `${homeTeam}-${awayTeam}`;
+  if (!starterSubstitutions[matchKey]) {
+    starterSubstitutions[matchKey] = {
+      home: { added: [], removed: [] },
+      away: { added: [], removed: [] },
+    };
+  }
+
+  if (newIsStarter) {
+    // Reserve -> Starter
+    if (!starterSubstitutions[matchKey][teamType].added.includes(playerID)) {
+      starterSubstitutions[matchKey][teamType].added.push(playerID);
+      console.log(
+        `⭐ O'yinchi starter qilindi (added): ${player.name} (${teamType}) - winrate yoziladi`
+      );
+    }
+    // Agar oldin removed ro'yxatida bo'lsa, olib tashlash
+    const removedIndex =
+      starterSubstitutions[matchKey][teamType].removed.indexOf(playerID);
+    if (removedIndex > -1) {
+      starterSubstitutions[matchKey][teamType].removed.splice(removedIndex, 1);
+    }
+  } else {
+    // Starter -> Reserve
+    if (!starterSubstitutions[matchKey][teamType].removed.includes(playerID)) {
+      starterSubstitutions[matchKey][teamType].removed.push(playerID);
+      console.log(
+        `🔄 O'yinchi reserve qilindi (removed): ${player.name} (${teamType}) - winrate yozilmaydi`
+      );
+    }
+    // Agar oldin added ro'yxatida bo'lsa, olib tashlash
+    const addedIndex =
+      starterSubstitutions[matchKey][teamType].added.indexOf(playerID);
+    if (addedIndex > -1) {
+      starterSubstitutions[matchKey][teamType].added.splice(addedIndex, 1);
+    }
+  }
+
+  // UI ni yangilash
+  updatePlayerCardUI(homeTeam, awayTeam, teamType, playerID, newIsStarter);
+  return true;
+}
+
+// Error message ko'rsatish funksiyasi
+function showCardError(cardElement, message) {
+  // Eski error messagelarni olib tashlash
+  const existingError = cardElement.querySelector(".card-error-message");
+  if (existingError) {
+    existingError.remove();
+  }
+
+  // Qizil rang qo'shish
+  cardElement.classList.add("card-error");
+
+  // Error message yaratish
+  const errorDiv = document.createElement("div");
+  errorDiv.className = "card-error-message";
+  errorDiv.textContent = message;
+  cardElement.appendChild(errorDiv);
+
+  // 3 soniyadan keyin error ni olib tashlash
+  setTimeout(() => {
+    cardElement.classList.remove("card-error");
+    if (errorDiv.parentNode) {
+      errorDiv.remove();
+    }
+  }, 3000);
 }
 
 // Starter zamena qilish funksiyasi
@@ -7241,7 +7861,7 @@ function performStarterSubstitution(
 
   if (!team || !team.tp) {
     console.error("Jamoa topilmadi");
-    return;
+    return false;
   }
 
   // O'yinchilarni topish
@@ -7250,7 +7870,44 @@ function performStarterSubstitution(
 
   if (!starterPlayer || !reservePlayer) {
     console.error("O'yinchi topilmadi");
-    return;
+    return false;
+  }
+
+  // Darvozabon zamena qilish tekshiruvi
+  const starterPos = normalizePosition(starterPlayer.position);
+  const reservePos = normalizePosition(reservePlayer.position);
+
+  // Agar starter darvozabon bo'lsa
+  if (starterPos === "GK") {
+    // Reserve ham darvozabon bo'lishi kerak
+    if (reservePos !== "GK") {
+      // Error message ko'rsatish
+      const starterCard = document.querySelector(
+        `.player-card[data-player-id="${starterPlayerID}"][data-team-type="${teamType}"]`
+      );
+      if (starterCard) {
+        showCardError(
+          starterCard,
+          "⚠️ Darvozabon faqat darvozabon bilan zamena qilinadi!"
+        );
+      }
+      return false;
+    }
+  }
+
+  // Agar reserve darvozabon bo'lsa va starter darvozabon bo'lmasa
+  if (reservePos === "GK" && starterPos !== "GK") {
+    // Error message ko'rsatish
+    const reserveCard = document.querySelector(
+      `.player-card[data-player-id="${reservePlayerID}"][data-team-type="${teamType}"]`
+    );
+    if (reserveCard) {
+      showCardError(
+        reserveCard,
+        "⚠️ Darvozabon faqat darvozabon bilan zamena qilinadi!"
+      );
+    }
+    return false;
   }
 
   // Zamena qilish
@@ -7290,9 +7947,162 @@ function performStarterSubstitution(
     );
   }
 
-  // UI ni yangilash
-  updatePlayerRowUI(homeTeam, awayTeam, teamType, starterPlayerID, false);
-  updatePlayerRowUI(homeTeam, awayTeam, teamType, reservePlayerID, true);
+  // UI ni yangilash - maydon sxemasini qayta render qilish
+  const starterContainer = document.getElementById(
+    `${teamType}StarterPlayers-${homeTeam}-${awayTeam}`
+  );
+  if (starterContainer) {
+    const team = teams.find(
+      (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+    );
+    if (team && team.tp) {
+      // Eski cardlardan data-listener-set atributini olib tashlash (agar mavjud bo'lsa)
+      const oldCards = starterContainer.querySelectorAll(
+        ".player-card[data-listener-set]"
+      );
+      oldCards.forEach((card) => card.removeAttribute("data-listener-set"));
+
+      starterContainer.innerHTML = renderStarterPlayers(
+        team.tp,
+        homeTeam,
+        awayTeam,
+        teamType
+      );
+      // Event listenerlarni qayta sozlash
+      setTimeout(() => {
+        setupStarterSubstitution(homeTeam, awayTeam);
+        setupPlayerCardInputs(homeTeam, awayTeam); // Floating panel uchun event listenerlarni qayta sozlash
+      }, 50);
+    }
+  }
+
+  // Reserve container ni ham yangilash
+  const reserveContainer = document.getElementById(
+    `${teamType}ReservePlayers-${homeTeam}-${awayTeam}`
+  );
+  if (reserveContainer) {
+    const team = teams.find(
+      (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+    );
+    if (team && team.tp) {
+      // Eski cardlardan data-listener-set atributini olib tashlash (agar mavjud bo'lsa)
+      const oldCards = reserveContainer.querySelectorAll(
+        ".player-card[data-listener-set]"
+      );
+      oldCards.forEach((card) => card.removeAttribute("data-listener-set"));
+
+      reserveContainer.innerHTML = renderReservePlayers(
+        team.tp,
+        homeTeam,
+        awayTeam,
+        teamType
+      );
+      // Event listenerlarni qayta sozlash
+      setTimeout(() => {
+        setupStarterSubstitution(homeTeam, awayTeam);
+        setupPlayerCardInputs(homeTeam, awayTeam); // Floating panel uchun event listenerlarni qayta sozlash
+      }, 50);
+    }
+  }
+
+  return true;
+}
+
+// Player card UI ni yangilash
+function updatePlayerCardUI(homeTeam, awayTeam, teamType, playerID, isStarter) {
+  const prefix = `${teamType}Player-${homeTeam}-${awayTeam}-${playerID}`;
+
+  // Eski card ni topish
+  const oldCard = document.querySelector(
+    `.player-card[data-player-id="${playerID}"][data-team-type="${teamType}"][data-home-team="${homeTeam}"][data-away-team="${awayTeam}"]`
+  );
+
+  if (!oldCard) {
+    // Agar card topilmasa, eski funksiyani chaqirish
+    updatePlayerRowUI(homeTeam, awayTeam, teamType, playerID, isStarter);
+    return;
+  }
+
+  // Team object ni topish
+  const team = teams.find(
+    (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+  );
+  const player = team?.tp?.find((p) => p.PlayerID === playerID);
+
+  if (!player) return;
+
+  // Yangi card HTML yaratish
+  const newCardHTML = renderPlayerCard(
+    player,
+    homeTeam,
+    awayTeam,
+    teamType,
+    isStarter
+  );
+  const tempDiv = document.createElement("div");
+  tempDiv.innerHTML = newCardHTML;
+  const newCard = tempDiv.firstElementChild;
+
+  // Containerlarni aniqlash
+  const starterContainer = document.getElementById(
+    `${teamType}StarterPlayers-${homeTeam}-${awayTeam}`
+  );
+  const reserveContainer = document.getElementById(
+    `${teamType}ReservePlayers-${homeTeam}-${awayTeam}`
+  );
+
+  // Eski card ni o'chirish
+  oldCard.remove();
+
+  // Yangi card ni to'g'ri containerga qo'shish
+  if (isStarter) {
+    // Starter containerga qo'shish - maydon sxemasini qayta render qilish
+    if (starterContainer) {
+      // Maydon sxemasini qayta render qilish
+      const team = teams.find(
+        (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+      );
+      if (team && team.tp) {
+        starterContainer.innerHTML = renderStarterPlayers(
+          team.tp,
+          homeTeam,
+          awayTeam,
+          teamType
+        );
+        // Event listenerlarni qayta sozlash
+        setTimeout(() => {
+          setupStarterSubstitution(homeTeam, awayTeam);
+        }, 50);
+      }
+    }
+  } else {
+    // Reserve containerga qo'shish
+    if (reserveContainer) {
+      reserveContainer.appendChild(newCard);
+    }
+    // Starter container ni ham yangilash (agar bitta starter reserve ga o'tgan bo'lsa)
+    if (starterContainer) {
+      const team = teams.find(
+        (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+      );
+      if (team && team.tp) {
+        starterContainer.innerHTML = renderStarterPlayers(
+          team.tp,
+          homeTeam,
+          awayTeam,
+          teamType
+        );
+        setTimeout(() => {
+          setupStarterSubstitution(homeTeam, awayTeam);
+        }, 50);
+      }
+    }
+  }
+
+  // Event listenerlarni qayta sozlash
+  setTimeout(() => {
+    setupStarterSubstitution(homeTeam, awayTeam);
+  }, 50);
 }
 
 // Player row UI ni yangilash
@@ -7373,7 +8183,422 @@ function updatePlayerRowUI(homeTeam, awayTeam, teamType, playerID, isStarter) {
   }, 50);
 }
 
-// O'yinchilar inputlarini render qilish
+// Reserve o'yinchilarni render qilish (chap panel uchun)
+function renderReservePlayers(players, homeTeam, awayTeam, teamType) {
+  if (!players || players.length === 0) {
+    return "<p>O'yinchilar mavjud emas</p>";
+  }
+
+  // Team object ni topish
+  const team = teams.find(
+    (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+  );
+
+  // Faqat reserve o'yinchilarni filtrlash
+  let reservePlayers = players.filter((player) => player.starter !== true);
+
+  if (reservePlayers.length === 0) {
+    return "<p class='no-players-text'>Reserve o'yinchilar yo'q</p>";
+  }
+
+  // Pozitsiyaga qarab tartiblash (FWD, MID, DEF, GK tartibida)
+  const positionOrder = { FWD: 0, MID: 1, DEF: 2, GK: 3 };
+  reservePlayers = reservePlayers.sort((a, b) => {
+    const posA = normalizePosition(a.position);
+    const posB = normalizePosition(b.position);
+    if (positionOrder[posA] !== positionOrder[posB]) {
+      return positionOrder[posA] - positionOrder[posB];
+    }
+    return a.name.localeCompare(b.name);
+  });
+
+  // Pozitsiyalar bo'yicha guruhlash
+  const playersByPosition = {
+    FWD: [],
+    MID: [],
+    DEF: [],
+    GK: [],
+  };
+
+  reservePlayers.forEach((player) => {
+    const pos = normalizePosition(player.position);
+    playersByPosition[pos].push(player);
+  });
+
+  // Pozitsiya bo'yicha render qilish
+  return `
+    ${playersByPosition.FWD.map((player) =>
+      renderPlayerCard(player, homeTeam, awayTeam, teamType, false)
+    ).join("")}
+    ${playersByPosition.MID.map((player) =>
+      renderPlayerCard(player, homeTeam, awayTeam, teamType, false)
+    ).join("")}
+    ${playersByPosition.DEF.map((player) =>
+      renderPlayerCard(player, homeTeam, awayTeam, teamType, false)
+    ).join("")}
+    ${playersByPosition.GK.map((player) =>
+      renderPlayerCard(player, homeTeam, awayTeam, teamType, false)
+    ).join("")}
+  `;
+}
+
+// Pozitsiyani normalizatsiya qilish (GK, DEF, MID, FWD)
+function normalizePosition(position) {
+  if (!position) return "MID";
+  const pos = position.toLowerCase();
+  if (pos.includes("goalkeeper") || pos.includes("gk") || pos === "gk")
+    return "GK";
+  if (pos.includes("defender") || pos.includes("def") || pos === "def")
+    return "DEF";
+  if (
+    pos.includes("forward") ||
+    pos.includes("attacker") ||
+    pos.includes("fwd") ||
+    pos === "fwd"
+  )
+    return "FWD";
+  if (pos.includes("midfielder") || pos.includes("mid") || pos === "mid")
+    return "MID";
+  return "MID"; // Default
+}
+
+// Starter o'yinchilarni pozitsiyaga qarab tartiblash
+function sortPlayersByPosition(players) {
+  const positionOrder = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
+  return players.sort((a, b) => {
+    const posA = normalizePosition(a.position);
+    const posB = normalizePosition(b.position);
+    if (positionOrder[posA] !== positionOrder[posB]) {
+      return positionOrder[posA] - positionOrder[posB];
+    }
+    return a.name.localeCompare(b.name);
+  });
+}
+
+// Sxemani olish yoki default qo'yish
+function getFormation(homeTeam, awayTeam, teamType) {
+  const matchKey = `${homeTeam}-${awayTeam}`;
+  if (!teamFormations[matchKey]) {
+    teamFormations[matchKey] = { home: "1-4-4-2", away: "1-4-4-2" };
+  }
+  return teamFormations[matchKey][teamType] || "1-4-4-2";
+}
+
+// Sxema o'zgartirish timeoutlari (debounce uchun)
+let formationChangeTimeouts = {};
+
+// Sxemani o'zgartirish (select dan tanlangan sxema bilan)
+function changeFormation(homeTeam, awayTeam, teamType, formationName) {
+  const matchKey = `${homeTeam}-${awayTeam}`;
+  const timeoutKey = `${matchKey}-${teamType}`;
+
+  // Oldingi timeoutni bekor qilish (debounce)
+  if (formationChangeTimeouts[timeoutKey]) {
+    clearTimeout(formationChangeTimeouts[timeoutKey]);
+  }
+
+  // Qisqa kechikish bilan ishlash (tez tanlanganda qotib qolmaslik uchun)
+  formationChangeTimeouts[timeoutKey] = setTimeout(() => {
+    if (!teamFormations[matchKey]) {
+      teamFormations[matchKey] = { home: "1-4-4-2", away: "1-4-4-2" };
+    }
+
+    // Tanlangan sxemani tekshirish
+    const selectedFormation = formations.find((f) => f.name === formationName);
+    if (!selectedFormation) {
+      console.warn(`Formation "${formationName}" topilmadi`);
+      delete formationChangeTimeouts[timeoutKey];
+      return;
+    }
+
+    teamFormations[matchKey][teamType] = selectedFormation.name;
+
+    // Select ni yangilash (agar boshqa joydan o'zgarganda)
+    const formationSelect = document.getElementById(
+      `formation-select-${teamType}-${homeTeam}-${awayTeam}`
+    );
+    if (formationSelect && formationSelect.value !== selectedFormation.name) {
+      formationSelect.value = selectedFormation.name;
+    }
+
+    // Maydon sxemasini qayta render qilish (requestAnimationFrame bilan)
+    const starterContainer = document.getElementById(
+      `${teamType}StarterPlayers-${homeTeam}-${awayTeam}`
+    );
+    if (starterContainer) {
+      const team = teams.find(
+        (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+      );
+      if (team && team.tp) {
+        // requestAnimationFrame bilan DOM yangilanishini optimallashtirish
+        requestAnimationFrame(() => {
+          starterContainer.innerHTML = renderStarterPlayers(
+            team.tp,
+            homeTeam,
+            awayTeam,
+            teamType
+          );
+          // Event listenerlarni qayta sozlash
+          requestAnimationFrame(() => {
+            setupStarterSubstitution(homeTeam, awayTeam);
+          });
+        });
+      }
+    }
+
+    delete formationChangeTimeouts[timeoutKey];
+  }, 50); // 50ms debounce (select uchun kichikroq kechikish)
+}
+
+// O'yinchilarni sxema bo'yicha taqsimlash
+function distributePlayersByFormation(playersByPosition, formationName) {
+  let formation = formations.find((f) => f.name === formationName);
+  if (!formation) {
+    formation = formations[0]; // Default 1-4-4-2
+  }
+
+  const structure = formation.structure;
+  const distributed = {
+    GK: [],
+    DEF: [],
+    MID: [],
+    CAM: [],
+    FWD: [],
+  };
+
+  // GK - doim 1 ta
+  distributed.GK = playersByPosition.GK.slice(0, 1);
+
+  // DEF - sxema bo'yicha
+  distributed.DEF = playersByPosition.DEF.slice(0, structure.DEF);
+
+  // MID va CAM - sxema bo'yicha taqsimlash
+  const allMidfielders = [...playersByPosition.MID];
+  if (structure.CAM > 0) {
+    // Hujumkor yarim himoyachilar (CAM) - eng yaxshi midfielderlar
+    distributed.CAM = allMidfielders.slice(0, structure.CAM);
+    distributed.MID = allMidfielders.slice(
+      structure.CAM,
+      structure.CAM + structure.MID
+    );
+  } else {
+    distributed.MID = allMidfielders.slice(0, structure.MID);
+  }
+
+  // FWD - sxema bo'yicha
+  distributed.FWD = playersByPosition.FWD.slice(0, structure.FWD);
+
+  // Qolgan o'yinchilarni eng yaqin pozitsiyaga qo'shish
+  const remainingDEF = playersByPosition.DEF.slice(structure.DEF);
+  remainingDEF.forEach((p) => {
+    if (distributed.MID.length < structure.MID) {
+      distributed.MID.push(p);
+    } else if (structure.CAM > 0 && distributed.CAM.length < structure.CAM) {
+      distributed.CAM.push(p);
+    } else {
+      distributed.MID.push(p);
+    }
+  });
+
+  const remainingMID = allMidfielders.slice(
+    structure.CAM > 0 ? structure.CAM + structure.MID : structure.MID
+  );
+  remainingMID.forEach((p) => {
+    if (distributed.FWD.length < structure.FWD) {
+      distributed.FWD.push(p);
+    } else if (structure.CAM > 0 && distributed.CAM.length < structure.CAM) {
+      distributed.CAM.push(p);
+    } else {
+      distributed.MID.push(p);
+    }
+  });
+
+  const remainingFWD = playersByPosition.FWD.slice(structure.FWD);
+  remainingFWD.forEach((p) => {
+    if (structure.CAM > 0 && distributed.CAM.length < structure.CAM) {
+      distributed.CAM.push(p);
+    } else if (distributed.MID.length < structure.MID) {
+      distributed.MID.push(p);
+    } else {
+      distributed.MID.push(p);
+    }
+  });
+
+  return distributed;
+}
+
+// Starter o'yinchilarni render qilish (maydon sxemasi bilan)
+function renderStarterPlayers(players, homeTeam, awayTeam, teamType) {
+  if (!players || players.length === 0) {
+    return "<p>O'yinchilar mavjud emas</p>";
+  }
+
+  // Team object ni topish
+  const team = teams.find(
+    (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+  );
+
+  // Faqat starter o'yinchilarni filtrlash
+  let starterPlayers = players.filter((player) => player.starter === true);
+
+  if (starterPlayers.length === 0) {
+    return "<p class='no-players-text'>Starter o'yinchilar yo'q</p>";
+  }
+
+  // Pozitsiyaga qarab tartiblash
+  starterPlayers = sortPlayersByPosition(starterPlayers);
+
+  // Pozitsiyalar bo'yicha guruhlash
+  const playersByPosition = {
+    GK: [],
+    DEF: [],
+    MID: [],
+    FWD: [],
+  };
+
+  starterPlayers.forEach((player) => {
+    const pos = normalizePosition(player.position);
+    playersByPosition[pos].push(player);
+  });
+
+  // Sxemani olish
+  const formationName = getFormation(homeTeam, awayTeam, teamType);
+
+  // O'yinchilarni sxema bo'yicha taqsimlash
+  const distributed = distributePlayersByFormation(
+    playersByPosition,
+    formationName
+  );
+
+  // Maydon sxemasini render qilish - 5 chiziq (FWD yuqorida, GK pastda)
+  return `
+    <div class="field-container" data-home-team="${homeTeam}" data-away-team="${awayTeam}" data-team-type="${teamType}">
+      <!-- FWD chiziq (yuqorida) -->
+      <div class="field-line field-line-fwd">
+        ${distributed.FWD.map((player) =>
+          renderPlayerCard(player, homeTeam, awayTeam, teamType, true)
+        ).join("")}
+      </div>
+      <!-- CAM chiziq (hujumkor yarim himoya) -->
+      <div class="field-line field-line-cam">
+        ${distributed.CAM.map((player) =>
+          renderPlayerCard(player, homeTeam, awayTeam, teamType, true)
+        ).join("")}
+      </div>
+      <!-- MID chiziq (yarim himoya) -->
+      <div class="field-line field-line-mid">
+        ${distributed.MID.map((player) =>
+          renderPlayerCard(player, homeTeam, awayTeam, teamType, true)
+        ).join("")}
+      </div>
+      <!-- DEF chiziq (himoya) -->
+      <div class="field-line field-line-def">
+        ${distributed.DEF.map((player) =>
+          renderPlayerCard(player, homeTeam, awayTeam, teamType, true)
+        ).join("")}
+      </div>
+      <!-- GK chiziq (pastda) -->
+      <div class="field-line field-line-gk">
+        ${distributed.GK.map((player) =>
+          renderPlayerCard(player, homeTeam, awayTeam, teamType, true)
+        ).join("")}
+      </div>
+    </div>
+  `;
+}
+
+// O'yinchi kartasini render qilish (umumiy funksiya)
+function renderPlayerCard(player, homeTeam, awayTeam, teamType, isStarter) {
+  const prefix = `${teamType}Player-${homeTeam}-${awayTeam}-${player.PlayerID}`;
+
+  // Team object ni topish
+  const team = teams.find(
+    (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+  );
+
+  // To'g'ri blocked tekshiruvi
+  const nextMatch =
+    player.nextMatch !== undefined && player.nextMatch !== null
+      ? player.nextMatch
+      : true;
+  const injury = player.injury === true;
+
+  const hasRedCardInLastMatch = team
+    ? checkRedCardInLastMatch(team, player.PlayerID)
+    : false;
+
+  const isBlocked = !nextMatch || injury || hasRedCardInLastMatch;
+  const disabledAttr = isBlocked ? "disabled" : "";
+
+  // Blocked sababini aniqlash
+  let blockedReason = "";
+  if (injury) {
+    blockedReason = "Jarohat";
+  } else if (hasRedCardInLastMatch) {
+    blockedReason = "Qizil kartochka";
+  } else if (!nextMatch) {
+    blockedReason = "Maydonga tushmaydi";
+  }
+
+  const showUnblockCheckbox = injury && isBlocked;
+
+  // Starter: false bo'lgan o'yinchilar uchun inputlar disabled bo'lishi kerak
+  const starterDisabledAttr = !isStarter ? "disabled" : "";
+  const finalDisabledAttr = isBlocked ? "disabled" : starterDisabledAttr;
+
+  // Draggable va drop-zone classlari - ikkala tomon ham draggable
+  const dragClass = "player-draggable";
+  const draggableAttr = 'draggable="true"';
+
+  return `
+    <div class="player-card ${dragClass} ${
+    isStarter ? "player-starter-card" : "player-reserve-card"
+  } ${isBlocked ? "player-blocked" : ""}" 
+         data-player-id="${player.PlayerID}" 
+         data-team-type="${teamType}" 
+         data-original-starter="${isStarter}"
+         ${draggableAttr}
+         data-home-team="${homeTeam}"
+         data-away-team="${awayTeam}">
+      <!-- Control imojlar - yuqori o'ng burchak -->
+      <div class="player-control-badges" id="${prefix}-control-badges"></div>
+      <!-- Player info - ustida -->
+      <div class="player-card-top">
+        <!-- Player shirt number -->
+        <div class="player-card-header">
+          <div class="player-shirt-number">${player.shirtNumber || ""}</div>
+        </div>
+        <!-- Player info - number pastida -->
+        <div class="player-card-info">
+          <strong>${player.name}</strong>
+          <span class="player-position-card">${player.position || ""}</span>
+        </div>
+      </div>
+      <!-- Player stats inputs - card tagida flex -->
+      ${
+        isStarter
+          ? `<div class="player-card-stats-bottom" style="display: none;">
+        <select id="${prefix}-goals" class="stat-input-goal" ${finalDisabledAttr}>
+          ${[...Array(11).keys()]
+            .map((i) => `<option value="${i}">${i}</option>`)
+            .join("")}
+        </select>
+        <select id="${prefix}-assists" class="stat-input-assist" ${finalDisabledAttr}>
+          ${[...Array(11).keys()]
+            .map((i) => `<option value="${i}">${i}</option>`)
+            .join("")}
+        </select>
+        <input type="checkbox" id="${prefix}-yellow" class="stat-checkbox-yellow" ${finalDisabledAttr}>
+        <input type="checkbox" id="${prefix}-red" class="stat-checkbox-red" ${finalDisabledAttr}>
+        <input type="checkbox" id="${prefix}-injury" class="stat-checkbox-injury" ${finalDisabledAttr}>
+      </div>`
+          : `<div class="player-card-stats"></div>`
+      }
+    </div>
+  `;
+}
+
+// O'yinchilar inputlarini render qilish (eski funksiya - backward compatibility uchun)
 function renderPlayerInputs(players, homeTeam, awayTeam, teamType) {
   if (!players || players.length === 0) {
     return "<p>O'yinchilar mavjud emas</p>";
@@ -7436,12 +8661,10 @@ function renderPlayerInputs(players, homeTeam, awayTeam, teamType) {
         player.PlayerID
       }" data-team-type="${teamType}" data-original-starter="${isStarter}">
         <div class="player-info">
-          <img src="${
-            player.photo || "./icons/TopPlayer.jfif"
-          }" class="player-photo-small" alt="${
-        player.name
-      }" onerror="this.onerror=null;this.src='./icons/TopPlayer.jfif';">
-          <span><strong>${player.name}</strong> (${player.position})</span>
+          <div class="player-shirt-number-small">${
+            player.shirtNumber || ""
+          }</div>
+          <span><strong>${player.name}</strong></span>
           ${starterBadge}
           ${
             isBlocked
@@ -7740,6 +8963,7 @@ function setupStarterClick(matchDiv, homeTeam, awayTeam) {
 // Modalni yopish
 document.getElementById("closeModal").addEventListener("click", () => {
   document.getElementById("updateScoreModal").style.display = "none"; // Modalni yopish
+  closePlayerStatsFloatingPanel(); // Floating panelni ham yopish
 });
 
 // Saqlash tugmasini tekshirish
@@ -9054,3 +10278,967 @@ setInterval(startTesterButtonAnimation, 300000);
 
 // Also trigger animation on page load after 5 minutes
 setTimeout(startTesterButtonAnimation, 300000);
+
+// ================= PLAYER CARD INPUTS SETUP =================
+function setupPlayerCardInputs(homeTeam, awayTeam) {
+  console.log(
+    `[DEBUG] setupPlayerCardInputs called - homeTeam: ${homeTeam}, awayTeam: ${awayTeam}`
+  );
+
+  // Barcha player cardlarni topish
+  const playerCards = document.querySelectorAll(
+    `.player-card[data-home-team="${homeTeam}"][data-away-team="${awayTeam}"]`
+  );
+
+  console.log(`[DEBUG] Found ${playerCards.length} player cards`);
+
+  playerCards.forEach((playerCard) => {
+    const playerID = parseInt(playerCard.getAttribute("data-player-id"));
+    const teamType = playerCard.getAttribute("data-team-type");
+    const isStarter =
+      playerCard.getAttribute("data-original-starter") === "true";
+    const prefix = `${teamType}Player-${homeTeam}-${awayTeam}-${playerID}`;
+
+    // Agar event listenerlar allaqachon qo'shilgan bo'lsa, o'tkazib yuborish
+    if (playerCard.hasAttribute("data-listener-set")) {
+      console.log(
+        `[DEBUG] Event listeners already set for PlayerID: ${playerID}, skipping...`
+      );
+      return;
+    }
+
+    // Event listenerlar qo'shilganini belgilash
+    playerCard.setAttribute("data-listener-set", "true");
+
+    // Input elementlarni topish
+    const goalsInput = document.getElementById(`${prefix}-goals`);
+    const assistsInput = document.getElementById(`${prefix}-assists`);
+    const yellowCheckbox = document.getElementById(`${prefix}-yellow`);
+    const redCheckbox = document.getElementById(`${prefix}-red`);
+    const injuryCheckbox = document.getElementById(`${prefix}-injury`);
+    const substituteOutCheckbox = document.getElementById(
+      `${prefix}-substitute-out`
+    );
+
+    // Goals input
+    if (goalsInput) {
+      goalsInput.addEventListener("change", () => {
+        updateStatBadges(prefix, "goal", parseInt(goalsInput.value) || 0);
+      });
+    }
+
+    // Assists input
+    if (assistsInput) {
+      assistsInput.addEventListener("change", () => {
+        updateStatBadges(prefix, "assist", parseInt(assistsInput.value) || 0);
+      });
+    }
+
+    // Yellow checkbox
+    if (yellowCheckbox) {
+      yellowCheckbox.addEventListener("change", () => {
+        updateStatBadges(prefix, "yellow", yellowCheckbox.checked ? 1 : 0);
+      });
+    }
+
+    // Red checkbox
+    if (redCheckbox) {
+      redCheckbox.addEventListener("change", () => {
+        updateStatBadges(prefix, "red", redCheckbox.checked ? 1 : 0);
+      });
+    }
+
+    // Injury checkbox
+    if (injuryCheckbox) {
+      injuryCheckbox.addEventListener("change", () => {
+        updateStatBadges(prefix, "injury", injuryCheckbox.checked ? 1 : 0);
+      });
+    }
+
+    // Card click handler - toggle stats visibility (faqat starter cardlar uchun)
+    // Mousedown/mouseup orqali click eventni aniqlash - drag bilan conflict bo'lmasligi uchun
+    const statsBottom = playerCard.querySelector(".player-card-stats-bottom");
+    if (statsBottom && isStarter) {
+      // Stats-bottom yashirish (player card ichida emas)
+      statsBottom.style.display = "none";
+
+      let mouseDownX = 0;
+      let mouseDownY = 0;
+      let mouseDownTime = 0;
+      let isDragging = false; // Drag jarayonida flag
+      let dragEndTime = 0; // Drag end vaqti
+
+      // Drag eventlarni kuzatish
+      playerCard.addEventListener("dragstart", (e) => {
+        console.log(
+          `[DEBUG] dragstart - PlayerID: ${playerID}, isDragging: true`
+        );
+        isDragging = true;
+      });
+
+      playerCard.addEventListener("dragend", (e) => {
+        console.log(
+          `[DEBUG] dragend - PlayerID: ${playerID}, isDragging: false`
+        );
+        isDragging = false;
+        dragEndTime = Date.now();
+        // Drag-end dan keyin mousedown/mouseup eventlarini qayta tiklash uchun qisqa timeout
+        setTimeout(() => {
+          console.log(
+            `[DEBUG] dragend timeout - PlayerID: ${playerID}, resetting flags`
+          );
+          isDragging = false;
+        }, 100);
+      });
+
+      playerCard.addEventListener("mousedown", (e) => {
+        // Don't handle if clicking on inputs/checkboxes themselves or their container
+        if (e.target.closest(".player-card-stats-bottom")) {
+          console.log(
+            `[DEBUG] mousedown - PlayerID: ${playerID}, ignored (stats-bottom)`
+          );
+          return;
+        }
+
+        // Agar hozirgi vaqtda drag jarayonida bo'lsa, mousedown ni e'tiborsiz qoldirish
+        // Lekin drag-end dan keyin mousedown ni qabul qilish kerak
+        const timeSinceDragEnd = Date.now() - dragEndTime;
+        if (
+          (isDragging || playerCard.classList.contains("dragging")) &&
+          timeSinceDragEnd < 100
+        ) {
+          console.log(
+            `[DEBUG] mousedown - PlayerID: ${playerID}, ignored (isDragging: ${isDragging}, hasDraggingClass: ${playerCard.classList.contains(
+              "dragging"
+            )}, timeSinceDragEnd: ${timeSinceDragEnd}ms)`
+          );
+          return;
+        }
+
+        mouseDownX = e.clientX;
+        mouseDownY = e.clientY;
+        mouseDownTime = Date.now();
+        console.log(
+          `[DEBUG] mousedown - PlayerID: ${playerID}, captured at (${mouseDownX}, ${mouseDownY}), time: ${mouseDownTime}`
+        );
+      });
+
+      playerCard.addEventListener("mouseup", (e) => {
+        // Don't handle if clicking on inputs/checkboxes themselves or their container
+        if (e.target.closest(".player-card-stats-bottom")) {
+          console.log(
+            `[DEBUG] mouseup - PlayerID: ${playerID}, ignored (stats-bottom)`
+          );
+          return;
+        }
+
+        // Agar hozirgi vaqtda drag jarayonida bo'lsa, click eventni bekor qilish
+        if (isDragging || playerCard.classList.contains("dragging")) {
+          console.log(
+            `[DEBUG] mouseup - PlayerID: ${playerID}, ignored (isDragging: ${isDragging}, hasDraggingClass: ${playerCard.classList.contains(
+              "dragging"
+            )})`
+          );
+          return;
+        }
+
+        // Agar drag-end dan keyin juda qisqa vaqt o'tgan bo'lsa (50ms), click eventni bekor qilish
+        // Bu drag-drop qilgandan keyin darhol click qilishni oldini oladi
+        const timeSinceDragEnd = Date.now() - dragEndTime;
+        if (timeSinceDragEnd < 50 && dragEndTime > 0) {
+          console.log(
+            `[DEBUG] mouseup - PlayerID: ${playerID}, ignored (timeSinceDragEnd: ${timeSinceDragEnd}ms < 50ms)`
+          );
+          return;
+        }
+
+        const mouseUpX = e.clientX;
+        const mouseUpY = e.clientY;
+        const mouseUpTime = Date.now();
+
+        // Agar mouseDownTime 0 bo'lsa (ya'ni mousedown event ishlamagan), hozirgi vaqtni ishlatish
+        // Bu drag-drop qilgandan keyin birinchi click uchun kerak
+        if (mouseDownTime === 0) {
+          console.log(
+            `[DEBUG] mouseup - PlayerID: ${playerID}, mouseDownTime is 0, using current time`
+          );
+          mouseDownTime = mouseUpTime;
+          mouseDownX = mouseUpX;
+          mouseDownY = mouseUpY;
+        }
+
+        const distance = Math.sqrt(
+          Math.pow(mouseUpX - mouseDownX, 2) +
+            Math.pow(mouseUpY - mouseDownY, 2)
+        );
+        const timeDiff = mouseUpTime - mouseDownTime;
+
+        console.log(
+          `[DEBUG] mouseup - PlayerID: ${playerID}, distance: ${distance.toFixed(
+            2
+          )}px, timeDiff: ${timeDiff}ms, mouseDownTime: ${mouseDownTime}, mouseUpTime: ${mouseUpTime}`
+        );
+
+        // Agar masofa kichik (< 5px) va vaqt qisqa (< 300ms), u holda click hisoblash
+        if (distance < 5 && timeDiff < 300) {
+          console.log(
+            `[DEBUG] mouseup - PlayerID: ${playerID}, CLICK DETECTED! Opening floating panel...`
+          );
+          e.stopPropagation();
+          e.preventDefault();
+
+          // Floating panelni ko'rsatish
+          showPlayerStatsFloatingPanel(
+            playerCard,
+            prefix,
+            homeTeam,
+            awayTeam,
+            teamType
+          );
+        } else {
+          console.log(
+            `[DEBUG] mouseup - PlayerID: ${playerID}, NOT a click (distance: ${distance.toFixed(
+              2
+            )}px >= 5px OR timeDiff: ${timeDiff}ms >= 300ms)`
+          );
+        }
+      });
+
+      // Touch events uchun ham qo'llab-quvvatlash
+      playerCard.addEventListener("touchstart", (e) => {
+        if (e.target.closest(".player-card-stats-bottom")) {
+          return;
+        }
+
+        // Agar hozirgi vaqtda drag jarayonida bo'lsa
+        if (isDragging || playerCard.classList.contains("dragging")) {
+          return;
+        }
+
+        const touch = e.touches[0];
+        mouseDownX = touch.clientX;
+        mouseDownY = touch.clientY;
+        mouseDownTime = Date.now();
+        console.log(
+          `[DEBUG] touchstart - PlayerID: ${playerID}, captured at (${mouseDownX}, ${mouseDownY})`
+        );
+      });
+
+      playerCard.addEventListener("touchend", (e) => {
+        if (e.target.closest(".player-card-stats-bottom")) {
+          return;
+        }
+
+        // Agar hozirgi vaqtda drag jarayonida bo'lsa
+        if (isDragging || playerCard.classList.contains("dragging")) {
+          console.log(
+            `[DEBUG] touchend - PlayerID: ${playerID}, ignored (isDragging: ${isDragging})`
+          );
+          return;
+        }
+
+        // Agar drag-end dan keyin juda qisqa vaqt o'tgan bo'lsa (50ms)
+        const timeSinceDragEnd = Date.now() - dragEndTime;
+        if (timeSinceDragEnd < 50 && dragEndTime > 0) {
+          console.log(
+            `[DEBUG] touchend - PlayerID: ${playerID}, ignored (timeSinceDragEnd: ${timeSinceDragEnd}ms < 50ms)`
+          );
+          return;
+        }
+
+        const touch = e.changedTouches[0];
+        const mouseUpX = touch.clientX;
+        const mouseUpY = touch.clientY;
+        const mouseUpTime = Date.now();
+        const distance = Math.sqrt(
+          Math.pow(mouseUpX - mouseDownX, 2) +
+            Math.pow(mouseUpY - mouseDownY, 2)
+        );
+        const timeDiff = mouseUpTime - mouseDownTime;
+
+        console.log(
+          `[DEBUG] touchend - PlayerID: ${playerID}, distance: ${distance.toFixed(
+            2
+          )}px, timeDiff: ${timeDiff}ms`
+        );
+
+        if (distance < 10 && timeDiff < 300) {
+          console.log(
+            `[DEBUG] touchend - PlayerID: ${playerID}, TOUCH CLICK DETECTED! Opening floating panel...`
+          );
+          e.preventDefault();
+          e.stopPropagation();
+
+          // Floating panelni ko'rsatish
+          showPlayerStatsFloatingPanel(
+            playerCard,
+            prefix,
+            homeTeam,
+            awayTeam,
+            teamType
+          );
+        }
+      });
+    }
+
+    // Substitute out checkbox - o'yinchini kitishga o'tkazish
+    if (substituteOutCheckbox) {
+      substituteOutCheckbox.addEventListener("change", () => {
+        if (substituteOutCheckbox.checked) {
+          // O'yinchini kitishga o'tkazish
+          substitutePlayerOut(homeTeam, awayTeam, teamType, playerID);
+        }
+      });
+    }
+
+    // Dastlabki qiymatlarni yuklash
+    if (goalsInput)
+      updateStatBadges(prefix, "goal", parseInt(goalsInput.value) || 0);
+    if (assistsInput)
+      updateStatBadges(prefix, "assist", parseInt(assistsInput.value) || 0);
+    if (yellowCheckbox)
+      updateStatBadges(prefix, "yellow", yellowCheckbox.checked ? 1 : 0);
+    if (redCheckbox)
+      updateStatBadges(prefix, "red", redCheckbox.checked ? 1 : 0);
+    if (injuryCheckbox)
+      updateStatBadges(prefix, "injury", injuryCheckbox.checked ? 1 : 0);
+
+    // Control badges hover funksiyasini qo'shish
+    setupControlBadgesHover(playerCard, prefix);
+  });
+}
+
+// Control badges hover funksiyasi
+function setupControlBadgesHover(playerCard, prefix) {
+  const badgesContainer = document.getElementById(`${prefix}-control-badges`);
+  if (!badgesContainer) return;
+
+  const controlBadges = badgesContainer.querySelectorAll(".control-badge");
+  controlBadges.forEach((badge) => {
+    badge.addEventListener("mouseenter", () => {
+      badge.classList.add("badge-hover");
+    });
+
+    badge.addEventListener("mouseleave", () => {
+      badge.classList.remove("badge-hover");
+    });
+  });
+}
+
+// Floating panelni ko'rsatish - starter player uchun
+function showPlayerStatsFloatingPanel(
+  playerCard,
+  prefix,
+  homeTeam,
+  awayTeam,
+  teamType
+) {
+  console.log(
+    `[DEBUG] showPlayerStatsFloatingPanel called - PlayerID: ${prefix}, homeTeam: ${homeTeam}, awayTeam: ${awayTeam}, teamType: ${teamType}`
+  );
+
+  // Eski panelni olib tashlash
+  const existingPanel = document.getElementById("playerStatsFloatingPanel");
+  if (existingPanel) {
+    console.log(`[DEBUG] Removing existing floating panel`);
+    existingPanel.remove();
+  }
+
+  // Player ma'lumotlarini olish
+  const playerNameEl =
+    playerCard.querySelector(".player-info strong") ||
+    playerCard.querySelector("strong");
+  const playerName = playerNameEl
+    ? playerNameEl.textContent.trim()
+    : "O'yinchi";
+  console.log(`[DEBUG] Player name: ${playerName}`);
+
+  // Panel yaratish
+  const panel = document.createElement("div");
+  panel.id = "playerStatsFloatingPanel";
+  panel.className = "player-stats-floating-panel active";
+
+  // Input elementlarni topish
+  const goalsInput = document.getElementById(`${prefix}-goals`);
+  const assistsInput = document.getElementById(`${prefix}-assists`);
+  const yellowCheckbox = document.getElementById(`${prefix}-yellow`);
+  const redCheckbox = document.getElementById(`${prefix}-red`);
+  const injuryCheckbox = document.getElementById(`${prefix}-injury`);
+
+  console.log(`[DEBUG] Input elements found:`, {
+    goalsInput: !!goalsInput,
+    assistsInput: !!assistsInput,
+    yellowCheckbox: !!yellowCheckbox,
+    redCheckbox: !!redCheckbox,
+    injuryCheckbox: !!injuryCheckbox,
+  });
+
+  panel.innerHTML = `
+    <button class="close-panel" onclick="closePlayerStatsFloatingPanel()">✕</button>
+    <div class="panel-header">${playerName}</div>
+    
+    <div class="stat-input-group">
+      <label>Gollar:</label>
+      <select id="${prefix}-goals-floating" class="stat-input-goal-floating">
+        ${[...Array(11).keys()]
+          .map(
+            (i) =>
+              `<option value="${i}" ${
+                goalsInput && parseInt(goalsInput.value) === i ? "selected" : ""
+              }>${i}</option>`
+          )
+          .join("")}
+      </select>
+    </div>
+    
+    <div class="stat-input-group">
+      <label>Assistlar:</label>
+      <select id="${prefix}-assists-floating" class="stat-input-assist-floating">
+        ${[...Array(11).keys()]
+          .map(
+            (i) =>
+              `<option value="${i}" ${
+                assistsInput && parseInt(assistsInput.value) === i
+                  ? "selected"
+                  : ""
+              }>${i}</option>`
+          )
+          .join("")}
+      </select>
+    </div>
+    
+    <div class="stat-input-group">
+      <label class="checkbox-label">
+        <input type="checkbox" id="${prefix}-yellow-floating" class="stat-checkbox-yellow-floating" ${
+    yellowCheckbox && yellowCheckbox.checked ? "checked" : ""
+  }>
+        <span>Sariq kartochka</span>
+      </label>
+    </div>
+    
+    <div class="stat-input-group">
+      <label class="checkbox-label">
+        <input type="checkbox" id="${prefix}-red-floating" class="stat-checkbox-red-floating" ${
+    redCheckbox && redCheckbox.checked ? "checked" : ""
+  }>
+        <span>Qizil kartochka</span>
+      </label>
+    </div>
+    
+    <div class="stat-input-group">
+      <label class="checkbox-label">
+        <input type="checkbox" id="${prefix}-injury-floating" class="stat-checkbox-injury-floating" ${
+    injuryCheckbox && injuryCheckbox.checked ? "checked" : ""
+  }>
+        <span>Jarohat</span>
+      </label>
+    </div>
+  `;
+
+  // Modal-content ga qo'shish
+  const modalContent = document.querySelector(
+    "#updateScoreModal .modal-content"
+  );
+  console.log(`[DEBUG] Modal content found: ${!!modalContent}`);
+
+  // Body ga qo'shish (modal ichida emas, viewport nisbatan fixed position uchun)
+  const modal = document.getElementById("updateScoreModal");
+  console.log(`[DEBUG] Modal found: ${!!modal}`);
+
+  if (modal) {
+    // Body ga qo'shish, lekin modal ichida ko'rinishi uchun
+    document.body.appendChild(panel);
+    console.log(`[DEBUG] Panel appended to body. Panel element:`, panel);
+    console.log(`[DEBUG] Panel classes: ${panel.className}`);
+
+    // Bir oz keyin computed style'larni tekshirish
+    setTimeout(() => {
+      const computedStyle = window.getComputedStyle(panel);
+      const rect = panel.getBoundingClientRect();
+      console.log(`[DEBUG] Panel computed display: ${computedStyle.display}`);
+      console.log(
+        `[DEBUG] Panel computed visibility: ${computedStyle.visibility}`
+      );
+      console.log(`[DEBUG] Panel computed z-index: ${computedStyle.zIndex}`);
+      console.log(`[DEBUG] Panel computed position: ${computedStyle.position}`);
+      console.log(
+        `[DEBUG] Panel computed top: ${computedStyle.top}, right: ${computedStyle.right}`
+      );
+      console.log(`[DEBUG] Panel offsetParent: ${panel.offsetParent}`);
+      console.log(
+        `[DEBUG] Panel offsetWidth: ${panel.offsetWidth}, offsetHeight: ${panel.offsetHeight}`
+      );
+      console.log(`[DEBUG] Panel rect:`, {
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        left: rect.left,
+      });
+      console.log(
+        `[DEBUG] Viewport size: ${window.innerWidth}x${window.innerHeight}`
+      );
+      console.log(
+        `[DEBUG] Panel is visible: ${rect.width > 0 && rect.height > 0}`
+      );
+
+      // Agar panel ko'rinmasa, force reflow va style yangilash
+      if (
+        computedStyle.display === "none" ||
+        rect.width === 0 ||
+        rect.height === 0
+      ) {
+        console.error(
+          `[DEBUG] ERROR: Panel is not visible! Forcing display...`
+        );
+        panel.style.display = "flex";
+        panel.style.visibility = "visible";
+        panel.style.opacity = "1";
+        panel.style.zIndex = "10000";
+        // Force reflow
+        panel.offsetHeight;
+      }
+    }, 100);
+
+    // Floating inputlar bilan asosiy inputlarni sinxronlashtirish
+    setupFloatingPanelSync(prefix, homeTeam, awayTeam, teamType);
+  } else {
+    console.error(
+      `[DEBUG] ERROR: Modal not found! Cannot show floating panel.`
+    );
+  }
+}
+
+// Floating panelni yopish
+function closePlayerStatsFloatingPanel() {
+  const panel = document.getElementById("playerStatsFloatingPanel");
+  if (panel) {
+    panel.remove();
+  }
+}
+
+// Floating panel inputlarini asosiy inputlar bilan sinxronlashtirish
+function setupFloatingPanelSync(prefix, homeTeam, awayTeam, teamType) {
+  // Goals
+  const goalsFloating = document.getElementById(`${prefix}-goals-floating`);
+  const goalsMain = document.getElementById(`${prefix}-goals`);
+  if (goalsFloating && goalsMain) {
+    goalsFloating.addEventListener("change", () => {
+      goalsMain.value = goalsFloating.value;
+      updateStatBadges(prefix, "goal", parseInt(goalsFloating.value) || 0);
+    });
+  }
+
+  // Assists
+  const assistsFloating = document.getElementById(`${prefix}-assists-floating`);
+  const assistsMain = document.getElementById(`${prefix}-assists`);
+  if (assistsFloating && assistsMain) {
+    assistsFloating.addEventListener("change", () => {
+      assistsMain.value = assistsFloating.value;
+      updateStatBadges(prefix, "assist", parseInt(assistsFloating.value) || 0);
+    });
+  }
+
+  // Yellow
+  const yellowFloating = document.getElementById(`${prefix}-yellow-floating`);
+  const yellowMain = document.getElementById(`${prefix}-yellow`);
+  if (yellowFloating && yellowMain) {
+    yellowFloating.addEventListener("change", () => {
+      yellowMain.checked = yellowFloating.checked;
+      updateStatBadges(prefix, "yellow", yellowFloating.checked ? 1 : 0);
+    });
+  }
+
+  // Red
+  const redFloating = document.getElementById(`${prefix}-red-floating`);
+  const redMain = document.getElementById(`${prefix}-red`);
+  if (redFloating && redMain) {
+    redFloating.addEventListener("change", () => {
+      redMain.checked = redFloating.checked;
+      updateStatBadges(prefix, "red", redFloating.checked ? 1 : 0);
+    });
+  }
+
+  // Injury
+  const injuryFloating = document.getElementById(`${prefix}-injury-floating`);
+  const injuryMain = document.getElementById(`${prefix}-injury`);
+  if (injuryFloating && injuryMain) {
+    injuryFloating.addEventListener("change", () => {
+      injuryMain.checked = injuryFloating.checked;
+      updateStatBadges(prefix, "injury", injuryFloating.checked ? 1 : 0);
+    });
+  }
+}
+
+// O'yinchini kitishga o'tkazish
+function substitutePlayerOut(homeTeam, awayTeam, teamType, playerID) {
+  // O'yinchi kartasini topish
+  const playerCard = document.querySelector(
+    `.player-card[data-player-id="${playerID}"][data-team-type="${teamType}"][data-home-team="${homeTeam}"][data-away-team="${awayTeam}"]`
+  );
+
+  if (!playerCard) return;
+
+  // O'yinchi starter bo'lsa, reserve ga o'tkazish
+  const isStarter = playerCard.getAttribute("data-original-starter") === "true";
+
+  if (isStarter) {
+    // Starter o'yinchini reserve ga o'tkazish
+    performPlayerStatusChange(homeTeam, awayTeam, teamType, playerID, false);
+    console.log(
+      `🚪 O'yinchi ${playerID} kitishga o'tkazildi (starter -> reserve)`
+    );
+  }
+}
+
+// Control ni playerga qo'llash
+function applyControlToPlayer(
+  prefix,
+  controlType,
+  playerID,
+  homeTeam,
+  awayTeam,
+  teamType
+) {
+  // Player stats obyektini yaratish yoki olish
+  const matchKey = `${homeTeam}-${awayTeam}`;
+  if (!playerStats[matchKey]) {
+    playerStats[matchKey] = {};
+  }
+  if (!playerStats[matchKey][teamType]) {
+    playerStats[matchKey][teamType] = {};
+  }
+  if (!playerStats[matchKey][teamType][playerID]) {
+    playerStats[matchKey][teamType][playerID] = {
+      goals: 0,
+      assists: 0,
+      yellow: false,
+      red: false,
+      injury: false,
+    };
+  }
+
+  const stats = playerStats[matchKey][teamType][playerID];
+
+  switch (controlType) {
+    case "goal":
+      stats.goals += 1;
+      console.log(`⚽ Gol qo'shildi: Player ${playerID}, Jami: ${stats.goals}`);
+      break;
+    case "assist":
+      stats.assists += 1;
+      console.log(
+        `🎯 Assist qo'shildi: Player ${playerID}, Jami: ${stats.assists}`
+      );
+      break;
+    case "yellow":
+      stats.yellow = true;
+      console.log(`🟨 Sariq kartochka: Player ${playerID}`);
+      break;
+    case "red":
+      stats.red = true;
+      console.log(`🟥 Qizil kartochka: Player ${playerID}`);
+      break;
+    case "injury":
+      stats.injury = true;
+      console.log(`🏥 Jarohat: Player ${playerID}`);
+      break;
+  }
+
+  // Control badges ni yangilash
+  updateControlBadges(prefix, stats);
+}
+
+// Player stats obyekti - control imojlar orqali boshqariladi
+const playerStats = {};
+
+// Stat badges ni yangilash (input/checkboxlar orqali)
+function updateStatBadges(prefix, statType, value) {
+  const badgesContainer = document.getElementById(`${prefix}-control-badges`);
+  if (!badgesContainer) return;
+
+  // Mavjud badge'larni olib tashlash
+  const existingBadges = badgesContainer.querySelectorAll(
+    `.control-badge[data-stat-type="${statType}"]`
+  );
+  existingBadges.forEach((badge) => badge.remove());
+
+  // Yangi badge'lar qo'shish
+  if (value > 0) {
+    const count = statType === "goal" || statType === "assist" ? value : 1;
+    const emoji = {
+      goal: "⚽",
+      assist: "🎯",
+      yellow: "🟨",
+      red: "🟥",
+      injury: "🏥",
+    }[statType];
+
+    for (let i = 0; i < count; i++) {
+      const badge = document.createElement("span");
+      badge.className = `control-badge control-badge-${statType}`;
+      badge.textContent = emoji;
+      badge.setAttribute("data-stat-type", statType);
+      badge.setAttribute("data-index", i);
+      badge.addEventListener("click", () => {
+        removeStatBadge(prefix, statType, i);
+      });
+      badgesContainer.appendChild(badge);
+    }
+  }
+}
+
+// Control badges ni yangilash
+function updateControlBadges(prefix, stats) {
+  const badgesContainer = document.getElementById(`${prefix}-control-badges`);
+  if (!badgesContainer) return;
+
+  badgesContainer.innerHTML = "";
+
+  // Gol imojlari
+  for (let i = 0; i < stats.goals; i++) {
+    const badge = document.createElement("span");
+    badge.className = "control-badge control-badge-goal";
+    badge.textContent = "⚽";
+    badge.setAttribute("data-stat-type", "goal");
+    badge.setAttribute("data-index", i);
+    badge.addEventListener("click", () => {
+      removeControlBadge(prefix, "goal", i);
+    });
+    badgesContainer.appendChild(badge);
+  }
+
+  // Assist imojlari
+  for (let i = 0; i < stats.assists; i++) {
+    const badge = document.createElement("span");
+    badge.className = "control-badge control-badge-assist";
+    badge.textContent = "🎯";
+    badge.setAttribute("data-stat-type", "assist");
+    badge.setAttribute("data-index", i);
+    badge.addEventListener("click", () => {
+      removeControlBadge(prefix, "assist", i);
+    });
+    badgesContainer.appendChild(badge);
+  }
+
+  // Sariq kartochka
+  if (stats.yellow) {
+    const badge = document.createElement("span");
+    badge.className = "control-badge control-badge-yellow";
+    badge.textContent = "🟨";
+    badge.setAttribute("data-stat-type", "yellow");
+    badge.addEventListener("click", () => {
+      removeControlBadge(prefix, "yellow", 0);
+    });
+    badgesContainer.appendChild(badge);
+  }
+
+  // Qizil kartochka
+  if (stats.red) {
+    const badge = document.createElement("span");
+    badge.className = "control-badge control-badge-red";
+    badge.textContent = "🟥";
+    badge.setAttribute("data-stat-type", "red");
+    badge.addEventListener("click", () => {
+      removeControlBadge(prefix, "red", 0);
+    });
+    badgesContainer.appendChild(badge);
+  }
+
+  // Jarohat
+  if (stats.injury) {
+    const badge = document.createElement("span");
+    badge.className = "control-badge control-badge-injury";
+    badge.textContent = "🏥";
+    badge.setAttribute("data-stat-type", "injury");
+    badge.addEventListener("click", () => {
+      removeControlBadge(prefix, "injury", 0);
+    });
+    badgesContainer.appendChild(badge);
+  }
+}
+
+// Control badge'ni olib tashlash
+function removeControlBadge(prefix, statType, index) {
+  const playerCard = document
+    .querySelector(`[id^="${prefix}"]`)
+    ?.closest(".player-card");
+  if (!playerCard) return;
+
+  const playerID = parseInt(playerCard.getAttribute("data-player-id"));
+  const teamType = playerCard.getAttribute("data-team-type");
+  const homeTeam = playerCard.getAttribute("data-home-team");
+  const awayTeam = playerCard.getAttribute("data-away-team");
+  const matchKey = `${homeTeam}-${awayTeam}`;
+
+  if (!playerStats[matchKey]?.[teamType]?.[playerID]) return;
+
+  const stats = playerStats[matchKey][teamType][playerID];
+
+  switch (statType) {
+    case "goal":
+      stats.goals = Math.max(0, stats.goals - 1);
+      console.log(`⚽ Gol olib tashlandi, Jami: ${stats.goals}`);
+      break;
+    case "assist":
+      stats.assists = Math.max(0, stats.assists - 1);
+      console.log(`🎯 Assist olib tashlandi, Jami: ${stats.assists}`);
+      break;
+    case "yellow":
+      stats.yellow = false;
+      console.log(`🟨 Sariq kartochka olib tashlandi`);
+      break;
+    case "red":
+      stats.red = false;
+      console.log(`🟥 Qizil kartochka olib tashlandi`);
+      break;
+    case "injury":
+      stats.injury = false;
+      console.log(`🏥 Jarohat olib tashlandi`);
+      break;
+  }
+
+  updateControlBadges(prefix, stats);
+}
+
+// Stat badge'ni olib tashlash
+function removeStatBadge(prefix, statType, index) {
+  const goalsInput = document.getElementById(`${prefix}-goals`);
+  const assistsInput = document.getElementById(`${prefix}-assists`);
+  const yellowCheckbox = document.getElementById(`${prefix}-yellow`);
+  const redCheckbox = document.getElementById(`${prefix}-red`);
+  const injuryCheckbox = document.getElementById(`${prefix}-injury`);
+
+  switch (statType) {
+    case "goal":
+      if (goalsInput) {
+        const currentValue = parseInt(goalsInput.value) || 0;
+        goalsInput.value = Math.max(currentValue - 1, 0);
+        goalsInput.dispatchEvent(new Event("change"));
+        updateStatBadges(prefix, "goal", parseInt(goalsInput.value));
+        console.log(`⚽ Gol olib tashlandi, Jami: ${goalsInput.value}`);
+      }
+      break;
+    case "assist":
+      if (assistsInput) {
+        const currentValue = parseInt(assistsInput.value) || 0;
+        assistsInput.value = Math.max(currentValue - 1, 0);
+        assistsInput.dispatchEvent(new Event("change"));
+        updateStatBadges(prefix, "assist", parseInt(assistsInput.value));
+        console.log(`🎯 Assist olib tashlandi, Jami: ${assistsInput.value}`);
+      }
+      break;
+    case "yellow":
+      if (yellowCheckbox) {
+        yellowCheckbox.checked = false;
+        yellowCheckbox.dispatchEvent(new Event("change"));
+        updateStatBadges(prefix, "yellow", 0);
+        console.log(`🟨 Sariq kartochka olib tashlandi`);
+      }
+      break;
+    case "red":
+      if (redCheckbox) {
+        redCheckbox.checked = false;
+        redCheckbox.dispatchEvent(new Event("change"));
+        updateStatBadges(prefix, "red", 0);
+        console.log(`🟥 Qizil kartochka olib tashlandi`);
+      }
+      break;
+    case "injury":
+      if (injuryCheckbox) {
+        injuryCheckbox.checked = false;
+        injuryCheckbox.dispatchEvent(new Event("change"));
+        updateStatBadges(prefix, "injury", 0);
+        console.log(`🏥 Jarohat olib tashlandi`);
+      }
+      break;
+  }
+}
+
+// Player card hover funksiyasi
+function setupPlayerCardHover(playerCard, prefix) {
+  const statContainers = playerCard.querySelectorAll(".stat-display-container");
+
+  statContainers.forEach((container) => {
+    const statType = container.getAttribute("data-stat-type");
+    const badgesContainer = container.querySelector(".stat-badges");
+
+    if (!badgesContainer) return;
+
+    // Hover qilganda x ko'rsatish
+    container.addEventListener("mouseenter", () => {
+      const badges = badgesContainer.querySelectorAll(".stat-badge");
+      badges.forEach((badge) => {
+        badge.classList.add("badge-hover");
+        badge.innerHTML = "❌";
+      });
+    });
+
+    container.addEventListener("mouseleave", () => {
+      const badges = badgesContainer.querySelectorAll(".stat-badge");
+      badges.forEach((badge) => {
+        badge.classList.remove("badge-hover");
+        const statType = container.getAttribute("data-stat-type");
+        const emoji = {
+          goal: "⚽",
+          assist: "🎯",
+          yellow: "🟨",
+          red: "🟥",
+          injury: "🏥",
+        }[statType];
+        badge.innerHTML = emoji;
+      });
+    });
+  });
+
+  // Input change eventlarni qo'shish
+  const goalsInput = document.getElementById(`${prefix}-goals`);
+  const assistsInput = document.getElementById(`${prefix}-assists`);
+  const yellowCheckbox = document.getElementById(`${prefix}-yellow`);
+  const redCheckbox = document.getElementById(`${prefix}-red`);
+  const injuryCheckbox = document.getElementById(`${prefix}-injury`);
+
+  if (goalsInput) {
+    goalsInput.addEventListener("change", () => {
+      updateStatBadges(prefix, "goal", parseInt(goalsInput.value) || 0);
+    });
+  }
+
+  if (assistsInput) {
+    assistsInput.addEventListener("change", () => {
+      updateStatBadges(prefix, "assist", parseInt(assistsInput.value) || 0);
+    });
+  }
+
+  if (yellowCheckbox) {
+    yellowCheckbox.addEventListener("change", () => {
+      updateStatBadges(prefix, "yellow", yellowCheckbox.checked ? 1 : 0);
+    });
+  }
+
+  if (redCheckbox) {
+    redCheckbox.addEventListener("change", () => {
+      updateStatBadges(prefix, "red", redCheckbox.checked ? 1 : 0);
+    });
+  }
+
+  if (injuryCheckbox) {
+    injuryCheckbox.addEventListener("change", () => {
+      updateStatBadges(prefix, "injury", injuryCheckbox.checked ? 1 : 0);
+    });
+  }
+
+  // Dastlabki qiymatlarni yuklash
+  if (goalsInput)
+    updateStatBadges(prefix, "goal", parseInt(goalsInput.value) || 0);
+  if (assistsInput)
+    updateStatBadges(prefix, "assist", parseInt(assistsInput.value) || 0);
+  if (yellowCheckbox)
+    updateStatBadges(prefix, "yellow", yellowCheckbox.checked ? 1 : 0);
+  if (redCheckbox) updateStatBadges(prefix, "red", redCheckbox.checked ? 1 : 0);
+  if (injuryCheckbox)
+    updateStatBadges(prefix, "injury", injuryCheckbox.checked ? 1 : 0);
+}

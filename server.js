@@ -151,8 +151,11 @@ app.post("/api/updateAll", async (req, res) => {
 
       // Sana - agar matchData dan kelgan bo'lsa, uni ishlatish, aks holda joriy sana
       let finalMatchDate;
-      if (matchDate) {
-        finalMatchDate = matchDate;
+      if (matchDate && matchDate.trim() !== "") {
+        finalMatchDate = matchDate.trim();
+        console.log(
+          `📅 MatchDate qabul qilindi: ${homeTeam} vs ${awayTeam} - ${finalMatchDate}`
+        );
       } else {
         // Fallback: joriy sana
         const today = new Date();
@@ -161,6 +164,9 @@ app.post("/api/updateAll", async (req, res) => {
         )
           .toString()
           .padStart(2, "0")}.${today.getFullYear()}`;
+        console.log(
+          `⚠️ MatchDate bo'sh, fallback sana ishlatildi: ${homeTeam} vs ${awayTeam} - ${finalMatchDate}`
+        );
       }
 
       const homeTeamIndex = updatedTeams.findIndex((t) => t.name === homeTeam);
