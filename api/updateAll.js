@@ -922,6 +922,7 @@ export default async function handler(req, res) {
         awayTeam,
         homeGoals,
         awayGoals,
+        matchDate, // Har bir match uchun alohida sana
         homeGoalScorers = [],
         awayGoalScorers = [],
         homeAssists = [],
@@ -939,6 +940,26 @@ export default async function handler(req, res) {
         homeStarterSubstitutionsRemoved = [], // Modalda zamena qilingan home o'yinchilar (starter -> reserve) - winrate yozilmaydi
         awayStarterSubstitutionsRemoved = [], // Modalda zamena qilingan away o'yinchilar (starter -> reserve) - winrate yozilmaydi
       } = matchData;
+
+      // Sana - agar matchData dan kelgan bo'lsa, uni ishlatish, aks holda joriy sana
+      let finalMatchDate;
+      if (matchDate && matchDate.trim() !== "") {
+        finalMatchDate = matchDate.trim();
+        console.log(
+          `📅 MatchDate qabul qilindi: ${homeTeam} vs ${awayTeam} - ${finalMatchDate}`
+        );
+      } else {
+        // Fallback: joriy sana
+        const today = new Date();
+        finalMatchDate = `${today.getDate().toString().padStart(2, "0")}.${(
+          today.getMonth() + 1
+        )
+          .toString()
+          .padStart(2, "0")}.${today.getFullYear()}`;
+        console.log(
+          `⚠️ MatchDate bo'sh, fallback sana ishlatildi: ${homeTeam} vs ${awayTeam} - ${finalMatchDate}`
+        );
+      }
 
       const homeTeamIndex = updatedTeams.findIndex((t) => t.name === homeTeam);
       const awayTeamIndex = updatedTeams.findIndex((t) => t.name === awayTeam);
@@ -970,7 +991,7 @@ export default async function handler(req, res) {
       // Yangi o'yin ma'lumotlari - har bir jamoa uchun o'z resultini o'z ichiga oladi
       const baseMatchData = {
         matchDay: newRound,
-        matchDate: matchDate,
+        matchDate: finalMatchDate,
         home: homeTeam,
         away: awayTeam,
         homeGol: homeGoals,
@@ -1004,6 +1025,20 @@ export default async function handler(req, res) {
       // l5m ga qo'shish (har doim yangilanadi)
       if (!homeTeamObj.l5m) homeTeamObj.l5m = [];
       if (!awayTeamObj.l5m) awayTeamObj.l5m = [];
+
+      // Debug: homeTeamMatch va awayTeamMatch ma'lumotlarini tekshirish
+      console.log(`[DEBUG] homeTeamMatch for ${homeTeam}:`, {
+        homeGoalScorers: homeTeamMatch.homeGoalScorers,
+        homeYellowCards: homeTeamMatch.homeYellowCards,
+        homeRedCards: homeTeamMatch.homeRedCards,
+        homeInjuries: homeTeamMatch.homeInjuries,
+      });
+      console.log(`[DEBUG] awayTeamMatch for ${awayTeam}:`, {
+        awayGoalScorers: awayTeamMatch.awayGoalScorers,
+        awayYellowCards: awayTeamMatch.awayYellowCards,
+        awayRedCards: awayTeamMatch.awayRedCards,
+        awayInjuries: awayTeamMatch.awayInjuries,
+      });
 
       homeTeamObj.l5m.unshift(homeTeamMatch);
       awayTeamObj.l5m.unshift(awayTeamMatch);

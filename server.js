@@ -234,6 +234,20 @@ app.post("/api/updateAll", async (req, res) => {
       if (!homeTeamObj.l5m) homeTeamObj.l5m = [];
       if (!awayTeamObj.l5m) awayTeamObj.l5m = [];
 
+      // Debug: homeTeamMatch va awayTeamMatch ma'lumotlarini tekshirish
+      console.log(`[DEBUG] homeTeamMatch for ${homeTeam}:`, {
+        homeGoalScorers: homeTeamMatch.homeGoalScorers,
+        homeYellowCards: homeTeamMatch.homeYellowCards,
+        homeRedCards: homeTeamMatch.homeRedCards,
+        homeInjuries: homeTeamMatch.homeInjuries,
+      });
+      console.log(`[DEBUG] awayTeamMatch for ${awayTeam}:`, {
+        awayGoalScorers: awayTeamMatch.awayGoalScorers,
+        awayYellowCards: awayTeamMatch.awayYellowCards,
+        awayRedCards: awayTeamMatch.awayRedCards,
+        awayInjuries: awayTeamMatch.awayInjuries,
+      });
+
       homeTeamObj.l5m.unshift(homeTeamMatch);
       awayTeamObj.l5m.unshift(awayTeamMatch);
 

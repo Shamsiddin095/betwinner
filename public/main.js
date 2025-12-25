@@ -1826,6 +1826,33 @@ function renderMiniStats(match, statsContainer) {
         ? lastMatch.awayInjuries || []
         : lastMatch.homeInjuries || [];
 
+      // Debug: lastMatch ma'lumotlarini tekshirish
+      if (index === 0) {
+        // Faqat birinchi match uchun
+        console.log(
+          `[DEBUG] renderMiniStats - homeMatchesToShow[${index}] for ${match.home}:`,
+          {
+            isHomeInMatch,
+            lastMatch: {
+              home: lastMatch.home,
+              away: lastMatch.away,
+              homeGoalScorers: lastMatch.homeGoalScorers,
+              awayGoalScorers: lastMatch.awayGoalScorers,
+              homeYellowCards: lastMatch.homeYellowCards,
+              awayYellowCards: lastMatch.awayYellowCards,
+              homeRedCards: lastMatch.homeRedCards,
+              awayRedCards: lastMatch.awayRedCards,
+              homeInjuries: lastMatch.homeInjuries,
+              awayInjuries: lastMatch.awayInjuries,
+            },
+            teamScorers,
+            teamYellowCards,
+            teamRedCards,
+            teamInjuries,
+          }
+        );
+      }
+
       homeLastFiveHTML += `
         <div class="last-match-item ${resultClass}">
           <div class="match-score-row">
@@ -6095,23 +6122,24 @@ document
         // Match key - bir marta e'lon qilish
         const matchKey = `${match.home}-${match.away}`;
 
-        // Uy jamoa o'yinchilari - playerStats dan olish
+        // Uy jamoa o'yinchilari - DOM dan to'g'ridan-to'g'ri olish (mehmon jamoa kabi)
         (homeTeam?.tp || []).forEach((player) => {
           const prefix = `homePlayer-${match.home}-${match.away}-${player.PlayerID}`;
-          const stats = playerStats[matchKey]?.["home"]?.[player.PlayerID] || {
-            goals: 0,
-            assists: 0,
-            yellow: false,
-            red: false,
-            injury: false,
-          };
-          const goals = stats.goals || 0;
-          const assists = stats.assists || 0;
-          const yellow = stats.yellow || false;
-          const red = stats.red || false;
-          const injury = stats.injury || false;
-          const unblock =
-            document.getElementById(`${prefix}-unblock`)?.checked || false;
+          // Floating panel va asosiy inputlardan olish - sinxronlashtirilgan bo'lishi kerak
+          const goalsInput = document.getElementById(`${prefix}-goals`);
+          const assistsInput = document.getElementById(`${prefix}-assists`);
+          const yellowCheckbox = document.getElementById(`${prefix}-yellow`);
+          const redCheckbox = document.getElementById(`${prefix}-red`);
+          const injuryCheckbox = document.getElementById(`${prefix}-injury`);
+          const unblockCheckbox = document.getElementById(`${prefix}-unblock`);
+
+          // Input qiymatlarini olish
+          const goals = parseInt(goalsInput?.value || 0);
+          const assists = parseInt(assistsInput?.value || 0);
+          const yellow = yellowCheckbox?.checked || false;
+          const red = redCheckbox?.checked || false;
+          const injury = injuryCheckbox?.checked || false;
+          const unblock = unblockCheckbox?.checked || false;
 
           // Agar unblock bosilgan bo'lsa, o'yinchini unblock qilinganlar ro'yxatiga qo'shish
           if (unblock) {

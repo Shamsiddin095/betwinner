@@ -6,28 +6,28 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/arsenal.png",
       "marketValue": 1330,
-      "position": 2,
-      "points": 3,
-      "round": 1,
-      "roundsLeft": 37,
+      "position": 1,
+      "points": 8,
+      "round": 5,
+      "roundsLeft": 33,
       "homeKit": "white",
       "awayKit": "black",
       "h": {
-        "played": 1,
-        "wins": 1,
-        "draws": 0,
+        "played": 3,
+        "wins": 2,
+        "draws": 1,
         "losses": 0,
-        "gf": 1,
-        "ga": 0,
-        "gd": 1
+        "gf": 3,
+        "ga": 1,
+        "gd": 2
       },
       "a": {
-        "played": 0,
+        "played": 1,
         "wins": 0,
-        "draws": 0,
+        "draws": 1,
         "losses": 0,
-        "gf": 0,
-        "ga": 0,
+        "gf": 1,
+        "ga": 1,
         "gd": 0
       },
       "tp": [
@@ -39,7 +39,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 64,
           "nextMatch": true,
           "starter": true
         },
@@ -63,7 +63,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 64,
           "nextMatch": true,
           "gols": 0,
           "starter": true
@@ -76,7 +76,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 64,
           "nextMatch": true,
           "starter": true
         },
@@ -88,7 +88,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 64,
           "nextMatch": true,
           "starter": true
         },
@@ -100,7 +100,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 64,
           "nextMatch": true,
           "starter": true
         },
@@ -160,9 +160,9 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 51.5,
           "nextMatch": true,
-          "starter": true
+          "starter": false
         },
         {
           "PlayerID": 120101,
@@ -172,7 +172,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 64,
           "nextMatch": true,
           "starter": true
         },
@@ -184,7 +184,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 64,
           "nextMatch": true,
           "starter": true
         },
@@ -196,7 +196,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 62,
           "nextMatch": true,
           "starter": true
         },
@@ -208,9 +208,9 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 59,
           "nextMatch": true,
-          "starter": false
+          "starter": true
         },
         {
           "PlayerID": 160101,
@@ -256,7 +256,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 64,
           "nextMatch": true,
           "starter": true
         },
@@ -268,9 +268,10 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 74,
           "nextMatch": true,
-          "starter": true
+          "starter": true,
+          "gols": 1
         },
         {
           "PlayerID": 210101,
@@ -334,6 +335,114 @@
         }
       ],
       "l5m": [
+        {
+          "matchDay": 5,
+          "matchDate": "26.12.2025",
+          "home": "Arsenal",
+          "away": "Liverpool",
+          "homeGol": 1,
+          "awayGol": 1,
+          "homeTeamID": 101,
+          "awayTeamID": 107,
+          "homeGoalScorers": [],
+          "awayGoalScorers": [
+            {
+              "playerID": 890107,
+              "playerName": "Jayden Danns"
+            }
+          ],
+          "homeAssists": [],
+          "awayAssists": [
+            {
+              "playerID": 890107,
+              "playerName": "Jayden Danns"
+            }
+          ],
+          "homeYellowCards": [],
+          "awayYellowCards": [
+            {
+              "playerID": 750107,
+              "playerName": "Dominik Szoboszlai",
+              "yellowCard": true
+            }
+          ],
+          "homeRedCards": [],
+          "awayRedCards": [
+            {
+              "playerID": 760107,
+              "playerName": "Curtis Jones",
+              "redCard": true
+            }
+          ],
+          "homeInjuries": [],
+          "awayInjuries": [
+            {
+              "playerID": 730107,
+              "playerName": "Alexis Mac Allister",
+              "injuryType": "unknown"
+            }
+          ],
+          "result": "draw"
+        },
+        {
+          "matchDay": 4,
+          "matchDate": "21.08.2025",
+          "home": "Arsenal",
+          "away": "Liverpool",
+          "homeGol": 1,
+          "awayGol": 0,
+          "homeTeamID": 101,
+          "awayTeamID": 107,
+          "homeGoalScorers": [],
+          "awayGoalScorers": [],
+          "homeAssists": [],
+          "awayAssists": [],
+          "homeYellowCards": [],
+          "awayYellowCards": [],
+          "homeRedCards": [],
+          "awayRedCards": [],
+          "homeInjuries": [],
+          "awayInjuries": [],
+          "result": "win"
+        },
+        {
+          "matchDay": 3,
+          "matchDate": "12.12.2025",
+          "home": "Tottenham Hotspur",
+          "away": "Arsenal",
+          "homeGol": 1,
+          "awayGol": 1,
+          "homeTeamID": 111,
+          "awayTeamID": 101,
+          "homeGoalScorers": [],
+          "awayGoalScorers": [
+            {
+              "playerID": 200101,
+              "playerName": "Gabriel Jesus"
+            }
+          ],
+          "homeAssists": [],
+          "awayAssists": [],
+          "homeYellowCards": [],
+          "awayYellowCards": [
+            {
+              "playerID": 140101,
+              "playerName": "Ethan Nwaneri",
+              "yellowCard": true
+            }
+          ],
+          "homeRedCards": [],
+          "awayRedCards": [
+            {
+              "playerID": 110101,
+              "playerName": "Martin Ødegaard",
+              "redCard": true
+            }
+          ],
+          "homeInjuries": [],
+          "awayInjuries": [],
+          "result": "draw"
+        },
         {
           "matchDay": 1,
           "matchDate": "26.12.2025",
@@ -792,10 +901,10 @@
       "league": "premier-liga",
       "logo": "./primer-liga/logos/liverpool.png",
       "marketValue": 1120,
-      "position": 1,
-      "points": 3,
-      "round": 2,
-      "roundsLeft": 36,
+      "position": 2,
+      "points": 5,
+      "round": 6,
+      "roundsLeft": 32,
       "homeKit": "white",
       "awayKit": "black",
       "h": {
@@ -808,13 +917,13 @@
         "gd": 2
       },
       "a": {
-        "played": 0,
+        "played": 3,
         "wins": 0,
-        "draws": 0,
-        "losses": 0,
-        "gf": 0,
-        "ga": 0,
-        "gd": 0
+        "draws": 2,
+        "losses": 1,
+        "gf": 2,
+        "ga": 3,
+        "gd": -1
       },
       "tp": [
         {
@@ -824,7 +933,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 56,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 10
@@ -883,10 +992,10 @@
           "position": "defender",
           "goals": 0,
           "assists": 0,
-          "injury": false,
-          "winrate": 55,
-          "nextMatch": true,
-          "starter": true,
+          "injury": true,
+          "winrate": 53.5,
+          "nextMatch": false,
+          "starter": false,
           "shirtNumber": 15
         },
         {
@@ -896,7 +1005,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 56,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 16
@@ -908,7 +1017,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 56,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 17
@@ -920,7 +1029,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 56,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 18
@@ -932,9 +1041,9 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 52,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 19
         },
         {
@@ -1015,10 +1124,10 @@
           "position": "midfielder",
           "goals": 0,
           "assists": 0,
-          "injury": false,
-          "winrate": 55,
-          "nextMatch": true,
-          "starter": true,
+          "injury": true,
+          "winrate": 51.5,
+          "nextMatch": false,
+          "starter": false,
           "shirtNumber": 26
         },
         {
@@ -1028,9 +1137,9 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
-          "nextMatch": true,
-          "starter": true,
+          "winrate": 50.5,
+          "nextMatch": false,
+          "starter": false,
           "shirtNumber": 27
         },
         {
@@ -1040,7 +1149,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 54,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 28
@@ -1052,7 +1161,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 50.5,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 29
@@ -1064,9 +1173,9 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 52,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 30
         },
         {
@@ -1076,9 +1185,9 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 54,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 31
         },
         {
@@ -1206,12 +1315,13 @@
           "name": "Jayden Danns",
           "position": "forward",
           "goals": 0,
-          "assists": 0,
+          "assists": 1,
           "injury": false,
-          "winrate": 55,
+          "winrate": 71,
           "nextMatch": true,
           "starter": true,
-          "shirtNumber": 42
+          "shirtNumber": 42,
+          "gols": 1
         },
         {
           "PlayerID": 900107,
@@ -1244,13 +1354,156 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 55,
+          "winrate": 66,
           "nextMatch": true,
           "starter": true,
-          "shirtNumber": 45
+          "shirtNumber": 45,
+          "gols": 1
         }
       ],
       "l5m": [
+        {
+          "matchDay": 6,
+          "matchDate": "12.12.2025",
+          "home": "Tottenham Hotspur",
+          "away": "Liverpool",
+          "homeGol": 1,
+          "awayGol": 1,
+          "homeTeamID": 111,
+          "awayTeamID": 107,
+          "homeGoalScorers": [
+            {
+              "playerID": 1440111,
+              "playerName": "Wilson Odobert"
+            }
+          ],
+          "awayGoalScorers": [
+            {
+              "playerID": 920107,
+              "playerName": "Hugo Ekitike"
+            }
+          ],
+          "homeAssists": [
+            {
+              "playerID": 1430111,
+              "playerName": "Brennan Johnson"
+            }
+          ],
+          "awayAssists": [],
+          "homeYellowCards": [
+            {
+              "playerID": 1450111,
+              "playerName": "Dejan Kulusevski",
+              "yellowCard": true
+            }
+          ],
+          "awayYellowCards": [
+            {
+              "playerID": 770107,
+              "playerName": "Kieran Morrison",
+              "yellowCard": true
+            }
+          ],
+          "homeRedCards": [
+            {
+              "playerID": 1320111,
+              "playerName": "Janaï Bynoe-Gittens",
+              "redCard": true
+            }
+          ],
+          "awayRedCards": [
+            {
+              "playerID": 740107,
+              "playerName": "Wataru Endo",
+              "redCard": true
+            }
+          ],
+          "homeInjuries": [
+            {
+              "playerID": 1330111,
+              "playerName": "Djed Spence",
+              "injuryType": "unknown"
+            }
+          ],
+          "awayInjuries": [
+            {
+              "playerID": 620107,
+              "playerName": "Virgil van Dijk",
+              "injuryType": "unknown"
+            }
+          ],
+          "result": "draw"
+        },
+        {
+          "matchDay": 5,
+          "matchDate": "26.12.2025",
+          "home": "Arsenal",
+          "away": "Liverpool",
+          "homeGol": 1,
+          "awayGol": 1,
+          "homeTeamID": 101,
+          "awayTeamID": 107,
+          "homeGoalScorers": [],
+          "awayGoalScorers": [
+            {
+              "playerID": 890107,
+              "playerName": "Jayden Danns"
+            }
+          ],
+          "homeAssists": [],
+          "awayAssists": [
+            {
+              "playerID": 890107,
+              "playerName": "Jayden Danns"
+            }
+          ],
+          "homeYellowCards": [],
+          "awayYellowCards": [
+            {
+              "playerID": 750107,
+              "playerName": "Dominik Szoboszlai",
+              "yellowCard": true
+            }
+          ],
+          "homeRedCards": [],
+          "awayRedCards": [
+            {
+              "playerID": 760107,
+              "playerName": "Curtis Jones",
+              "redCard": true
+            }
+          ],
+          "homeInjuries": [],
+          "awayInjuries": [
+            {
+              "playerID": 730107,
+              "playerName": "Alexis Mac Allister",
+              "injuryType": "unknown"
+            }
+          ],
+          "result": "draw"
+        },
+        {
+          "matchDay": 4,
+          "matchDate": "21.08.2025",
+          "home": "Arsenal",
+          "away": "Liverpool",
+          "homeGol": 1,
+          "awayGol": 0,
+          "homeTeamID": 101,
+          "awayTeamID": 107,
+          "homeGoalScorers": [],
+          "awayGoalScorers": [],
+          "homeAssists": [],
+          "awayAssists": [],
+          "homeYellowCards": [],
+          "awayYellowCards": [],
+          "homeRedCards": [],
+          "awayRedCards": [],
+          "homeInjuries": [],
+          "awayInjuries": [],
+          "result": "loss"
+        },
         {
           "matchDay": 2,
           "matchDate": "23.08.2025",
@@ -1768,18 +2021,18 @@
       "logo": "./primer-liga/logos/tottenham.png",
       "marketValue": 800,
       "position": 3,
-      "points": 0,
-      "round": 0,
-      "roundsLeft": 38,
+      "points": 2,
+      "round": 6,
+      "roundsLeft": 32,
       "homeKit": "white",
       "awayKit": "black",
       "h": {
-        "played": 0,
+        "played": 2,
         "wins": 0,
-        "draws": 0,
+        "draws": 2,
         "losses": 0,
-        "gf": 0,
-        "ga": 0,
+        "gf": 2,
+        "ga": 2,
         "gd": 0
       },
       "a": {
@@ -1799,7 +2052,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 54,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 14
@@ -1835,7 +2088,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 54,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 17
@@ -1847,7 +2100,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 54,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 18
@@ -1859,9 +2112,9 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": true,
+          "winrate": 48.5,
+          "nextMatch": false,
+          "starter": false,
           "shirtNumber": 19
         },
         {
@@ -1870,10 +2123,10 @@
           "position": "defender",
           "goals": 0,
           "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": true,
+          "injury": true,
+          "winrate": 51.5,
+          "nextMatch": false,
+          "starter": false,
           "shirtNumber": 20
         },
         {
@@ -1883,9 +2136,9 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 52,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 21
         },
         {
@@ -1895,9 +2148,9 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 52,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 22
         },
         {
@@ -1979,7 +2232,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 54,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 29
@@ -1989,9 +2242,9 @@
           "name": "Brennan Johnson",
           "position": "midfielder",
           "goals": 0,
-          "assists": 0,
+          "assists": 1,
           "injury": false,
-          "winrate": 50,
+          "winrate": 59,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 30
@@ -2003,10 +2256,11 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 61,
           "nextMatch": true,
           "starter": true,
-          "shirtNumber": 31
+          "shirtNumber": 31,
+          "gols": 1
         },
         {
           "PlayerID": 1450111,
@@ -2015,7 +2269,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 52,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 32
@@ -2171,7 +2425,7 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 54,
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 45
@@ -2185,7 +2439,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true,
+          "starter": false,
           "shirtNumber": 46
         },
         {
@@ -2207,9 +2461,9 @@
           "goals": 0,
           "assists": 0,
           "injury": false,
-          "winrate": 50,
+          "winrate": 54,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 48
         },
         {
@@ -2237,7 +2491,118 @@
           "shirtNumber": 50
         }
       ],
-      "l5m": []
+      "l5m": [
+        {
+          "matchDay": 6,
+          "matchDate": "12.12.2025",
+          "home": "Tottenham Hotspur",
+          "away": "Liverpool",
+          "homeGol": 1,
+          "awayGol": 1,
+          "homeTeamID": 111,
+          "awayTeamID": 107,
+          "homeGoalScorers": [
+            {
+              "playerID": 1440111,
+              "playerName": "Wilson Odobert"
+            }
+          ],
+          "awayGoalScorers": [
+            {
+              "playerID": 920107,
+              "playerName": "Hugo Ekitike"
+            }
+          ],
+          "homeAssists": [
+            {
+              "playerID": 1430111,
+              "playerName": "Brennan Johnson"
+            }
+          ],
+          "awayAssists": [],
+          "homeYellowCards": [
+            {
+              "playerID": 1450111,
+              "playerName": "Dejan Kulusevski",
+              "yellowCard": true
+            }
+          ],
+          "awayYellowCards": [
+            {
+              "playerID": 770107,
+              "playerName": "Kieran Morrison",
+              "yellowCard": true
+            }
+          ],
+          "homeRedCards": [
+            {
+              "playerID": 1320111,
+              "playerName": "Janaï Bynoe-Gittens",
+              "redCard": true
+            }
+          ],
+          "awayRedCards": [
+            {
+              "playerID": 740107,
+              "playerName": "Wataru Endo",
+              "redCard": true
+            }
+          ],
+          "homeInjuries": [
+            {
+              "playerID": 1330111,
+              "playerName": "Djed Spence",
+              "injuryType": "unknown"
+            }
+          ],
+          "awayInjuries": [
+            {
+              "playerID": 620107,
+              "playerName": "Virgil van Dijk",
+              "injuryType": "unknown"
+            }
+          ],
+          "result": "draw"
+        },
+        {
+          "matchDay": 3,
+          "matchDate": "12.12.2025",
+          "home": "Tottenham Hotspur",
+          "away": "Arsenal",
+          "homeGol": 1,
+          "awayGol": 1,
+          "homeTeamID": 111,
+          "awayTeamID": 101,
+          "homeGoalScorers": [],
+          "awayGoalScorers": [
+            {
+              "playerID": 200101,
+              "playerName": "Gabriel Jesus"
+            }
+          ],
+          "homeAssists": [],
+          "awayAssists": [],
+          "homeYellowCards": [],
+          "awayYellowCards": [
+            {
+              "playerID": 140101,
+              "playerName": "Ethan Nwaneri",
+              "yellowCard": true
+            }
+          ],
+          "homeRedCards": [],
+          "awayRedCards": [
+            {
+              "playerID": 110101,
+              "playerName": "Martin Ødegaard",
+              "redCard": true
+            }
+          ],
+          "homeInjuries": [],
+          "awayInjuries": [],
+          "result": "draw"
+        }
+      ]
     },
     {
       "id": 106,
