@@ -2651,6 +2651,16 @@ label {
   transition: all 0.3s ease;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   font-size: 12px;
+  position: relative;
+}
+
+.match-date-label {
+  font-size: 9px;
+  color: #666;
+  text-align: center;
+  margin-bottom: 4px;
+  font-weight: 500;
+  opacity: 0.8;
 }
 
 .last-match-item:hover {
@@ -3008,20 +3018,20 @@ label {
 /* Floating input panel - starter player uchun */
 .player-stats-floating-panel {
   position: fixed !important;
-  right: 20px !important;
+  right: 10px !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
   background: #ffffff !important;
   border: 2px solid #ffeb3b !important;
   border-radius: 12px !important;
-  padding: 20px !important;
+  padding: 12px !important;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2) !important;
   z-index: 10000 !important;
   display: none !important;
   flex-direction: column !important;
-  gap: 15px !important;
-  min-width: 200px !important;
-  max-width: 250px !important;
+  gap: 8px !important;
+  min-width: 150px !important;
+  max-width: 180px !important;
   max-height: 80vh !important;
   overflow-y: auto !important;
   visibility: visible !important;
@@ -3045,23 +3055,32 @@ label {
 
 .player-stats-floating-panel .stat-input-group {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
 }
 
 .player-stats-floating-panel .stat-input-group label {
-  font-size: 14px;
+  font-size: 11px;
   font-weight: 600;
   color: #333;
+  flex-shrink: 0;
+  min-width: 50px;
 }
 
-.player-stats-floating-panel select,
-.player-stats-floating-panel input[type="checkbox"] {
-  width: 100%;
-  padding: 8px;
+.player-stats-floating-panel select {
+  flex: 1;
+  padding: 4px 6px;
   border: 1px solid #ddd;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.player-stats-floating-panel input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .player-stats-floating-panel input[type="checkbox"] {
@@ -3306,31 +3325,27 @@ label {
 /* Players layout container - Reserve panel va Starter container */
 .players-layout-container {
   display: flex;
-  flex-direction: row;
-  gap: 15px;
+  flex-direction: column;
+  gap: 4px;
   width: 100%;
-  min-height: 350px;
-}
-
-@media (max-width: 768px) {
-  .players-layout-container {
-    flex-direction: column;
-  }
+  min-height: 600px;
 }
 
 /* Reserve players panel - chap tomonda */
 .reserve-players-panel {
-  width: 280px;
-  min-width: 280px;
-  max-height: 600px;
-  overflow-y: auto;
-  padding: 10px;
+  width: 100%;
+  min-width: 100%;
+  max-height: 150px;
+  overflow-y: hidden;
+  overflow-x: auto;
+  padding: 2px;
   background-color: #f9fafb;
   border-radius: 8px;
   border: 2px solid #e5e7eb;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
+  margin-bottom: 4px;
 }
 
 /* Universal Control Panel */
@@ -3540,44 +3555,111 @@ label {
 .reserve-players-container {
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 4px;
+  align-content: flex-start;
+  overflow-y: hidden;
+  overflow-x: auto;
+  max-height: 140px;
+  width: 100%;
 }
 
 /* Reserve container ichidagi player card - kichik */
 .reserve-players-container .player-card {
-  padding: 6px;
-  font-size: 11px;
-  width: calc(50% - 3px);
-  min-width: calc(50% - 3px);
-  max-width: calc(50% - 3px);
+  padding: 4px;
+  font-size: 10px;
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  max-width: 50px;
+  border-radius: 50%;
   box-sizing: border-box;
+  position: relative;
+  margin-bottom: 35px;
+  margin-right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .reserve-players-container .player-card-header {
-  gap: 4px;
-  margin-bottom: 2px;
-  padding-bottom: 2px;
+  display: none;
+}
+
+.reserve-players-container .player-card-top {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .reserve-players-container .player-shirt-number {
-  width: 24px;
-  height: 24px;
-  font-size: 10px;
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+
+/* Mobil uchun reserve players shirt number kichik */
+@media (max-width: 768px) {
+  .reserve-players-container .player-shirt-number {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .reserve-players-container .player-shirt-number {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
 }
 
 .reserve-players-container .player-card-info {
-  gap: 1px;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 80px;
+  margin-top: 4px;
+  text-align: center;
+  gap: 0;
 }
 
-.reserve-players-container .player-card-info strong {
-  font-size: 10px;
-  line-height: 1.2;
+.reserve-players-container .player-card-info strong,
+.reserve-players-container .player-name {
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow: visible;
+  text-overflow: unset;
+  display: block;
+  color: #333;
+  font-weight: 600;
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 80px;
+  min-width: 50px;
+  z-index: 900;
+  text-align: center;
+  padding: 2px 4px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 
-.reserve-players-container .player-position {
-  font-size: 8px;
+.reserve-players-container .player-position-card {
+  display: none;
 }
 
 .reserve-players-container .player-card-stats {
@@ -3604,61 +3686,55 @@ label {
   height: 14px;
 }
 
-/* Starter players container - asosiy o'ng tomonda */
-.starter-players-container {
-  flex: 1;
-  min-width: 0;
-  padding: 10px;
-  background-color: #f0f9ff;
-  border-radius: 8px;
-  border: 2px solid #bae6fd;
-}
+/* Starter players container - olib tashlandi, to'g'ridan-to'g'ri players-layout-container ishlatiladi */
 
 .starter-players-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
-  margin-top: 10px;
+  gap: 2px;
+  margin-top: 2px;
   min-height: 300px;
+  padding: 2px;
 }
 
 .starter-players-field {
   width: 100%;
-  margin-top: 10px;
+  margin-top: 2px;
+  padding: 0;
+  flex: 1;
+  min-height: 500px;
 }
 
 /* Maydon sxemasi */
 .field-container {
   width: 100%;
-  max-width: 800px;
-  min-height: 500px;
-  max-height: 650px;
-  aspect-ratio: 8/5;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 10px 15px;
+  padding: 2px 2px 45px 2px;
   background-color: #2d5016;
   border-radius: 8px;
   margin-top: 10px;
-  background-image: url("./icons/512pxFootball.png");
+  background-image: url("./icons/maydon.jpg");
   background-size: cover;
-  background-position: center;
+  background-position: center center;
   background-repeat: no-repeat;
+  background-attachment: local;
+  overflow: visible;
 }
 
 .field-line {
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
   flex-wrap: nowrap;
-  padding: 3px;
+  padding: 3px 3px 35px 3px;
   min-height: 0;
   flex: 1;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .field-line-gk {
@@ -3703,11 +3779,12 @@ label {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 4px;
   padding: 8px 12px;
   background-color: rgba(255, 255, 255, 0.9);
   border-radius: 8px;
   border: 2px solid #ffeb3b;
+  flex-shrink: 0;
 }
 
 .formation-selector-container label {
@@ -3758,22 +3835,26 @@ label {
 
 /* Maydon ichidagi player card - kattalashtirilgan */
 .field-container .player-card {
-  min-width: 140px;
-  max-width: 160px;
-  width: 140px;
-  flex: 0 0 140px;
+  min-width: 100px;
+  max-width: 120px;
+  width: 100px;
+  flex: 0 0 100px;
   background-color: rgba(255, 255, 255, 0.98);
   border: 2px solid #fff;
+  border-radius: 50%;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
-  padding: 4px;
+  padding: 6px;
   box-sizing: border-box;
   display: flex;
-  flex-direction: column; /* Column layout - stats bottom uchun */
-  align-items: flex-start;
-  gap: 6px;
-  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: visible;
   position: relative;
   cursor: pointer;
+  aspect-ratio: 1;
+  margin-bottom: 30px;
 }
 
 .field-container .player-card:hover {
@@ -3852,18 +3933,81 @@ label {
 
 /* Player card styles */
 .player-card {
-  background-color: #fff;
-  border-radius: 8px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
   border: 2px solid #e5e7eb;
-  padding: 12px;
+  padding: 8px;
   transition: all 0.3s ease;
   cursor: move;
   position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Player card ichidagi shirt number - to'g'ridan-to'g'ri */
+.player-card .player-shirt-number {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: bold;
+  border: 2px solid;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+/* Uy jamoa uchun - oq yumaloq, qora raqam */
+.player-card .player-shirt-number-home {
+  background: #ffffff;
+  color: #000000;
+  border-color: #cccccc;
+}
+
+/* Mehmon jamoa uchun - qora yumaloq, oq raqam */
+.player-card .player-shirt-number-away {
+  background: #000000;
+  color: #ffffff;
+  border-color: #333333;
+}
+
+/* Player card ichidagi name - absolute bilan carddan pastda */
+.player-card .player-name {
+  position: absolute;
+  bottom: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 1.2;
+  display: block;
+  word-break: break-word;
+  white-space: nowrap;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+  margin-top: 4px;
+  z-index: 900;
+  width: max-content;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .player-card.player-starter-card {
-  background-color: #f0fdf4;
-  border-color: #10b981;
+  background-color: transparent;
+  border-color: transparent;
+  border: none;
 }
 
 .player-card.player-reserve-card {
@@ -3947,73 +4091,59 @@ label {
   flex-shrink: 0;
 }
 
-/* Maydon ichidagi player card header - rasm to'liq ko'rinadi */
-.field-container .player-card-top .player-card-header {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 0;
-  padding-bottom: 0;
-  flex: 0 0 auto;
-}
-
-.field-container .player-card-top .player-shirt-number {
+/* Field container ichidagi player card uchun shirt number */
+.field-container .player-card .player-shirt-number {
   width: 50px;
   height: 50px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
-  color: #fff;
   font-size: 18px;
-  font-weight: bold;
-  border: 2px solid #2e7d32;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  flex-shrink: 0;
 }
 
-/* Player info - rasm pastida */
-.field-container .player-card-top .player-card-info {
-  width: 100%;
+/* Field container ichidagi player card uchun name */
+.field-container .player-card .player-name {
+  font-size: 10px;
+  max-width: 100px;
+  color: #fff;
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  font-weight: 600;
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 0 0 auto;
-  margin-top: 2px;
-}
-
-.field-container .player-card-info strong {
-  font-size: 9px;
-  line-height: 1.2;
-  display: block;
-  word-break: break-word;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-height: 20px;
-  white-space: nowrap;
-  font-weight: 600;
-  color: #333;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+  background-color: rgba(0, 0, 0, 0.5);
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1.2;
+}
+
+/* Uy jamoa uchun - oq yumaloq, qora raqam */
+.field-container .player-card .player-shirt-number-home {
+  background: #ffffff;
+  color: #000000;
+  border-color: #cccccc;
+}
+
+/* Mehmon jamoa uchun - qora yumaloq, oq raqam */
+.field-container .player-card .player-shirt-number-away {
+  background: #000000;
+  color: #ffffff;
+  border-color: #333333;
+}
+
+.player-name-with-number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
 }
 
 .field-container .player-position-card {
-  font-size: 7px;
-  color: #666;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* Player card top side - player info */
-.field-container .player-card-top {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
+  display: none; /* Position description olib tashlandi */
 }
 
 /* Player stats - o'ng tomonida column */
@@ -4072,8 +4202,8 @@ label {
 
 /* Assist input - yumaloq */
 .field-container .stat-input-assist {
-  width: 32px;
-  height: 32px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   border: 2px solid #2196f3;
   background-color: #fff;
@@ -5483,7 +5613,7 @@ label {
   .modal-content {
     max-height: 95vh;
     border-radius: 12px;
-    padding: 20px 15px;
+    padding: 2px;
     margin-top: 20px;
   }
 
@@ -5508,16 +5638,69 @@ label {
   .players-layout-container {
     flex-direction: column;
     min-height: auto;
+    gap: 4px;
   }
 
   .reserve-players-panel {
     width: 100%;
     min-width: 100%;
-    max-height: 300px;
+    max-height: 150px;
+    height: 150px;
+    padding: 2px;
+    overflow-y: hidden;
+    overflow-x: auto;
   }
 
-  .starter-players-container {
+  .reserve-players-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 2px;
+    padding: 4px;
+    align-content: flex-start;
+    overflow-y: hidden;
+    overflow-x: auto;
+    max-height: 130px;
     width: 100%;
+  }
+
+  .reserve-players-container .player-card {
+    margin-bottom: 35px;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+
+  .reserve-players-container .player-name {
+    font-size: 10px;
+    line-height: 1.3;
+    white-space: normal;
+    word-wrap: break-word;
+    max-width: 60px;
+    text-align: center;
+    bottom: -28px;
+    padding: 2px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Starter players container olib tashlandi */
+
+  .starter-players-field {
+    min-height: 400px;
+    flex: 1;
+  }
+
+  .reserve-players-container {
+    max-height: 130px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .players-layout-container {
+    gap: 4px;
+    min-height: auto;
   }
 
   .starter-players-grid {
@@ -5527,55 +5710,139 @@ label {
 
   /* Maydon sxemasi mobile uchun */
   .field-container {
-    min-height: 250px;
-    max-height: 320px;
-    padding: 6px 8px;
+    min-height: auto;
+    max-height: none;
+    height: auto;
+    aspect-ratio: none;
+    padding: 2px 2px 50px 2px;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 2px;
+    width: 100%;
+    max-width: 100%;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: local;
   }
 
   .field-line {
-    gap: 4px;
-    padding: 3px;
-    min-height: 45px;
+    gap: 2px;
+    padding: 3px 2px 25px 2px;
+    min-height: auto;
+    height: auto;
+    flex: 0 0 auto;
+    overflow: visible;
+    align-items: flex-start;
   }
 
   .field-line-gk {
-    min-height: 40px;
+    min-height: auto;
+    flex: 0 0 auto;
+    padding-bottom: 25px;
   }
 
   .field-line-def {
-    min-height: 45px;
+    min-height: auto;
+    flex: 0 0 auto;
+    padding-bottom: 25px;
   }
 
   .field-line-mid {
-    min-height: 50px;
+    min-height: auto;
+    flex: 0 0 auto;
+    padding-bottom: 25px;
   }
 
   .field-line-fwd {
-    min-height: 45px;
+    min-height: auto;
+    flex: 0 0 auto;
+    padding-bottom: 25px;
   }
 
-  /* Maydon ichidagi player card mobile */
+  .field-line-cam {
+    min-height: auto;
+    flex: 0 0 auto;
+    padding-bottom: 25px;
+  }
+
+  /* Maydon ichidagi player card mobile - kichik, yumaloq emas */
   .field-container .player-card {
-    min-width: 80px;
-    max-width: 95px;
-    width: 80px;
-    padding: 3px;
-    gap: 3px;
-  }
-
-  .field-container .player-shirt-number {
+    min-width: 40px;
+    max-width: 45px;
     width: 40px;
-    height: 40px;
-    font-size: 14px;
+    padding: 3px;
+    gap: 0;
+    border-radius: 50%;
+    position: relative;
+    margin-bottom: 22px; /* Name uchun joy */
+    overflow: visible;
+    flex-shrink: 0;
   }
 
-  .field-container .player-card-info strong {
-    font-size: 8px;
-    max-height: 16px;
+  .field-container .player-card .player-shirt-number {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .field-container .player-card .player-name {
+    font-size: 7px;
+    max-width: 50px;
+    color: #fff;
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 900;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+    background-color: rgba(0, 0, 0, 0.6);
+    padding: 1px 3px;
+    border-radius: 3px;
+    line-height: 1.1;
+  }
+
+  /* Uy jamoa uchun - oq yumaloq, qora raqam */
+  .field-container .player-card .player-shirt-number-home {
+    background: #ffffff;
+    color: #000000;
+    border-color: #cccccc;
+  }
+
+  /* Mehmon jamoa uchun - qora yumaloq, oq raqam */
+  .field-container .player-card .player-shirt-number-away {
+    background: #000000;
+    color: #ffffff;
+    border-color: #333333;
   }
 
   .field-container .player-position-card {
-    font-size: 6px;
+    display: none;
+  }
+
+  .player-stats-floating-panel {
+    right: 5px !important;
+    min-width: 120px !important;
+    max-width: 140px !important;
+    padding: 8px !important;
+    gap: 6px !important;
+  }
+
+  .player-stats-floating-panel .stat-input-group label {
+    font-size: 10px !important;
+    min-width: 40px !important;
+  }
+
+  .player-stats-floating-panel select {
+    font-size: 11px !important;
+    padding: 3px 4px !important;
   }
 
   .field-container .starter-badge-card,
@@ -5789,6 +6056,73 @@ label {
 
   .fire-icon {
     font-size: 16px;
+  }
+
+  /* Maydon sxemasi 480px uchun qo'shimcha moslashtirishlar */
+  .field-container {
+    padding: 2px 2px 45px 2px;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: local;
+  }
+
+  .field-line {
+    padding: 2px 1px 22px 1px;
+    gap: 1px;
+  }
+
+  .field-container .player-card {
+    min-width: 35px;
+    max-width: 40px;
+    width: 35px;
+    margin-bottom: 20px;
+  }
+
+  .field-container .player-card .player-shirt-number {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .field-container .player-card .player-name {
+    font-size: 6px;
+    max-width: 45px;
+    bottom: -16px;
+    padding: 1px 2px;
+  }
+
+  /* Reserve players container 480px uchun */
+  .reserve-players-panel {
+    max-height: 150px;
+    height: 150px;
+    overflow-y: hidden;
+    overflow-x: auto;
+  }
+
+  .reserve-players-container {
+    gap: 6px;
+    padding: 4px;
+    max-height: 130px;
+    overflow-y: hidden;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .reserve-players-container .player-card {
+    margin-bottom: 32px;
+    margin-right: 3px;
+    flex-shrink: 0;
+  }
+
+  .reserve-players-container .player-name {
+    font-size: 9px;
+    max-width: 55px;
+    min-width: 45px;
+    bottom: -26px;
+    padding: 2px 3px;
+    line-height: 1.2;
   }
 }
 

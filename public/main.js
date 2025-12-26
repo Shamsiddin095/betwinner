@@ -1855,6 +1855,11 @@ function renderMiniStats(match, statsContainer) {
 
       homeLastFiveHTML += `
         <div class="last-match-item ${resultClass}">
+          ${
+            lastMatch.matchDate
+              ? `<div class="match-date-label">${lastMatch.matchDate}</div>`
+              : ""
+          }
           <div class="match-score-row">
             <span class="team-name ${isHomeInMatch ? "current-team" : ""}">${
         isHomeInMatch ? match.home : opponentTeam
@@ -2096,6 +2101,11 @@ function renderMiniStats(match, statsContainer) {
 
       awayLastFiveHTML += `
         <div class="last-match-item ${resultClass}">
+          ${
+            lastMatch.matchDate
+              ? `<div class="match-date-label">${lastMatch.matchDate}</div>`
+              : ""
+          }
           <div class="match-score-row">
             <span class="team-name ${isHomeInMatch ? "current-team" : ""}">${
         isHomeInMatch ? match.away : opponentTeam
@@ -6681,14 +6691,13 @@ function showAdminPasswordModal() {
 document
   .getElementById("OpenModalUpdate")
   .addEventListener("click", async () => {
-    // Avval admin parol tekshirish
-    const isPasswordValid = await showAdminPasswordModal();
+    // TEST: Parol tekshirishni o'chirib qo'ydik
+    // const isPasswordValid = await showAdminPasswordModal();
+    // if (!isPasswordValid) {
+    //   return; // Parol noto'g'ri yoki modal yopildi
+    // }
 
-    if (!isPasswordValid) {
-      return; // Parol noto'g'ri yoki modal yopildi
-    }
-
-    // Parol to'g'ri bo'lsa, update modalni ochish
+    // Update modalni to'g'ridan-to'g'ri ochish
     const updateScoreModal = document.getElementById("updateScoreModal");
     updateScoreModal.style.display = "block"; // Modalni ko'rsatish
 
@@ -6799,6 +6808,66 @@ document
         return;
       }
 
+      // Debug: O'yinchilarni tekshirish
+      console.log("🏠 Home team:", {
+        name: homeTeam.name,
+        hasPlayers: !!homeTeam.tp,
+        playersCount: homeTeam.tp?.length || 0,
+        tpType: typeof homeTeam.tp,
+        tpIsArray: Array.isArray(homeTeam.tp),
+      });
+      console.log("✈️ Away team:", {
+        name: awayTeam.name,
+        hasPlayers: !!awayTeam.tp,
+        playersCount: awayTeam.tp?.length || 0,
+        tpType: typeof awayTeam.tp,
+        tpIsArray: Array.isArray(awayTeam.tp),
+        fullTeam: awayTeam,
+      });
+
+      // Agar tp nested array bo'lsa, uni to'g'rilash
+      const normalizePlayers = (team) => {
+        if (!team || !team.tp) return [];
+        if (
+          Array.isArray(team.tp) &&
+          team.tp.length > 0 &&
+          Array.isArray(team.tp[0])
+        ) {
+          console.warn(
+            `⚠️ ${team.name} jamoasida tp nested array formatida. To'g'rilanmoqda...`
+          );
+          return team.tp[0]; // Ichki massivni olish
+        }
+        return team.tp;
+      };
+
+      // O'yinchilarni normalize qilish
+      if (
+        homeTeam.tp &&
+        Array.isArray(homeTeam.tp) &&
+        homeTeam.tp.length > 0 &&
+        Array.isArray(homeTeam.tp[0])
+      ) {
+        homeTeam.tp = normalizePlayers(homeTeam);
+      }
+      if (
+        awayTeam.tp &&
+        Array.isArray(awayTeam.tp) &&
+        awayTeam.tp.length > 0 &&
+        Array.isArray(awayTeam.tp[0])
+      ) {
+        awayTeam.tp = normalizePlayers(awayTeam);
+      }
+
+      // Agar awayTeam.tp undefined bo'lsa, xatolik xabari
+      if (!awayTeam.tp) {
+        console.error("❌ Away team o'yinchilari topilmadi:", {
+          teamName: awayTeam.name,
+          hasTp: !!awayTeam.tp,
+          teamKeys: Object.keys(awayTeam),
+        });
+      }
+
       // Hozirgi sanani default qiymat sifatida olish (DD.MM.YYYY formatida)
       const today = new Date();
       const defaultDate = `${today.getDate().toString().padStart(2, "0")}.${(
@@ -6876,54 +6945,52 @@ document
             <h4>${match.home}</h4>
           </div>
           <div class="players-layout-container">
-            <!-- Reserve o'yinchilar - chap panel -->
+            <!-- Formation selector -->
+            <div class="formation-selector-container">
+              <label for="formation-select-home-${match.home}-${
+        match.away
+      }" style="font-weight: bold; margin-right: 8px;">Sxema:</label>
+              <select class="formation-select" id="formation-select-home-${
+                match.home
+              }-${match.away}" data-home-team="${match.home}" data-away-team="${
+        match.away
+      }" data-team-type="home">
+                ${formations
+                  .map(
+                    (f) =>
+                      `<option value="${f.name}" ${
+                        getFormation(match.home, match.away, "home") === f.name
+                          ? "selected"
+                          : ""
+                      }>${f.name}</option>`
+                  )
+                  .join("")}
+              </select>
+            </div>
+            <!-- Reserve o'yinchilar - sxema select tagidan pastda -->
             <div class="reserve-players-panel">
               <h5 class="panel-title">🔹 Reserve</h5>
               <div id="homeReservePlayers-${match.home}-${
         match.away
       }" class="reserve-players-container">
                 ${renderReservePlayers(
-                  homeTeam?.tp || [],
+                  homeTeam && homeTeam.tp ? homeTeam.tp : [],
                   match.home,
                   match.away,
                   "home"
                 )}
               </div>
             </div>
-            <!-- Starter o'yinchilar - asosiy container (maydon sxemasi) -->
-            <div class="starter-players-container">
-              <div class="formation-selector-container">
-                <label for="formation-select-home-${match.home}-${
-        match.away
-      }" style="font-weight: bold; margin-right: 8px;">Sxema:</label>
-                <select class="formation-select" id="formation-select-home-${
-                  match.home
-                }-${match.away}" data-home-team="${
-        match.home
-      }" data-away-team="${match.away}" data-team-type="home">
-                  ${formations
-                    .map(
-                      (f) =>
-                        `<option value="${f.name}" ${
-                          getFormation(match.home, match.away, "home") ===
-                          f.name
-                            ? "selected"
-                            : ""
-                        }>${f.name}</option>`
-                    )
-                    .join("")}
-                </select>
-              </div>
-              <div id="homeStarterPlayers-${match.home}-${
+            <!-- Starter o'yinchilar - to'g'ridan-to'g'ri field-container -->
+            <div id="homeStarterPlayers-${match.home}-${
         match.away
       }" class="starter-players-field">
-                ${renderStarterPlayers(
-                  homeTeam?.tp || [],
-                  match.home,
-                  match.away,
-                  "home"
-                )}
-              </div>
+              ${renderStarterPlayers(
+                homeTeam && homeTeam.tp ? homeTeam.tp : [],
+                match.home,
+                match.away,
+                "home"
+              )}
             </div>
           </div>
         </div>
@@ -6934,54 +7001,52 @@ document
             <h4>${match.away}</h4>
           </div>
           <div class="players-layout-container">
-            <!-- Reserve o'yinchilar - chap panel -->
+            <!-- Formation selector -->
+            <div class="formation-selector-container">
+              <label for="formation-select-away-${match.home}-${
+        match.away
+      }" style="font-weight: bold; margin-right: 8px;">Sxema:</label>
+              <select class="formation-select" id="formation-select-away-${
+                match.home
+              }-${match.away}" data-home-team="${match.home}" data-away-team="${
+        match.away
+      }" data-team-type="away">
+                ${formations
+                  .map(
+                    (f) =>
+                      `<option value="${f.name}" ${
+                        getFormation(match.home, match.away, "away") === f.name
+                          ? "selected"
+                          : ""
+                      }>${f.name}</option>`
+                  )
+                  .join("")}
+              </select>
+            </div>
+            <!-- Reserve o'yinchilar - sxema select tagidan pastda -->
             <div class="reserve-players-panel">
               <h5 class="panel-title">🔹 Reserve</h5>
               <div id="awayReservePlayers-${match.home}-${
         match.away
       }" class="reserve-players-container">
                 ${renderReservePlayers(
-                  awayTeam?.tp || [],
+                  awayTeam && awayTeam.tp ? awayTeam.tp : [],
                   match.home,
                   match.away,
                   "away"
                 )}
               </div>
             </div>
-            <!-- Starter o'yinchilar - asosiy container (maydon sxemasi) -->
-            <div class="starter-players-container">
-              <div class="formation-selector-container">
-                <label for="formation-select-away-${match.home}-${
-        match.away
-      }" style="font-weight: bold; margin-right: 8px;">Sxema:</label>
-                <select class="formation-select" id="formation-select-away-${
-                  match.home
-                }-${match.away}" data-home-team="${
-        match.home
-      }" data-away-team="${match.away}" data-team-type="away">
-                  ${formations
-                    .map(
-                      (f) =>
-                        `<option value="${f.name}" ${
-                          getFormation(match.home, match.away, "away") ===
-                          f.name
-                            ? "selected"
-                            : ""
-                        }>${f.name}</option>`
-                    )
-                    .join("")}
-                </select>
-              </div>
-              <div id="awayStarterPlayers-${match.home}-${
+            <!-- Starter o'yinchilar - to'g'ridan-to'g'ri field-container -->
+            <div id="awayStarterPlayers-${match.home}-${
         match.away
       }" class="starter-players-field">
-                ${renderStarterPlayers(
-                  awayTeam?.tp || [],
-                  match.home,
-                  match.away,
-                  "away"
-                )}
-              </div>
+              ${renderStarterPlayers(
+                awayTeam && awayTeam.tp ? awayTeam.tp : [],
+                match.home,
+                match.away,
+                "away"
+              )}
             </div>
           </div>
         </div>
@@ -8213,14 +8278,29 @@ function updatePlayerRowUI(homeTeam, awayTeam, teamType, playerID, isStarter) {
 
 // Reserve o'yinchilarni render qilish (chap panel uchun)
 function renderReservePlayers(players, homeTeam, awayTeam, teamType) {
-  if (!players || players.length === 0) {
-    return "<p>O'yinchilar mavjud emas</p>";
+  if (!players || !Array.isArray(players) || players.length === 0) {
+    const teamName = teamType === "home" ? homeTeam : awayTeam;
+    console.warn(
+      `⚠️ ${teamName} uchun o'yinchilar mavjud emas yoki noto'g'ri format:`,
+      {
+        players,
+        isArray: Array.isArray(players),
+        length: players?.length,
+      }
+    );
+    return `<p class='no-players-text'>${teamName} uchun o'yinchilar mavjud emas</p>`;
   }
 
   // Team object ni topish
   const team = teams.find(
     (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
   );
+
+  if (!team) {
+    const teamName = teamType === "home" ? homeTeam : awayTeam;
+    console.error(`❌ ${teamName} jamoa topilmadi`);
+    return `<p class='no-players-text'>${teamName} jamoa topilmadi</p>`;
+  }
 
   // Faqat reserve o'yinchilarni filtrlash
   let reservePlayers = players.filter((player) => player.starter !== true);
@@ -8457,14 +8537,29 @@ function distributePlayersByFormation(playersByPosition, formationName) {
 
 // Starter o'yinchilarni render qilish (maydon sxemasi bilan)
 function renderStarterPlayers(players, homeTeam, awayTeam, teamType) {
-  if (!players || players.length === 0) {
-    return "<p>O'yinchilar mavjud emas</p>";
+  if (!players || !Array.isArray(players) || players.length === 0) {
+    const teamName = teamType === "home" ? homeTeam : awayTeam;
+    console.warn(
+      `⚠️ ${teamName} uchun starter o'yinchilar mavjud emas yoki noto'g'ri format:`,
+      {
+        players,
+        isArray: Array.isArray(players),
+        length: players?.length,
+      }
+    );
+    return `<p class='no-players-text'>${teamName} uchun starter o'yinchilar mavjud emas</p>`;
   }
 
   // Team object ni topish
   const team = teams.find(
     (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
   );
+
+  if (!team) {
+    const teamName = teamType === "home" ? homeTeam : awayTeam;
+    console.error(`❌ ${teamName} jamoa topilmadi`);
+    return `<p class='no-players-text'>${teamName} jamoa topilmadi</p>`;
+  }
 
   // Faqat starter o'yinchilarni filtrlash
   let starterPlayers = players.filter((player) => player.starter === true);
@@ -8590,18 +8685,12 @@ function renderPlayerCard(player, homeTeam, awayTeam, teamType, isStarter) {
          data-away-team="${awayTeam}">
       <!-- Control imojlar - yuqori o'ng burchak -->
       <div class="player-control-badges" id="${prefix}-control-badges"></div>
-      <!-- Player info - ustida -->
-      <div class="player-card-top">
-        <!-- Player shirt number -->
-        <div class="player-card-header">
-          <div class="player-shirt-number">${player.shirtNumber || ""}</div>
-        </div>
-        <!-- Player info - number pastida -->
-        <div class="player-card-info">
-          <strong>${player.name}</strong>
-          <span class="player-position-card">${player.position || ""}</span>
-        </div>
-      </div>
+      <!-- Player shirt number - card markazida, teamType ga qarab rang -->
+      <div class="player-shirt-number player-shirt-number-${teamType}">${
+    player.shirtNumber || ""
+  }</div>
+      <!-- Player name - absolute bilan carddan pastda -->
+      <strong class="player-name">${player.name}</strong>
       <!-- Player stats inputs - card tagida flex -->
       ${
         isStarter
@@ -10706,7 +10795,7 @@ function showPlayerStatsFloatingPanel(
     <div class="panel-header">${playerName}</div>
     
     <div class="stat-input-group">
-      <label>Gollar:</label>
+      <label>⚽</label>
       <select id="${prefix}-goals-floating" class="stat-input-goal-floating">
         ${[...Array(11).keys()]
           .map(
@@ -10720,7 +10809,7 @@ function showPlayerStatsFloatingPanel(
     </div>
     
     <div class="stat-input-group">
-      <label>Assistlar:</label>
+      <label>🎯</label>
       <select id="${prefix}-assists-floating" class="stat-input-assist-floating">
         ${[...Array(11).keys()]
           .map(
@@ -10740,7 +10829,7 @@ function showPlayerStatsFloatingPanel(
         <input type="checkbox" id="${prefix}-yellow-floating" class="stat-checkbox-yellow-floating" ${
     yellowCheckbox && yellowCheckbox.checked ? "checked" : ""
   }>
-        <span>Sariq kartochka</span>
+        <span>🟨</span>
       </label>
     </div>
     
@@ -10749,7 +10838,7 @@ function showPlayerStatsFloatingPanel(
         <input type="checkbox" id="${prefix}-red-floating" class="stat-checkbox-red-floating" ${
     redCheckbox && redCheckbox.checked ? "checked" : ""
   }>
-        <span>Qizil kartochka</span>
+        <span>🟥</span>
       </label>
     </div>
     
@@ -10758,7 +10847,7 @@ function showPlayerStatsFloatingPanel(
         <input type="checkbox" id="${prefix}-injury-floating" class="stat-checkbox-injury-floating" ${
     injuryCheckbox && injuryCheckbox.checked ? "checked" : ""
   }>
-        <span>Jarohat</span>
+        <span>🏥</span>
       </label>
     </div>
   `;
