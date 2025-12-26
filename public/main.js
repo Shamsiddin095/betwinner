@@ -6691,13 +6691,13 @@ function showAdminPasswordModal() {
 document
   .getElementById("OpenModalUpdate")
   .addEventListener("click", async () => {
-    // TEST: Parol tekshirishni o'chirib qo'ydik
-    // const isPasswordValid = await showAdminPasswordModal();
-    // if (!isPasswordValid) {
-    //   return; // Parol noto'g'ri yoki modal yopildi
-    // }
+    // Parol tekshirish
+    const isPasswordValid = await showAdminPasswordModal();
+    if (!isPasswordValid) {
+      return; // Parol noto'g'ri yoki modal yopildi
+    }
 
-    // Update modalni to'g'ridan-to'g'ri ochish
+    // Update modalni ochish
     const updateScoreModal = document.getElementById("updateScoreModal");
     updateScoreModal.style.display = "block"; // Modalni ko'rsatish
 
@@ -6943,8 +6943,17 @@ document
         <div class="players-section">
           <div class="players-section-header">
             <h4>${match.home}</h4>
+            <button type="button" class="toggle-players-btn" data-team-type="home" data-home-team="${
+              match.home
+            }" data-away-team="${
+        match.away
+      }" title="O'yinchilarni ko'rsatish/yashirish">
+              👁️ Ko'rsatish
+            </button>
           </div>
-          <div class="players-layout-container">
+          <div class="players-layout-container" id="homePlayersLayout-${
+            match.home
+          }-${match.away}" style="display: none;">
             <!-- Formation selector -->
             <div class="formation-selector-container">
               <label for="formation-select-home-${match.home}-${
@@ -6999,8 +7008,17 @@ document
         <div class="players-section">
           <div class="players-section-header">
             <h4>${match.away}</h4>
+            <button type="button" class="toggle-players-btn" data-team-type="away" data-home-team="${
+              match.home
+            }" data-away-team="${
+        match.away
+      }" title="O'yinchilarni ko'rsatish/yashirish">
+              👁️ Ko'rsatish
+            </button>
           </div>
-          <div class="players-layout-container">
+          <div class="players-layout-container" id="awayPlayersLayout-${
+            match.home
+          }-${match.away}" style="display: none;">
             <!-- Formation selector -->
             <div class="formation-selector-container">
               <label for="formation-select-away-${match.home}-${
@@ -7078,11 +7096,11 @@ document
       const toggleButtons = matchDiv.querySelectorAll(".toggle-players-btn");
       toggleButtons.forEach((btn) => {
         btn.addEventListener("click", function () {
-          const team = this.getAttribute("data-team");
-          const matchKey = this.getAttribute("data-match");
-          const playersContainer = document.getElementById(
-            `${team}Players-${matchKey}`
-          );
+          const teamType = this.getAttribute("data-team-type");
+          const homeTeam = this.getAttribute("data-home-team");
+          const awayTeam = this.getAttribute("data-away-team");
+          const playersLayoutId = `${teamType}PlayersLayout-${homeTeam}-${awayTeam}`;
+          const playersContainer = document.getElementById(playersLayoutId);
 
           if (playersContainer) {
             const isVisible = playersContainer.style.display !== "none";
@@ -7663,6 +7681,15 @@ function setupStarterSubstitution(homeTeam, awayTeam) {
             if (!substitutionResult) {
               return;
             }
+          } else if (targetIsStarter && draggedIsStarter) {
+            // Ikkala o'yinchi ham starter bo'lsa, maydon ichida joylashuvini almashtirish
+            swapStarterPlayerPositions(
+              homeTeam,
+              awayTeam,
+              draggedTeamType,
+              draggedPlayerID,
+              targetPlayerID
+            );
           }
         }
         // Container ustiga drop qilishga ruxsat bermaymiz - faqat player card ustiga drop qilish mumkin
@@ -8097,6 +8124,108 @@ function performStarterSubstitution(
       }, 50);
     }
   }
+
+  return true;
+}
+
+// Starter o'yinchilarni maydon ichida joylashuvini almashtirish
+function swapStarterPlayerPositions(
+  homeTeam,
+  awayTeam,
+  teamType,
+  player1ID,
+  player2ID
+) {
+  // Team object ni topish
+  const team = teams.find(
+    (t) => t.name === (teamType === "home" ? homeTeam : awayTeam)
+  );
+
+  if (!team || !team.tp) {
+    console.error("Jamoa topilmadi");
+    return false;
+  }
+
+  // O'yinchilarni topish
+  const player1 = team.tp.find((p) => p.PlayerID === player1ID);
+  const player2 = team.tp.find((p) => p.PlayerID === player2ID);
+
+  if (!player1 || !player2) {
+    console.error("O'yinchi topilmadi");
+    return false;
+  }
+
+  // Ikkala o'yinchi ham starter bo'lishi kerak
+  if (!player1.starter || !player2.starter) {
+    console.error("Ikkala o'yinchi ham starter bo'lishi kerak");
+    return false;
+  }
+
+  // DOM elementlarini topish
+  const starterContainer = document.getElementById(
+    `${teamType}StarterPlayers-${homeTeam}-${awayTeam}`
+  );
+  if (!starterContainer) {
+    console.error("Starter container topilmadi");
+    return false;
+  }
+
+  const player1Card = starterContainer.querySelector(
+    `.player-card[data-player-id="${player1ID}"]`
+  );
+  const player2Card = starterContainer.querySelector(
+    `.player-card[data-player-id="${player2ID}"]`
+  );
+
+  if (!player1Card || !player2Card) {
+    console.error("O'yinchi kartalari topilmadi");
+    return false;
+  }
+
+  // Field-line containerlarni topish
+  const player1FieldLine = player1Card.closest(".field-line");
+  const player2FieldLine = player2Card.closest(".field-line");
+
+  if (!player1FieldLine || !player2FieldLine) {
+    console.error("Field-line containerlari topilmadi");
+    return false;
+  }
+
+  // Agar bir xil field-line ichida bo'lsa, faqat o'rnini almashtirish
+  if (player1FieldLine === player2FieldLine) {
+    // Bir xil chiziq ichida - faqat o'rnini almashtirish
+    const nextSibling = player2Card.nextSibling;
+    if (nextSibling === player1Card) {
+      // player2 player1 dan keyin - player1 ni player2 dan oldinga ko'chirish
+      player1FieldLine.insertBefore(player1Card, player2Card);
+    } else {
+      // player1 ni player2 dan keyin ko'chirish
+      if (nextSibling) {
+        player1FieldLine.insertBefore(player1Card, nextSibling);
+      } else {
+        player1FieldLine.appendChild(player1Card);
+      }
+    }
+  } else {
+    // Turli chiziqlarda - o'yinchilarni almashtirish
+    // player1 ni player2 o'rniga
+    const player2NextSibling = player2Card.nextSibling;
+    player2FieldLine.insertBefore(player1Card, player2NextSibling);
+
+    // player2 ni player1 o'rniga
+    const player1NextSibling = player1Card.nextSibling;
+    player1FieldLine.insertBefore(player2Card, player1NextSibling);
+  }
+
+  console.log(
+    `🔄 Starter o'yinchilar joylashuvi almashtirildi: ${player1.name} <-> ${player2.name} (${teamType})`
+  );
+
+  // Event listenerlarni qayta sozlash (agar kerak bo'lsa)
+  setTimeout(() => {
+    setupStarterSubstitution(homeTeam, awayTeam);
+    setupPlayerCardInputs(homeTeam, awayTeam);
+  }, 50);
 
   return true;
 }
