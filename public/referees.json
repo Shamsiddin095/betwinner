@@ -2,27 +2,7 @@
   "referees": [
     {
       "refereeId": 1,
-      "name": "Referee 1",
-      "matches": 0,
-      "yellow": 0,
-      "red": 0,
-      "character": 1,
-      "goalModifier": 1,
-      "totalGoals": 0
-    },
-    {
-      "refereeId": 2,
-      "name": "Referee 2",
-      "matches": 0,
-      "yellow": 0,
-      "red": 0,
-      "character": 1,
-      "goalModifier": 1,
-      "totalGoals": 0
-    },
-    {
-      "refereeId": 3,
-      "name": "Referee 3",
+      "name": "Anthony Taylor",
       "matches": 0,
       "yellow": 0,
       "red": 0,

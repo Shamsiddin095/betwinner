@@ -875,7 +875,6 @@ function calculateMostLikelyGoals(match, refereeData = null) {
   };
 }
 
-// ================= RENDER MATCH ITEM =================
 function renderMatchItem(match) {
   console.log("Matches massivi:", match);
   const list = document.getElementById("matchList");
@@ -912,18 +911,18 @@ function renderMatchItem(match) {
       <div class="team-wrapper">
         <img src="${match.homeLogo}" class="team-logo" alt="${match.home}">
         <b>${match.home}</b>
-    </div>
-    <div class="match-goals">
-      <div class="goal-select">
-        <select class="homeGoalsSelect">${[0, 1, 2, 3, 4, 5, 6, 7]
-          .map((n) => `<option value="${n}">${n}</option>`)
-          .join("")}</select>
       </div>
+      <div class="match-goals">
+        <div class="goal-select">
+          <select class="homeGoalsSelect">${[0, 1, 2, 3, 4, 5, 6, 7]
+            .map((n) => `<option value="${n}">${n}</option>`)
+            .join("")}</select>
+        </div>
         <span class="score-separator">-</span>
-      <div class="goal-select">
-        <select class="awayGoalsSelect">${[0, 1, 2, 3, 4, 5, 6, 7]
-          .map((n) => `<option value="${n}">${n}</option>`)
-          .join("")}</select>
+        <div class="goal-select">
+          <select class="awayGoalsSelect">${[0, 1, 2, 3, 4, 5, 6, 7]
+            .map((n) => `<option value="${n}">${n}</option>`)
+            .join("")}</select>
         </div>
       </div>
       <div class="team-wrapper">
@@ -1005,7 +1004,9 @@ function renderMatchItem(match) {
       `;
       document.head.appendChild(styleEl);
     }
-    matchGoalsDiv.insertAdjacentElement("afterend", refereeContainer);
+
+    // Referee selectni ikki jamoaning pastiga joylashtirish
+    div.appendChild(refereeContainer); // Bu yerda refereeni ikki jamoaning pastida qo'yamiz
 
     // Agar refereelar bo'sh bo'lsa, yuklash va selectni yangilash
     if (currentRefereesList.length === 0) {
@@ -1053,7 +1054,7 @@ function renderMatchItem(match) {
         // Eng ehtimoliy gollarni yangilash (referee goalModifier bilan)
         try {
           console.log(
-            "🔍 calculateMostLikelyGoals chaqirilmoqda, refereeData:",
+            "🔍 calculateMostLikelyGoals chaqirilmoqda, refereeData: ",
             refereeData
           );
           const mostLikelyGoals = calculateMostLikelyGoals(match, refereeData);
