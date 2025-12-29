@@ -68,6 +68,43 @@ app.get("/api/teams", async (req, res) => {
   }
 });
 
+// API endpoint: Referees ma'lumotlarini olish
+app.get("/api/referees", async (req, res) => {
+  const client = new MongoClient(uri);
+  try {
+    await client.connect();
+    const db = client.db(dbName);
+    const refereesCollection = db.collection("referees");
+
+    const refereesDoc = await refereesCollection.findOne({});
+    if (refereesDoc && refereesDoc.referees) {
+      res.json(refereesDoc.referees);
+    } else {
+      // Agar MongoDB da yo'q bo'lsa, JSON fayldan yuklash
+      try {
+        const refereesJsonPath = path.join(
+          __dirname,
+          "public",
+          "referees.json"
+        );
+        const refereesData = await fs.readFile(refereesJsonPath, "utf-8");
+        const refereesJson = JSON.parse(refereesData);
+        res.json(refereesJson.referees || []);
+      } catch (fileError) {
+        console.error("Referees JSON faylini o'qishda xatolik:", fileError);
+        res.json([]);
+      }
+    }
+  } catch (error) {
+    console.error("API /api/referees xatolik:", error);
+    res
+      .status(500)
+      .json({ message: "Referees ma'lumotlarini yuklashda xatolik yuz berdi" });
+  } finally {
+    await client.close();
+  }
+});
+
 // API endpoint: Barcha o'yinlarni yangilash
 app.post("/api/updateAll", async (req, res) => {
   const client = new MongoClient(uri);
@@ -113,6 +150,49 @@ app.post("/api/updateAll", async (req, res) => {
       return rounds[league] || 38;
     };
 
+    // Referee character va goalModifier ni hisoblash funksiyasi
+    const calculateRefereeStats = (referee) => {
+      // Agar matches < 3 bo'lsa, default qiymatlar
+      if (referee.matches < 3) {
+        referee.character = 1.0;
+        referee.goalModifier = 1.0;
+        return;
+      }
+
+      // Constants
+      const L_Y = 3.2; // Yellow cards limit
+      const L_R = 0.2; // Red cards limit
+      const L_G = 2.6; // Liga o'rtacha gol konstantasi
+
+      // O'rtacha kartochkalar
+      const yAvg = referee.yellow / referee.matches;
+      const rAvg = referee.red / referee.matches;
+
+      // Character hisoblash (o'zgartirilmadi)
+      let character = 1 + (yAvg / L_Y - 1) * 0.7 + (rAvg / L_R - 1) * 0.3;
+
+      // Character clamp: 0.85 – 1.30
+      character = Math.max(0.85, Math.min(1.3, character));
+
+      // Refere boshqargan o'yinlar uchun o'rtacha golni hisoblash
+      const refGoalAvg = referee.totalGoals / referee.matches;
+
+      // Refere gol tendensiyasini hisoblash
+      const goalTendency = refGoalAvg / L_G;
+      // goalTendency < 1 → golni siqadigan, goalTendency > 1 → golga ochiq
+
+      // Yakuniy goalModifier ni qayta hisoblash (YANGI FORMULA)
+      // Formula: 1 - ((character - 1) * 0.30) - ((1 - goalTendency) * 0.25)
+      let goalModifier = 1 - (character - 1) * 0.3 - (1 - goalTendency) * 0.25;
+
+      // GoalModifier clamp: 0.85 – 1.05
+      goalModifier = Math.max(0.85, Math.min(1.05, goalModifier));
+
+      // Yangilash
+      referee.character = Math.round(character * 100) / 100; // 2 decimal places
+      referee.goalModifier = Math.round(goalModifier * 100) / 100; // 2 decimal places
+    };
+
     // Barcha o'yinlar uchun bir xil round aniqlash
     // Eng katta round ni topish
     let maxRound = 0;
@@ -131,6 +211,9 @@ app.post("/api/updateAll", async (req, res) => {
         homeGoals,
         awayGoals,
         matchDate, // Har bir match uchun alohida sana
+        referee = "", // Referi ismi (backward compatibility)
+        refereeId = "", // Yangi: Referee ID
+        refereeName = "", // Yangi: Referee name
         homeGoalScorers = [],
         awayGoalScorers = [],
         homeAssists = [],
@@ -200,6 +283,9 @@ app.post("/api/updateAll", async (req, res) => {
       const baseMatchData = {
         matchDay: newRound,
         matchDate: finalMatchDate,
+        referee: refereeName || referee || "", // Referi ismi (backward compatibility)
+        refereeId: refereeId || "", // Yangi: Referee ID
+        refereeName: refereeName || referee || "", // Yangi: Referee name
         home: homeTeam,
         away: awayTeam,
         homeGol: homeGoals,
@@ -439,6 +525,7 @@ app.post("/api/updateAll", async (req, res) => {
       }
 
       // TopPlayers statistikalarini yangilash (to'liq - kartochkalar bilan)
+      // updatePlayersStatsInTeam ichida jamoa winrate ham yangilanadi
       updatePlayersStatsInTeam(homeTeamObj, matchData, "home");
       updatePlayersStatsInTeam(awayTeamObj, matchData, "away");
 
@@ -523,6 +610,207 @@ app.post("/api/updateAll", async (req, res) => {
 
     // MongoDB ga yangilangan ma'lumotlarni saqlash
     await teamsCollection.updateOne({}, { $set: { teams: updatedTeams } });
+
+    // Referees statistikalarini yangilash
+    const refereesCollection = db.collection("referees");
+    let refereesUpdated = false;
+    for (const matchData of matches) {
+      const {
+        referee = "", // Backward compatibility uchun
+        refereeId = "",
+        refereeName = "",
+        isNewReferee = false,
+        homeYellowCards = [],
+        awayYellowCards = [],
+        homeRedCards = [],
+        awayRedCards = [],
+      } = matchData;
+
+      // RefereeId yoki refereeName ishlatish (refereeId ustuvor)
+      const currentRefereeId = refereeId || null;
+      const currentRefereeName = refereeName || referee;
+
+      if (currentRefereeName && currentRefereeName.trim() !== "") {
+        const { homeGoals = 0, awayGoals = 0 } = matchData;
+        const totalMatchGoals = homeGoals + awayGoals;
+
+        let refereesDoc = await refereesCollection.findOne({});
+
+        if (!refereesDoc) {
+          // MongoDB da referees collection yo'q, yaratish
+          const newRefereeId =
+            currentRefereeId || `ref_${String(Date.now()).slice(-6)}`; // Yangi ID yaratish
+          const newReferee = {
+            refereeId: newRefereeId,
+            name: currentRefereeName,
+            matches: 1,
+            yellow:
+              (homeYellowCards?.length || 0) + (awayYellowCards?.length || 0),
+            red: (homeRedCards?.length || 0) + (awayRedCards?.length || 0),
+            character: 1.0,
+            goalModifier: 1.0,
+            totalGoals: totalMatchGoals, // Yangi field
+          };
+
+          // Character va goalModifier ni avtomatik hisoblash
+          calculateRefereeStats(newReferee);
+
+          const newRefereesDoc = {
+            referees: [newReferee],
+          };
+          await refereesCollection.insertOne(newRefereesDoc);
+          console.log(
+            `✅ Referi collection yaratildi va referi qo'shildi: ${currentRefereeName} (ID: ${newRefereeId}) - character: ${newReferee.character}, goalModifier: ${newReferee.goalModifier}`
+          );
+          refereesUpdated = true;
+          continue;
+        }
+
+        if (!refereesDoc.referees || !Array.isArray(refereesDoc.referees)) {
+          refereesDoc.referees = [];
+        }
+
+        // Referee ni topish: avval refereeId bo'yicha, keyin name bo'yicha
+        let refereeIndex = -1;
+        if (currentRefereeId) {
+          const searchId =
+            typeof currentRefereeId === "number"
+              ? currentRefereeId
+              : parseInt(currentRefereeId);
+          refereeIndex = refereesDoc.referees.findIndex((r) => {
+            if (r.refereeId === undefined || r.refereeId === null) return false;
+            const rId =
+              typeof r.refereeId === "number"
+                ? r.refereeId
+                : parseInt(r.refereeId);
+            return rId === searchId;
+          });
+        }
+        if (refereeIndex === -1) {
+          refereeIndex = refereesDoc.referees.findIndex(
+            (r) => r.name === currentRefereeName
+          );
+        }
+
+        if (refereeIndex !== -1) {
+          // Referi topildi, statistikalarini yangilash
+          const refereeObj = refereesDoc.referees[refereeIndex];
+          refereeObj.matches = (refereeObj.matches || 0) + 1;
+          // Barcha sariq kartochkalar
+          const totalYellowCards =
+            (homeYellowCards?.length || 0) + (awayYellowCards?.length || 0);
+          refereeObj.yellow = (refereeObj.yellow || 0) + totalYellowCards;
+          // Barcha qizil kartochkalar
+          const totalRedCards =
+            (homeRedCards?.length || 0) + (awayRedCards?.length || 0);
+          refereeObj.red = (refereeObj.red || 0) + totalRedCards;
+          // Total goals yangilash (YANGI)
+          refereeObj.totalGoals =
+            (refereeObj.totalGoals || 0) + totalMatchGoals;
+
+          // RefereeId ni yangilash (agar yo'q bo'lsa)
+          if (!refereeObj.refereeId && currentRefereeId) {
+            refereeObj.refereeId = currentRefereeId;
+          }
+
+          // Character va goalModifier ni avtomatik hisoblash
+          calculateRefereeStats(refereeObj);
+
+          await refereesCollection.updateOne(
+            {},
+            { $set: { referees: refereesDoc.referees } }
+          );
+
+          console.log(
+            `✅ Referi statistikasi yangilandi: ${currentRefereeName} (ID: ${
+              refereeObj.refereeId || "N/A"
+            }) - matches: ${refereeObj.matches}, yellow: ${
+              refereeObj.yellow
+            }, red: ${refereeObj.red}, character: ${
+              refereeObj.character
+            }, goalModifier: ${refereeObj.goalModifier}`
+          );
+        } else {
+          // Yangi referi yaratish (isNewReferee yoki yo'q bo'lsa ham)
+          // Yangi refereeId yaratish (number formatida)
+          let newRefereeId;
+          if (currentRefereeId) {
+            newRefereeId =
+              typeof currentRefereeId === "number"
+                ? currentRefereeId
+                : parseInt(currentRefereeId) || null;
+          }
+          if (!newRefereeId) {
+            // Mavjud refereelardan eng katta ID ni topish va +1 qilish
+            const existingReferees = refereesDoc.referees || [];
+            const maxId = existingReferees.reduce((max, r) => {
+              if (r.refereeId !== undefined && r.refereeId !== null) {
+                const num =
+                  typeof r.refereeId === "number"
+                    ? r.refereeId
+                    : parseInt(r.refereeId) || 0;
+                return Math.max(max, num);
+              }
+              return max;
+            }, 0);
+            newRefereeId = maxId + 1;
+          }
+          const newReferee = {
+            refereeId: newRefereeId,
+            name: currentRefereeName,
+            matches: 1,
+            yellow:
+              (homeYellowCards?.length || 0) + (awayYellowCards?.length || 0),
+            red: (homeRedCards?.length || 0) + (awayRedCards?.length || 0),
+            character: 1.0,
+            goalModifier: 1.0,
+            totalGoals: totalMatchGoals, // Yangi field
+          };
+
+          // Character va goalModifier ni avtomatik hisoblash
+          calculateRefereeStats(newReferee);
+
+          refereesDoc.referees.push(newReferee);
+          await refereesCollection.updateOne(
+            {},
+            { $set: { referees: refereesDoc.referees } }
+          );
+          console.log(
+            `✅ Yangi referi yaratildi: ${currentRefereeName} (ID: ${newRefereeId}) - character: ${newReferee.character}, goalModifier: ${newReferee.goalModifier}`
+          );
+        }
+        refereesUpdated = true;
+      }
+    }
+
+    // Local referees.json faylini ham yangilash (agar refereelar yangilangan bo'lsa)
+    if (refereesUpdated) {
+      try {
+        const finalRefereesDoc = await refereesCollection.findOne({});
+        if (finalRefereesDoc && finalRefereesDoc.referees) {
+          const refereesJsonPath = path.join(
+            __dirname,
+            "public",
+            "referees.json"
+          );
+          const refereesJsonData = {
+            referees: finalRefereesDoc.referees,
+          };
+          await fs.writeFile(
+            refereesJsonPath,
+            JSON.stringify(refereesJsonData, null, 2),
+            "utf-8"
+          );
+          console.log("✅ Local referees.json fayli yangilandi");
+        }
+      } catch (fileError) {
+        console.error(
+          "⚠️ Local referees.json faylini yangilashda xatolik:",
+          fileError
+        );
+        // Fayl xatoligi MongoDB update ni to'xtatmaydi
+      }
+    }
 
     // Local teams.json faylini ham yangilash
     try {
@@ -885,6 +1173,51 @@ function updatePlayerWinrate(
   }
 }
 
+// Jamoa winrate ni yangilash funksiyasi
+// Playerlarning winrate o'zgarishlaridan kelib chiqib jamoa winrate ga qo'shish yoki ayirish
+function updateTeamWinrateFromPlayers(team) {
+  if (!team || !team.tp || !Array.isArray(team.tp)) {
+    return;
+  }
+
+  // Barcha playerlarning winrate yig'indisini hisoblash
+  let totalPlayersWinrate = 0;
+  let playersCount = 0;
+
+  team.tp.forEach((player) => {
+    if (player.winrate !== undefined && player.winrate !== null) {
+      totalPlayersWinrate += player.winrate;
+      playersCount++;
+    }
+  });
+
+  // Agar hech qanday player winrate mavjud bo'lmasa, jamoa winrate ni o'zgartirmaymiz
+  if (playersCount === 0) {
+    return;
+  }
+
+  // O'rtacha player winrate
+  const averagePlayerWinrate = totalPlayersWinrate / playersCount;
+
+  // Jamoa winrate ni yangilash
+  // Agar jamoa winrate yo'q bo'lsa, o'rtacha player winrate dan boshlash
+  if (team.winrate === undefined || team.winrate === null) {
+    team.winrate = Math.round(averagePlayerWinrate);
+  } else {
+    // Mavjud jamoa winrate bilan o'rtacha player winrate orasidagi farq
+    // Bu farqni 30% ishlatish (mantiqiy - playerlar ta'siri cheklangan)
+    const difference = averagePlayerWinrate - team.winrate;
+    team.winrate += difference * 0.3; // 30% ta'sir
+    team.winrate = Math.max(30, Math.min(70, Math.round(team.winrate))); // 30-70% oralig'ida saqlash
+  }
+
+  console.log(
+    `📊 ${team.name} - Jamoa winrate yangilandi: ${
+      team.winrate
+    }% (playerlar o'rtacha: ${Math.round(averagePlayerWinrate)}%)`
+  );
+}
+
 function updatePlayersStatsInTeam(team, matchData, teamType) {
   if (!team.tp || !Array.isArray(team.tp)) {
     return;
@@ -1029,6 +1362,9 @@ function updatePlayersStatsInTeam(team, matchData, teamType) {
       wasRemovedInModal
     );
   });
+
+  // Jamoa winrate ni yangilash (playerlarning winrate o'zgarishlaridan kelib chiqib)
+  updateTeamWinrateFromPlayers(team);
 }
 
 // Starter o'yinchini reserve ga o'tkazish va o'rniga yangi starter qo'yish

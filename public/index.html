@@ -320,25 +320,25 @@
           .then((registration) => {
             console.log("Service Worker registered");
 
-            // Service Worker yangilanishini tekshirish
+            // Service Worker yangilanishini tekshirish (reload qilmaslik)
             registration.addEventListener("updatefound", () => {
               console.log("Service Worker yangilanishi topildi!");
               const newWorker = registration.installing;
               newWorker.addEventListener("statechange", () => {
                 if (newWorker.state === "activated") {
                   console.log(
-                    "Yangi Service Worker aktiv! Sahifa qayta yuklanadi..."
+                    "Yangi Service Worker aktiv! (Sahifa qayta yuklanmaydi)"
                   );
-                  // Sahifani qayta yuklash
-                  window.location.reload();
+                  // Sahifani qayta yuklash O'CHIRILDI - to'xtovsiz reload muammosini hal qilish uchun
+                  // window.location.reload();
                 }
               });
             });
 
-            // Har 60 soniyada yangilanishni tekshirish
-            setInterval(() => {
-              registration.update();
-            }, 60000);
+            // Har 60 soniyada yangilanishni tekshirish O'CHIRILDI - to'xtovsiz reload muammosini hal qilish uchun
+            // setInterval(() => {
+            //   registration.update();
+            // }, 60000);
           })
           .catch((err) =>
             console.error("Service Worker registration failed", err)

@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "init-referees": "node init-referees.js",
+    "export-referees": "node export-referees.js",
+    "init-teams-winrate": "node init-teams-winrate.js"
   },
   "keywords": [
     "express",

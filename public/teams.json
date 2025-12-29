@@ -330,9 +330,9 @@
           "starter": false
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 70
     },
-
     {
       "id": 102,
       "name": "Manchester City",
@@ -361,7 +361,6 @@
         "ga": 0,
         "gd": 0
       },
-
       "tp": [
         {
           "PlayerID": 1020001,
@@ -387,7 +386,6 @@
           "starter": false,
           "shirtNumber": 14
         },
-
         {
           "PlayerID": 1020003,
           "name": "John Stones",
@@ -412,7 +410,6 @@
           "starter": true,
           "shirtNumber": 6
         },
-
         {
           "PlayerID": 1020005,
           "name": "Omar Marmoush",
@@ -438,7 +435,6 @@
           "starter": true,
           "shirtNumber": 8
         },
-
         {
           "PlayerID": 1020007,
           "name": "Erling Haaland",
@@ -476,7 +472,6 @@
           "starter": true,
           "shirtNumber": 11
         },
-
         {
           "PlayerID": 1020010,
           "name": "Marcus Bettinelli",
@@ -513,7 +508,6 @@
           "starter": false,
           "shirtNumber": 16
         },
-
         {
           "PlayerID": 1020013,
           "name": "Stefan Ortega",
@@ -550,7 +544,6 @@
           "starter": false,
           "shirtNumber": 20
         },
-
         {
           "PlayerID": 1020016,
           "name": "Rayan Aït-Nouri",
@@ -599,7 +592,6 @@
           "starter": false,
           "shirtNumber": 25
         },
-
         {
           "PlayerID": 1020020,
           "name": "Savinho",
@@ -649,7 +641,6 @@
           "starter": false,
           "shirtNumber": 30
         },
-
         {
           "PlayerID": 1020024,
           "name": "Ederson",
@@ -674,7 +665,6 @@
           "starter": false,
           "shirtNumber": 1
         },
-
         {
           "PlayerID": 1020026,
           "name": "Abduqodir Husanov",
@@ -749,10 +739,9 @@
           "shirtNumber": 87
         }
       ],
-
-      "l5m": []
+      "l5m": [],
+      "winrate": 67
     },
-
     {
       "id": 107,
       "name": "Liverpool",
@@ -763,7 +752,6 @@
       "points": 0,
       "round": 0,
       "roundsLeft": 38,
-
       "h": {
         "played": 0,
         "wins": 0,
@@ -782,7 +770,6 @@
         "ga": 0,
         "gd": 0
       },
-
       "tp": [
         {
           "PlayerID": 1070001,
@@ -844,7 +831,6 @@
           "starter": false,
           "shirtNumber": 13
         },
-
         {
           "PlayerID": 1070006,
           "name": "Virgil van Dijk",
@@ -977,7 +963,6 @@
           "starter": false,
           "shirtNumber": 26
         },
-
         {
           "PlayerID": 1070017,
           "name": "Alexis Mac Allister",
@@ -1158,7 +1143,6 @@
           "starter": false,
           "shirtNumber": 27
         },
-
         {
           "PlayerID": 1070032,
           "name": "Alexander Isak",
@@ -1220,10 +1204,9 @@
           "shirtNumber": 19
         }
       ],
-
-      "l5m": []
+      "l5m": [],
+      "winrate": 62
     },
-
     {
       "id": 104,
       "name": "Chelsea",
@@ -1252,7 +1235,6 @@
         "ga": 0,
         "gd": 0
       },
-
       "tp": [
         {
           "PlayerID": 1040001,
@@ -1290,7 +1272,6 @@
           "starter": false,
           "shirtNumber": 13
         },
-
         {
           "PlayerID": 1040020,
           "name": "Reece James",
@@ -1375,7 +1356,6 @@
           "starter": false,
           "shirtNumber": 14
         },
-
         {
           "PlayerID": 1040021,
           "name": "Moisés Caicedo",
@@ -1448,7 +1428,6 @@
           "starter": true,
           "shirtNumber": 20
         },
-
         {
           "PlayerID": 1040013,
           "name": "Nicolas Jackson",
@@ -1510,10 +1489,9 @@
           "shirtNumber": 36
         }
       ],
-
-      "l5m": []
+      "l5m": [],
+      "winrate": 61
     },
-
     {
       "id": 111,
       "name": "Tottenham Hotspur",
@@ -1784,9 +1762,9 @@
           "shirtNumber": 10
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 51
     },
-
     {
       "id": 106,
       "name": "Manchester United",
@@ -2153,9 +2131,9 @@
           "shirtNumber": 61
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 49
     },
-
     {
       "id": 112,
       "name": "Newcastle United",
@@ -2606,7 +2584,8 @@
           "shirtNumber": 49
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 46
     },
     {
       "id": 103,
@@ -2878,7 +2857,8 @@
           "shirtNumber": 25
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 45
     },
     {
       "id": 118,
@@ -3246,7 +3226,8 @@
           "shirtNumber": 48
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 38
     },
     {
       "id": 110,
@@ -3662,7 +3643,8 @@
           "shirtNumber": 44
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 37
     },
     {
       "id": 113,
@@ -4042,7 +4024,8 @@
           "shirtNumber": 44
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 36
     },
     {
       "id": 109,
@@ -4386,7 +4369,8 @@
           "shirtNumber": 37
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 35
     },
     {
       "id": 120,
@@ -4766,7 +4750,8 @@
           "shirtNumber": 51
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 35
     },
     {
       "id": 114,
@@ -5098,7 +5083,8 @@
           "shirtNumber": 41
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 34
     },
     {
       "id": 116,
@@ -5550,7 +5536,8 @@
           "shirtNumber": 53
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 34
     },
     {
       "id": 105,
@@ -5990,7 +5977,8 @@
           "shirtNumber": 41
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 33
     },
     {
       "id": 117,
@@ -6346,7 +6334,8 @@
           "shirtNumber": 46
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 33
     },
     {
       "id": 115,
@@ -6762,7 +6751,8 @@
           "shirtNumber": 49
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 119,
@@ -7178,7 +7168,8 @@
           "shirtNumber": 53
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 108,
@@ -7654,9 +7645,9 @@
           "shirtNumber": 47
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
-
     {
       "id": 201,
       "name": "Barcelona",
@@ -8071,7 +8062,8 @@
           "shirtNumber": 36
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 61
     },
     {
       "id": 202,
@@ -8523,7 +8515,8 @@
           "shirtNumber": 40
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 70
     },
     {
       "id": 204,
@@ -9023,7 +9016,8 @@
           "shirtNumber": 46
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 43
     },
     {
       "id": 215,
@@ -9403,7 +9397,8 @@
           "shirtNumber": 47
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 40
     },
     {
       "id": 209,
@@ -9831,7 +9826,8 @@
           "shirtNumber": 45
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 38
     },
     {
       "id": 220,
@@ -10151,7 +10147,8 @@
           "shirtNumber": 47
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 37
     },
     {
       "id": 203,
@@ -10591,7 +10588,8 @@
           "shirtNumber": 40
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 37
     },
     {
       "id": 206,
@@ -11043,7 +11041,8 @@
           "shirtNumber": 44
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 36
     },
     {
       "id": 207,
@@ -11519,7 +11518,8 @@
           "shirtNumber": 47
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 35
     },
     {
       "id": 240,
@@ -11899,7 +11899,8 @@
           "shirtNumber": 72
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 34
     },
     {
       "id": 208,
@@ -12351,7 +12352,8 @@
           "shirtNumber": 46
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 34
     },
     {
       "id": 230,
@@ -12743,7 +12745,8 @@
           "shirtNumber": 63
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 33
     },
     {
       "id": 210,
@@ -13159,7 +13162,8 @@
           "shirtNumber": 45
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 33
     },
     {
       "id": 213,
@@ -13515,7 +13519,8 @@
           "shirtNumber": 43
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 214,
@@ -13895,7 +13900,8 @@
           "shirtNumber": 46
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 205,
@@ -14263,7 +14269,8 @@
           "shirtNumber": 36
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 212,
@@ -14619,7 +14626,8 @@
           "shirtNumber": 42
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 31
     },
     {
       "id": 271,
@@ -15011,7 +15019,8 @@
           "shirtNumber": 5
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 31
     },
     {
       "id": 211,
@@ -15427,7 +15436,8 @@
           "shirtNumber": 46
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 31
     },
     {
       "id": 270,
@@ -15855,7 +15865,8 @@
           "shirtNumber": 7
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 301,
@@ -16187,7 +16198,8 @@
           "shirtNumber": 30
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 70
     },
     {
       "id": 305,
@@ -16567,7 +16579,8 @@
           "shirtNumber": 38
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 51
     },
     {
       "id": 302,
@@ -16935,7 +16948,8 @@
           "shirtNumber": 34
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 48
     },
     {
       "id": 303,
@@ -17303,7 +17317,8 @@
           "shirtNumber": 35
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 44
     },
     {
       "id": 306,
@@ -17719,7 +17734,8 @@
           "shirtNumber": 42
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 37
     },
     {
       "id": 307,
@@ -18087,7 +18103,8 @@
           "shirtNumber": 39
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 35
     },
     {
       "id": 311,
@@ -18479,7 +18496,8 @@
           "shirtNumber": 45
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 34
     },
     {
       "id": 309,
@@ -18835,7 +18853,8 @@
           "shirtNumber": 40
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 33
     },
     {
       "id": 313,
@@ -19215,7 +19234,8 @@
           "shirtNumber": 46
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 33
     },
     {
       "id": 304,
@@ -19595,7 +19615,8 @@
           "shirtNumber": 37
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 314,
@@ -19987,7 +20008,8 @@
           "shirtNumber": 48
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 310,
@@ -20391,7 +20413,8 @@
           "shirtNumber": 45
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 312,
@@ -20819,7 +20842,8 @@
           "shirtNumber": 49
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 318,
@@ -21187,7 +21211,8 @@
           "shirtNumber": 50
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 315,
@@ -21567,7 +21592,8 @@
           "shirtNumber": 48
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 308,
@@ -21947,7 +21973,8 @@
           "shirtNumber": 41
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 316,
@@ -22315,7 +22342,8 @@
           "shirtNumber": 48
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 317,
@@ -22707,7 +22735,8 @@
           "shirtNumber": 51
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 401,
@@ -23063,7 +23092,8 @@
           "shirtNumber": 33
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 53
     },
     {
       "id": 402,
@@ -23383,7 +23413,8 @@
           "shirtNumber": 31
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 51
     },
     {
       "id": 405,
@@ -23727,7 +23758,8 @@
           "shirtNumber": 36
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 49
     },
     {
       "id": 403,
@@ -24131,7 +24163,8 @@
           "shirtNumber": 39
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 46
     },
     {
       "id": 404,
@@ -24511,7 +24544,8 @@
           "shirtNumber": 38
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 44
     },
     {
       "id": 412,
@@ -24867,7 +24901,8 @@
           "shirtNumber": 44
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 42
     },
     {
       "id": 408,
@@ -25295,7 +25330,8 @@
           "shirtNumber": 46
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 41
     },
     {
       "id": 420,
@@ -25687,7 +25723,8 @@
           "shirtNumber": 55
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 40
     },
     {
       "id": 406,
@@ -26091,7 +26128,8 @@
           "shirtNumber": 42
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 38
     },
     {
       "id": 413,
@@ -26495,7 +26533,8 @@
           "shirtNumber": 49
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 34
     },
     {
       "id": 410,
@@ -26935,7 +26974,8 @@
           "shirtNumber": 49
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 34
     },
     {
       "id": 416,
@@ -27327,7 +27367,8 @@
           "shirtNumber": 51
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 33
     },
     {
       "id": 409,
@@ -27719,7 +27760,8 @@
           "shirtNumber": 44
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 417,
@@ -28135,7 +28177,8 @@
           "shirtNumber": 54
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 415,
@@ -28563,7 +28606,8 @@
           "shirtNumber": 53
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 418,
@@ -28979,7 +29023,8 @@
           "shirtNumber": 55
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 414,
@@ -29455,7 +29500,8 @@
           "shirtNumber": 56
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 31
     },
     {
       "id": 407,
@@ -29883,7 +29929,8 @@
           "shirtNumber": 45
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 31
     },
     {
       "id": 411,
@@ -30287,7 +30334,8 @@
           "shirtNumber": 47
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 419,
@@ -30811,7 +30859,8 @@
           "shirtNumber": 65
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 502,
@@ -31191,7 +31240,8 @@
           "shirtNumber": 37
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 70
     },
     {
       "id": 514,
@@ -31595,7 +31645,8 @@
           "shirtNumber": 51
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 70
     },
     {
       "id": 509,
@@ -31999,7 +32050,8 @@
           "shirtNumber": 46
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 45
     },
     {
       "id": 513,
@@ -32475,7 +32527,8 @@
           "shirtNumber": 56
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 44
     },
     {
       "id": 503,
@@ -32927,7 +32980,8 @@
           "shirtNumber": 44
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 42
     },
     {
       "id": 506,
@@ -33259,7 +33313,8 @@
           "shirtNumber": 37
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 41
     },
     {
       "id": 505,
@@ -33651,7 +33706,8 @@
           "shirtNumber": 41
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 39
     },
     {
       "id": 504,
@@ -34079,7 +34135,8 @@
           "shirtNumber": 43
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 38
     },
     {
       "id": 501,
@@ -34435,7 +34492,8 @@
           "shirtNumber": 34
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 34
     },
     {
       "id": 517,
@@ -34791,7 +34849,8 @@
           "shirtNumber": 50
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 34
     },
     {
       "id": 507,
@@ -35183,7 +35242,8 @@
           "shirtNumber": 43
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 32
     },
     {
       "id": 508,
@@ -35503,7 +35563,8 @@
           "shirtNumber": 38
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 31
     },
     {
       "id": 511,
@@ -35871,7 +35932,8 @@
           "shirtNumber": 45
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 512,
@@ -36251,7 +36313,8 @@
           "shirtNumber": 47
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 518,
@@ -36631,7 +36694,8 @@
           "shirtNumber": 53
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 510,
@@ -37011,7 +37075,8 @@
           "shirtNumber": 45
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 516,
@@ -37355,7 +37420,8 @@
           "shirtNumber": 48
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     },
     {
       "id": 515,
@@ -37699,7 +37765,8 @@
           "shirtNumber": 47
         }
       ],
-      "l5m": []
+      "l5m": [],
+      "winrate": 30
     }
   ]
 }

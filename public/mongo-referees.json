@@ -1,0 +1,28 @@
+{
+  "referees": [
+    {
+      "name": "Referee 1",
+      "matches": 1,
+      "yellow": 1,
+      "red": 1,
+      "character": 1,
+      "goalModifier": 1
+    },
+    {
+      "name": "Referee 2",
+      "matches": 0,
+      "yellow": 0,
+      "red": 0,
+      "character": 1,
+      "goalModifier": 1
+    },
+    {
+      "name": "Referee 3",
+      "matches": 0,
+      "yellow": 0,
+      "red": 0,
+      "character": 1,
+      "goalModifier": 1
+    }
+  ]
+}

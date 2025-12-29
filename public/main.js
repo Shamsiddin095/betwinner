@@ -7,6 +7,7 @@ let starterSubstitutions = {}; // Modalda zamena qilingan o'yinchilar: { "homeTe
 let selectedOutcomes = {}; // Tanlangan outcomes: { "homeTeam-awayTeam": { homePool: [...], awayPool: [...] } }
 let selectedExactScores = {}; // Tanlangan exact scores: { "homeTeam-awayTeam": ["1:0", "2:1", ...] }
 let teamFormations = {}; // Jamoalar sxemalari: { "homeTeam-awayTeam": { home: "1-4-4-2", away: "1-4-4-2" } }
+let refereesList = []; // Referelar ro'yxati
 
 // Futbol sxemalari (real futbol ma'lumotlaridan)
 const formations = [
@@ -460,10 +461,31 @@ if (customSelectContainer) {
   customSelectContainer.style.display = "none";
 }
 
+// Refereelarni yuklash funksiyasi
+async function loadReferees() {
+  try {
+    const refereesResponse = await fetch("/api/referees");
+    if (refereesResponse.ok) {
+      refereesList = await refereesResponse.json();
+      console.log("Referees yuklandi:", refereesList);
+      return refereesList;
+    } else {
+      console.error("Referees API javob bermadi:", refereesResponse.status);
+      return [];
+    }
+  } catch (error) {
+    console.error("Referees yuklashda xatolik:", error);
+    return [];
+  }
+}
+
 loadTeams()
   .then((data) => {
     teams = data; // Jamoalarni yuklash
     console.log("Jamoalar to'liq yuklandi:", teams); // Yuklangan jamoalarni tekshirish
+
+    // Refereelarni yuklash
+    loadReferees();
 
     // Loading spinner ni yashirish
     if (loadingSpinner) {
@@ -479,6 +501,9 @@ loadTeams()
   })
   .catch((err) => {
     console.error("Failed to load leagues", err);
+
+    // Refereelarni yuklash (xatolik bo'lsa ham)
+    loadReferees();
 
     // Loading spinner ni yashirish xatolik bo'lsa ham
     if (loadingSpinner) {
@@ -710,7 +735,7 @@ function updateDropdownOptions() {
 }
 // ================= RENDER DROPDOWN =================
 // ================= ADD MATCH =================
-function addMatchToList() {
+async function addMatchToList() {
   console.log("addMatchToList chaqirildi");
 
   // Xatolikni to'g'ri boshqarish: Jamolarni tanlashni tekshirish
@@ -745,6 +770,11 @@ function addMatchToList() {
       `⚠️ Bu match allaqachon qo'shilgan! (${selectedHomeTeam.name} vs ${selectedAwayTeam.name})`
     );
     return;
+  }
+
+  // Refereelarni yuklash (agar hali yuklanmagan bo'lsa)
+  if (refereesList.length === 0) {
+    await loadReferees();
   }
 
   // Match yaratish
@@ -789,21 +819,54 @@ function addMatchToList() {
 // ================= CALCULATE MOST LIKELY GOALS =================
 // Bu funksiya calculateMatchStatistics dan foydalanadi, shunda barcha yangi funksiyalar ishlatiladi
 // (Forma, Trend, H2H, Turnir jadvali motivatsiyasi va boshqalar)
-function calculateMostLikelyGoals(match) {
+// Referee ma'lumotlari (goalModifier) ham hisobga olinadi
+function calculateMostLikelyGoals(match, refereeData = null) {
   // calculateMatchStatistics funksiyasidan foydalanish
   // Bu barcha yangi funksiyalarni (forma, trend, h2h, turnir jadvali va boshqalar) ishlatadi
-  const stats = calculateMatchStatistics(match);
+  // Referee ma'lumotlarini calculateMatchStatistics ga o'tkazish - referee tasiri lambda hisoblashda qo'llanadi
+  const stats = calculateMatchStatistics(match, refereeData);
 
   if (!stats) {
     return { home: 0, away: 0 };
   }
 
   // Eng ehtimoliy gollarni topish (statistikadan)
+  // Referee tasiri allaqachon lambda (o'rtacha gol) hisoblashda qo'llangan
   const homeMostLikely = stats.homeGoalProbabilities.reduce((max, current) =>
     current.probability > max.probability ? current : max
   );
   const awayMostLikely = stats.awayGoalProbabilities.reduce((max, current) =>
     current.probability > max.probability ? current : max
+  );
+
+  // Debug: Poisson ehtimollarini ko'rsatish
+  console.log(
+    "🔍 HOME Poisson ehtimollari:",
+    stats.homeGoalProbabilities
+      .map((p) => `${p.goals}: ${p.probability.toFixed(4)}`)
+      .join(", ")
+  );
+  console.log(
+    "🔍 AWAY Poisson ehtimollari:",
+    stats.awayGoalProbabilities
+      .map((p) => `${p.goals}: ${p.probability.toFixed(4)}`)
+      .join(", ")
+  );
+  console.log(
+    "🔍 Eng ehtimoliy HOME gol:",
+    homeMostLikely.goals,
+    `(ehtimollik: ${homeMostLikely.probability.toFixed(4)})`
+  );
+  console.log(
+    "🔍 Eng ehtimoliy AWAY gol:",
+    awayMostLikely.goals,
+    `(ehtimollik: ${awayMostLikely.probability.toFixed(4)})`
+  );
+  console.log(
+    "🔍 Lambda (o'rtacha gol):",
+    `home=${stats.homeAvgGoals.toFixed(2)}, away=${stats.awayAvgGoals.toFixed(
+      2
+    )}`
   );
 
   return {
@@ -900,9 +963,133 @@ function renderMatchItem(match) {
     match.awayGoalsRange = Array.from({ length: v + 1 }, (_, i) => i);
   });
 
+  // Referee select elementini topish va qo'shish
+  const matchGoalsDiv = div.querySelector(".match-goals");
+  if (matchGoalsDiv) {
+    const refereeContainer = document.createElement("div");
+    refereeContainer.className = "match-referee-container";
+    refereeContainer.style.cssText =
+      "display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; margin-bottom: 8px; padding: 8px; background: #f8f9fa; border-radius: 8px;";
+
+    // Refereelar ro'yxatini tekshirish va yuklash
+    const currentRefereesList = refereesList.length > 0 ? refereesList : [];
+
+    refereeContainer.innerHTML = `
+      <label style="font-size: 13px; font-weight: 500; color: #555; margin-right: 8px;">Referi:</label>
+      <select class="matchRefereeSelect" id="refereeSelect-${match.home}-${
+      match.away
+    }" style="padding: 8px 14px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; min-width: 200px; background: white; color: #333; cursor: pointer; transition: all 0.2s ease; outline: none;">
+        <option value="">Referi tanlang</option>
+        ${currentRefereesList
+          .map(
+            (referee) =>
+              `<option value="${referee.name}" data-character="${referee.character}" data-goal-modifier="${referee.goalModifier}">${referee.name}</option>`
+          )
+          .join("")}
+      </select>
+    `;
+
+    // Select hover va focus effektlari uchun style qo'shish (agar hali qo'shilmagan bo'lsa)
+    if (!document.getElementById("refereeSelectStyles")) {
+      const styleEl = document.createElement("style");
+      styleEl.id = "refereeSelectStyles";
+      styleEl.textContent = `
+        .matchRefereeSelect:hover {
+          border-color: #4CAF50 !important;
+          box-shadow: 0 2px 4px rgba(76, 175, 80, 0.2);
+        }
+        .matchRefereeSelect:focus {
+          border-color: #4CAF50 !important;
+          box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+      `;
+      document.head.appendChild(styleEl);
+    }
+    matchGoalsDiv.insertAdjacentElement("afterend", refereeContainer);
+
+    // Agar refereelar bo'sh bo'lsa, yuklash va selectni yangilash
+    if (currentRefereesList.length === 0) {
+      loadReferees().then(() => {
+        const refereeSelect = refereeContainer.querySelector(
+          ".matchRefereeSelect"
+        );
+        if (refereeSelect && refereesList.length > 0) {
+          // Select ichidagi optionlarni yangilash
+          const optionsHTML = refereesList
+            .map(
+              (referee) =>
+                `<option value="${referee.name}" data-character="${referee.character}" data-goal-modifier="${referee.goalModifier}">${referee.name}</option>`
+            )
+            .join("");
+          refereeSelect.innerHTML = `<option value="">Referi tanlang</option>${optionsHTML}`;
+        }
+      });
+    }
+
+    // Referee select elementini topish
+    const refereeSelect = refereeContainer.querySelector(".matchRefereeSelect");
+
+    // Referee tanlanganda, eng ehtimoliy gollarni yangilash
+    if (refereeSelect) {
+      refereeSelect.addEventListener("change", async (e) => {
+        const selectedRefereeName = e.target.value;
+        match.referee = selectedRefereeName;
+
+        // Referee ma'lumotlarini topish
+        let refereeData = null;
+        if (selectedRefereeName) {
+          refereeData = refereesList.find(
+            (r) => r.name === selectedRefereeName
+          );
+
+          // Debug: Referee ma'lumotlarini tekshirish
+          console.log("🔍 Referee tanlandi:", selectedRefereeName);
+          console.log("🔍 Referee ma'lumotlari:", refereeData);
+          console.log("🔍 RefereesList:", refereesList);
+        } else {
+          console.log("🔍 Referee tanlanmadi (bo'sh)");
+        }
+
+        // Eng ehtimoliy gollarni yangilash (referee goalModifier bilan)
+        try {
+          console.log(
+            "🔍 calculateMostLikelyGoals chaqirilmoqda, refereeData:",
+            refereeData
+          );
+          const mostLikelyGoals = calculateMostLikelyGoals(match, refereeData);
+          console.log("🔍 Eng ehtimoliy gol natijasi:", mostLikelyGoals);
+
+          if (mostLikelyGoals && homeGoalsSelect && awayGoalsSelect) {
+            const oldHome = homeGoalsSelect.value;
+            const oldAway = awayGoalsSelect.value;
+
+            homeGoalsSelect.value = mostLikelyGoals.home;
+            awayGoalsSelect.value = mostLikelyGoals.away;
+
+            console.log(
+              `🔍 Gol yangilandi: ${oldHome}-${oldAway} → ${mostLikelyGoals.home}-${mostLikelyGoals.away}`
+            );
+
+            // Change event ni trigger qilish
+            const homeChangeEvent = new Event("change", { bubbles: true });
+            homeGoalsSelect.dispatchEvent(homeChangeEvent);
+
+            const awayChangeEvent = new Event("change", { bubbles: true });
+            awayGoalsSelect.dispatchEvent(awayChangeEvent);
+          } else {
+            console.warn("⚠️ mostLikelyGoals yoki select elementlar topilmadi");
+          }
+        } catch (error) {
+          console.error("❌ Eng ehtimoliy golni hisoblashda xatolik:", error);
+          console.error("❌ Error stack:", error.stack);
+        }
+      });
+    }
+  }
+
   // Eng ehtimoliy golni hisoblab, selectlarga qo'yish
   try {
-    const mostLikelyGoals = calculateMostLikelyGoals(match);
+    const mostLikelyGoals = calculateMostLikelyGoals(match, null);
     if (mostLikelyGoals && homeGoalsSelect && awayGoalsSelect) {
       homeGoalsSelect.value = mostLikelyGoals.home;
       awayGoalsSelect.value = mostLikelyGoals.away;
@@ -1857,7 +2044,9 @@ function renderMiniStats(match, statsContainer) {
         <div class="last-match-item ${resultClass}">
           ${
             lastMatch.matchDate
-              ? `<div class="match-date-label">${lastMatch.matchDate}</div>`
+              ? `<div class="match-date-label">${lastMatch.matchDate}${
+                  lastMatch.referee ? ` - ${lastMatch.referee}` : ""
+                }</div>`
               : ""
           }
           <div class="match-score-row">
@@ -2103,7 +2292,9 @@ function renderMiniStats(match, statsContainer) {
         <div class="last-match-item ${resultClass}">
           ${
             lastMatch.matchDate
-              ? `<div class="match-date-label">${lastMatch.matchDate}</div>`
+              ? `<div class="match-date-label">${lastMatch.matchDate}${
+                  lastMatch.referee ? ` - ${lastMatch.referee}` : ""
+                }</div>`
               : ""
           }
           <div class="match-score-row">
@@ -3297,16 +3488,18 @@ function getTeamMarketValue(teamName) {
   return 300; // Default o'rtacha narx
 }
 
-// Narxdan winrate hisoblash funksiyasi
-// Formula: (narx / eng yuqori narx) * 100
-// Eng yuqori narx: 1400 (Real Madrid - La Liga) yoki 1330 (Arsenal - Premier League)
-// Eng past narx: 61 (Real Oviedo - La Liga) yoki 229.65 (Burnley - Premier League)
-// Winrate: 30% dan 70% gacha (o'rtacha 50%)
+// Jamoa winrate olish funksiyasi
+// Avval teams.json dan winrate ni o'qish, agar yo'q bo'lsa marketValue dan hisoblash
 function calculateTeamWinrateFromMarketValue(teamName) {
-  const teamValue = getTeamMarketValue(teamName);
-
-  // Liga bo'yicha eng yuqori va eng past narxlarni aniqlash
+  // Avval teams.json dan winrate ni o'qish
   const team = teams.find((t) => t.name === teamName);
+  if (team && team.winrate !== undefined && team.winrate !== null) {
+    // teams.json dan winrate mavjud, uni qaytarish
+    return team.winrate;
+  }
+
+  // Agar winrate yo'q bo'lsa, marketValue dan hisoblash (fallback)
+  const teamValue = getTeamMarketValue(teamName);
   const league = team?.league || "premier-liga";
 
   // Liga bo'yicha max va min narxlar
@@ -3426,7 +3619,21 @@ function calculateH2HFactor(h2hMatches, homeTeamName, awayTeamName) {
 // Raqib kuchlilik ko'rsatkichi (Opponent Strength)
 // Himoya kuchliligi faktori (Defensive Strength Factor)
 function calculateDefensiveStrength(team, teamStats, league) {
-  if (!team || !teamStats || !team.tp) {
+  if (!team) {
+    return 1.0; // Default
+  }
+
+  // Agar 0 o'yin bo'lsa (1-tur), market value asosida hisoblash
+  const played = teamStats?.played || 0;
+  if (played === 0) {
+    const teamWinrate = calculateTeamWinrateFromMarketValue(team.name);
+    // Winrate dan himoya kuchliligi: 30% winrate = 0.7, 50% = 1.0, 70% = 1.3
+    // Formula: 0.7 + ((winrate - 30) / 40) * 0.6 = 0.7 + (winrate - 30) * 0.015
+    const defensiveStrength = 0.7 + (teamWinrate - 30) * 0.015;
+    return Math.max(0.6, Math.min(1.4, defensiveStrength));
+  }
+
+  if (!teamStats || !team.tp) {
     return 1.0; // Default
   }
 
@@ -3461,7 +3668,6 @@ function calculateDefensiveStrength(team, teamStats, league) {
 
   // Jamoa o'tkazgan gollar soni (Goals Against)
   const goalsAgainst = teamStats.ga || 0;
-  const played = teamStats.played || 1;
   const avgGoalsAgainst = goalsAgainst / played;
 
   // Liga o'rtacha o'tkazgan gollar soni
@@ -3484,7 +3690,21 @@ function calculateDefensiveStrength(team, teamStats, league) {
 
 // Hujum kuchliligi faktori (Attacking Strength Factor)
 function calculateAttackingStrength(team, teamStats, league) {
-  if (!team || !teamStats || !team.tp) {
+  if (!team) {
+    return 1.0; // Default
+  }
+
+  // Agar 0 o'yin bo'lsa (1-tur), market value asosida hisoblash
+  const played = teamStats?.played || 0;
+  if (played === 0) {
+    const teamWinrate = calculateTeamWinrateFromMarketValue(team.name);
+    // Winrate dan hujum kuchliligi: 30% winrate = 0.7, 50% = 1.0, 70% = 1.3
+    // Formula: 0.7 + ((winrate - 30) / 40) * 0.6 = 0.7 + (winrate - 30) * 0.015
+    const attackingStrength = 0.7 + (teamWinrate - 30) * 0.015;
+    return Math.max(0.6, Math.min(1.4, attackingStrength));
+  }
+
+  if (!teamStats || !team.tp) {
     return 1.0; // Default
   }
 
@@ -3517,7 +3737,6 @@ function calculateAttackingStrength(team, teamStats, league) {
 
   // Jamoa urgan gollar soni (Goals For)
   const goalsFor = teamStats.gf || 0;
-  const played = teamStats.played || 1;
   const avgGoalsFor = goalsFor / played;
 
   // Liga o'rtacha urgan gollar soni
@@ -3830,7 +4049,7 @@ function calculateTablePositionMotivation(team, league) {
   return Math.max(-0.3, Math.min(0.3, totalMotivation));
 }
 
-function calculateMatchStatistics(match) {
+function calculateMatchStatistics(match, refereeData = null) {
   // Helper function to calculate percentage
   const calculatePercentage = (value, total) => {
     if (total === 0) return 0;
@@ -3954,7 +4173,14 @@ function calculateMatchStatistics(match) {
 
   // Regression to the mean: kam o'yin bo'lsa, liga o'rtachasiga yaqinlashtirish
   let baseHomeAvgGoals;
-  if (homeHomePlayed < 3) {
+  if (homeHomePlayed === 0) {
+    // 0 o'yin (1-tur): market value asosida base gol hisoblash
+    const homeTeamWinrate = calculateTeamWinrateFromMarketValue(homeTeam.name);
+    // Winrate dan base gol: 30% winrate = 1.0 gol, 50% = 1.35 gol, 70% = 1.7 gol
+    // Minimum floor 1.0 gol (zaif jamoalar ham uyda gol ura oladi)
+    // Formula: 1.0 + ((winrate - 30) / 40) * 0.7 = 1.0 + (winrate - 30) * 0.0175
+    baseHomeAvgGoals = Math.max(1.0, 1.0 + (homeTeamWinrate - 30) * 0.0175);
+  } else if (homeHomePlayed < 3) {
     // 1 o'yin bo'lsa: 70% liga o'rtacha, 30% jamoa o'rtacha
     // 2 o'yin bo'lsa: 50% liga o'rtacha, 50% jamoa o'rtacha
     const regressionWeight = homeHomePlayed === 1 ? 0.7 : 0.5;
@@ -4073,7 +4299,29 @@ function calculateMatchStatistics(match) {
   const leagueFactor = leagueAverages[homeLeague] / 2.7; // Premier League asosida
 
   // 6. Uy afzalligi (Home Advantage)
-  const homeAdvantage = 0.2; // Uy jamoa uchun +0.2 gol
+  // 1-tur uchun uy afzalligini market value farqiga qarab dinamik sozlash
+  // Agar jamoalar yaqin kuchli bo'lsa (farq < 300), home advantage kuchliroq
+  // Agar uy jamoa zaifroq bo'lsa (farq < 0), home advantage juda kuchli (upsets uchun)
+  // Agar uy jamoa kuchliroq bo'lsa (farq > 500), home advantage o'rtacha
+  let homeAdvantage;
+  if (homeHomePlayed === 0) {
+    // 1-tur uchun dinamik home advantage
+    if (marketValueDifference < 0) {
+      // Uy jamoa zaifroq - juda kuchli home advantage (upsets uchun)
+      homeAdvantage = 0.5;
+    } else if (marketValueDifference < 300) {
+      // Jamoalar yaqin - kuchli home advantage
+      homeAdvantage = 0.4;
+    } else if (marketValueDifference > 600) {
+      // Uy jamoa juda kuchli - o'rtacha home advantage
+      homeAdvantage = 0.25;
+    } else {
+      // O'rtacha farq - normal home advantage
+      homeAdvantage = 0.35;
+    }
+  } else {
+    homeAdvantage = 0.2; // Keyingi turlar
+  }
 
   const awayTeamDefenders =
     awayTeam?.tp?.filter((p) => p.position === "defender") || [];
@@ -4119,14 +4367,16 @@ function calculateMatchStatistics(match) {
   // ========== YANGI: MARKET VALUE ASOSIDA WINRATE ==========
   // Uy jamoaning winrate: narxdan kelib chiqadi, qimmatroq jamoa = ko'proq gol urish imkoniyati
   const homeTeamWinrate = calculateTeamWinrateFromMarketValue(homeTeam.name);
-  // Winrate ni faktorga aylantirish: (winrate - 50) / 50 * 0.3 + 1.0
-  // 50% winrate = 1.0 faktor, 70% winrate = 1.12 faktor, 30% winrate = 0.88 faktor
-  let homeWinrateFactor = 1.0 + ((homeTeamWinrate - 50) / 50) * 0.3;
+  // 1-tur uchun winrate faktorni optimallashtirish (real natijalarga mos kelish uchun)
+  // 50% winrate = 1.0 faktor, 70% winrate = 1.25 faktor, 30% winrate = 0.75 faktor
+  // Formula: 1.0 + ((winrate - 50) / 50) * 0.5 (1-turda kamaytirilgan)
+  let homeWinrateFactor =
+    1.0 + ((homeTeamWinrate - 50) / 50) * (homeHomePlayed === 0 ? 0.5 : 1.5);
 
   // Agar farq 400 million yevrodan oshsa va uy jamoa qimmatroq bo'lsa, winrate faktorni oshirish
   if (marketValueDifference >= 400 && homeMarketValue > awayMarketValue) {
-    // Winrate faktorni qo'shimcha 0.2 ga oshirish (qimmatroq jamoa uchun)
-    homeWinrateFactor += 0.2;
+    // Winrate faktorni qo'shimcha oshirish (1-turda kamaytirilgan)
+    homeWinrateFactor += homeHomePlayed === 0 ? 0.1 : 0.2;
   }
 
   // YAKUNIY FORMULA: Barcha faktorlarni birlashtirish (OPTIMALLASHTIRILGAN)
@@ -4160,10 +4410,12 @@ function calculateMatchStatistics(match) {
     Math.min(1.5, awayDefensiveStrength)
   );
 
-  // Winrate faktorini cheklash (0.7 dan 1.3 gacha)
+  // Winrate faktorini cheklash (1-tur uchun optimallashtirilgan)
+  // 1-turda: 0.7 dan 1.3 gacha (kamaytirilgan)
+  // Keyin: 0.3 dan 1.7 gacha (kuchaytirilgan)
   const homeWinrateFactorLimited = Math.max(
-    0.7,
-    Math.min(1.3, homeWinrateFactor)
+    homeHomePlayed === 0 ? 0.7 : 0.3,
+    Math.min(homeHomePlayed === 0 ? 1.3 : 1.7, homeWinrateFactor)
   );
 
   const homeAvgGoalsUnlimited =
@@ -4176,16 +4428,42 @@ function calculateMatchStatistics(match) {
       homeAttackingStrengthLimited *
       (1.0 / awayDefensiveStrengthLimited) * // Raqib himoyasi zaif bo'lsa, ko'proq gol
       awayDefenseFormPenaltyLimited * // Mehmon jamoaning himoya kuchliligi va formasi uy jamoaning gol urishini kamaytiradi
-      homeWinrateFactorLimited + // Market value asosida winrate: qimmatroq jamoa = ko'proq gol
+      homeWinrateFactorLimited + // Market value asosida winrate: KO'PAYTIRUVCHI sifatida (qimmatroq jamoa = ko'proq gol)
     homeTrendBoosted +
     homeAdvantageBoosted +
     homePlayerImpactBoosted +
     opponentDefenderBonusBoosted +
     homeTableMotivationBoosted -
-    awayTrendForHome * 0.3; // Mehmon jamoaning trendi uy jamoaning gol urishiga ta'sir qiladi
+    awayTrendForHome * 0.3 + // Mehmon jamoaning trendi uy jamoaning gol urishiga ta'sir qiladi
+    // ========== WINRATE QO'SHIMCHA GOL BONUSI (yana bir golga oshirish uchun) ==========
+    // Winrate farqi 50% dan katta bo'lsa, qo'shimcha gol qo'shiladi
+    // 1-tur uchun kamaytirilgan: Formula: (winrate - 50) / 50 * 0.4 (40% ta'sir - 1-turda)
+    // Formula: (winrate - 50) / 50 * 0.8 (80% ta'sir - keyingi turlarda)
+    ((homeTeamWinrate - 50) / 50) * (homeHomePlayed === 0 ? 0.4 : 0.8); // Arsenal 70% bo'lsa: +0.16 gol (1-tur), Fulham 30% bo'lsa: -0.16 gol
 
   // Realistik cheklash: 0.3 dan 3.5 gacha (futbol hisoblari odatda 0-4 orasida)
   let homeAvgGoals = Math.max(0.3, Math.min(3.5, homeAvgGoalsUnlimited));
+
+  // ========== REFEREE TASIRI (goalModifier) - HOME TEAM ==========
+  // Referee goalModifier ni lambda (o'rtacha gol) ga qo'llash
+  if (refereeData && refereeData.goalModifier) {
+    const goalModifier = parseFloat(refereeData.goalModifier) || 1.0;
+    const homeAvgGoalsBefore = homeAvgGoals;
+    homeAvgGoals = homeAvgGoals * goalModifier;
+    // Cheklash: 0.3 dan 3.5 gacha
+    homeAvgGoals = Math.max(0.3, Math.min(3.5, homeAvgGoals));
+
+    // Debug: Referee ta'sirini ko'rsatish
+    console.log(
+      `🔍 REFEREE HOME: ${
+        refereeData.name
+      }, goalModifier: ${goalModifier}, homeAvgGoals: ${homeAvgGoalsBefore.toFixed(
+        2
+      )} → ${homeAvgGoals.toFixed(2)}`
+    );
+  } else {
+    console.log(`🔍 REFEREE HOME: Referee ma'lumotlari yo'q`, refereeData);
+  }
 
   // Away team calculations
   const awayAwayPlayed = awayTeamStats?.played || 0;
@@ -4202,7 +4480,13 @@ function calculateMatchStatistics(match) {
 
   // Regression to the mean: kam o'yin bo'lsa, liga o'rtachasiga yaqinlashtirish
   let baseAwayAvgGoals;
-  if (awayAwayPlayed < 3) {
+  if (awayAwayPlayed === 0) {
+    // 0 o'yin (1-tur): market value asosida base gol hisoblash
+    const awayTeamWinrate = calculateTeamWinrateFromMarketValue(awayTeam.name);
+    // Winrate dan base gol: 30% winrate = 0.7 gol, 50% = 1.0 gol, 70% = 1.3 gol
+    // Formula: 0.7 + ((winrate - 30) / 40) * 0.6 = 0.7 + (winrate - 30) * 0.015
+    baseAwayAvgGoals = 0.7 + (awayTeamWinrate - 30) * 0.015;
+  } else if (awayAwayPlayed < 3) {
     // 1 o'yin bo'lsa: 70% liga o'rtacha, 30% jamoa o'rtacha
     // 2 o'yin bo'lsa: 50% liga o'rtacha, 50% jamoa o'rtacha
     const regressionWeight = awayAwayPlayed === 1 ? 0.7 : 0.5;
@@ -4305,7 +4589,18 @@ function calculateMatchStatistics(match) {
   );
 
   // Uy afzalligi: uy jamoa uyida o'ynaganda, mehmon jamoaning gol urish ehtimoli kamayadi
-  const homeAdvantagePenalty = -0.15; // Mehmon jamoa uchun -0.15 gol (uy jamoa afzalligi)
+  // 1-tur uchun dinamik: agar mehmon jamoa juda kuchli bo'lsa (farq > 600), penalty kam
+  let homeAdvantagePenalty;
+  if (
+    awayAwayPlayed === 0 &&
+    marketValueDifference > 600 &&
+    awayMarketValue > homeMarketValue
+  ) {
+    // Juda kuchli mehmon jamoa - home advantage penalty kam (yaxshi o'yin ko'rsatadi)
+    homeAdvantagePenalty = -0.1;
+  } else {
+    homeAdvantagePenalty = -0.15; // Mehmon jamoa uchun -0.15 gol (uy jamoa afzalligi)
+  }
 
   // Uy jamoaning hujum kuchliligi va formasi mehmon jamoaning gol urishini kamaytiradi
   // Formula: agar uy jamoa kuchli hujum qilsa (1.2) va yaxshi forma bo'lsa (1.1),
@@ -4321,7 +4616,25 @@ function calculateMatchStatistics(match) {
   const awayLeagueFactor = leagueAverages[awayLeague] / 2.7; // Premier League asosida
 
   // 6. Mehmon kamchiligi (Away Disadvantage)
-  const awayDisadvantage = -0.1; // Mehmon jamoa uchun -0.1 gol
+  // 1-tur uchun mehmon kamchiligini market value farqiga qarab dinamik sozlash
+  // Agar mehmon jamoa juda kuchli bo'lsa (farq > 600), kamchilik kam (yaxshi o'yin ko'rsatadi)
+  // Agar jamoalar yaqin bo'lsa (farq < 300), kamchilik katta
+  let awayDisadvantage;
+  if (awayAwayPlayed === 0) {
+    // 1-tur uchun dinamik away disadvantage
+    if (marketValueDifference > 600 && awayMarketValue > homeMarketValue) {
+      // Mehmon jamoa juda kuchli - kam kamchilik (yaxshi natija ko'rsatishi mumkin)
+      awayDisadvantage = -0.15;
+    } else if (marketValueDifference < 300) {
+      // Jamoalar yaqin - katta kamchilik
+      awayDisadvantage = -0.3;
+    } else {
+      // O'rtacha farq - normal kamchilik
+      awayDisadvantage = -0.25;
+    }
+  } else {
+    awayDisadvantage = -0.1; // Keyingi turlar
+  }
 
   const homeTeamDefenders =
     homeTeam?.tp?.filter((p) => p.position === "defender") || [];
@@ -4367,14 +4680,25 @@ function calculateMatchStatistics(match) {
   // ========== YANGI: MARKET VALUE ASOSIDA WINRATE ==========
   // Mehmon jamoaning winrate: narxdan kelib chiqadi, qimmatroq jamoa = ko'proq gol urish imkoniyati
   const awayTeamWinrate = calculateTeamWinrateFromMarketValue(awayTeam.name);
-  // Winrate ni faktorga aylantirish: (winrate - 50) / 50 * 0.3 + 1.0
-  // 50% winrate = 1.0 faktor, 70% winrate = 1.12 faktor, 30% winrate = 0.88 faktor
-  let awayWinrateFactor = 1.0 + ((awayTeamWinrate - 50) / 50) * 0.3;
+  // 1-tur uchun winrate faktorni optimallashtirish (real natijalarga mos kelish uchun)
+  // Agar mehmon jamoa juda kuchli bo'lsa (farq > 600), winrate faktorni kuchaytirish
+  let awayWinrateMultiplier = awayAwayPlayed === 0 ? 0.5 : 1.5;
+  if (
+    awayAwayPlayed === 0 &&
+    marketValueDifference > 600 &&
+    awayMarketValue > homeMarketValue
+  ) {
+    // Juda kuchli mehmon jamoa (Arsenal, City) - winrate faktorni kuchaytirish
+    awayWinrateMultiplier = 0.7;
+  }
+  // Formula: 1.0 + ((winrate - 50) / 50) * multiplier
+  let awayWinrateFactor =
+    1.0 + ((awayTeamWinrate - 50) / 50) * awayWinrateMultiplier;
 
   // Agar farq 400 million yevrodan oshsa va mehmon jamoa qimmatroq bo'lsa, winrate faktorni oshirish
   if (marketValueDifference >= 400 && awayMarketValue > homeMarketValue) {
-    // Winrate faktorni qo'shimcha 0.2 ga oshirish (qimmatroq jamoa uchun)
-    awayWinrateFactor += 0.2;
+    // Winrate faktorni qo'shimcha oshirish (1-turda kamaytirilgan)
+    awayWinrateFactor += awayAwayPlayed === 0 ? 0.1 : 0.2;
   }
 
   // YAKUNIY FORMULA: Barcha faktorlarni birlashtirish (OPTIMALLASHTIRILGAN)
@@ -4411,10 +4735,12 @@ function calculateMatchStatistics(match) {
     Math.min(1.5, homeDefensiveStrength)
   );
 
-  // Winrate faktorini cheklash (0.7 dan 1.3 gacha)
+  // Winrate faktorini cheklash (1-tur uchun optimallashtirilgan)
+  // 1-turda: 0.7 dan 1.3 gacha (kamaytirilgan)
+  // Keyin: 0.3 dan 1.7 gacha (kuchaytirilgan)
   const awayWinrateFactorLimited = Math.max(
-    0.7,
-    Math.min(1.3, awayWinrateFactor)
+    awayAwayPlayed === 0 ? 0.7 : 0.3,
+    Math.min(awayAwayPlayed === 0 ? 1.3 : 1.7, awayWinrateFactor)
   );
 
   const awayAvgGoalsUnlimited =
@@ -4439,19 +4765,31 @@ function calculateMatchStatistics(match) {
   // Realistik cheklash: 0.3 dan 3.5 gacha (futbol hisoblari odatda 0-4 orasida)
   let awayAvgGoals = Math.max(0.3, Math.min(3.5, awayAvgGoalsUnlimited));
 
-  // ========== MARKET VALUE TAQQOSLASH: Qimmatroq jamoa uchun gol bonus ==========
-  // MarketValue farqi allaqachon hisoblangan (marketValueDifference)
-  // Agar farq 400 million yevrodan oshsa, qimmatroq jamoaga +3 gol qo'shiladi
-  // Winrate ko'rsatkichi ham allaqachon oshirilgan (yuqorida)
-  if (marketValueDifference >= 400) {
-    if (homeMarketValue > awayMarketValue) {
-      // Uy jamoa qimmatroq bo'lsa
-      homeAvgGoals += 3;
-    } else {
-      // Mehmon jamoa qimmatroq bo'lsa
-      awayAvgGoals += 3;
-    }
+  // ========== REFEREE TASIRI (goalModifier) - AWAY TEAM ==========
+  // Referee goalModifier ni lambda (o'rtacha gol) ga qo'llash
+  if (refereeData && refereeData.goalModifier) {
+    const goalModifier = parseFloat(refereeData.goalModifier) || 1.0;
+    const awayAvgGoalsBefore = awayAvgGoals;
+    awayAvgGoals = awayAvgGoals * goalModifier;
+    // Cheklash: 0.3 dan 3.5 gacha
+    awayAvgGoals = Math.max(0.3, Math.min(3.5, awayAvgGoals));
+
+    // Debug: Referee ta'sirini ko'rsatish
+    console.log(
+      `🔍 REFEREE AWAY: ${
+        refereeData.name
+      }, goalModifier: ${goalModifier}, awayAvgGoals: ${awayAvgGoalsBefore.toFixed(
+        2
+      )} → ${awayAvgGoals.toFixed(2)}`
+    );
+  } else {
+    console.log(`🔍 REFEREE AWAY: Referee ma'lumotlari yo'q`, refereeData);
   }
+
+  // ========== MARKET VALUE TAQQOSLASH: Winrate orqali (to'g'ridan-to'g'ri +3 gol o'rniga) ==========
+  // MarketValue orqali to'g'ridan-to'g'ri +3 gol qo'shish o'chirildi
+  // Endi winrate faktor orqali ta'sir qiladi (yuqorida homeWinrateFactorLimited va awayWinrateFactorLimited ishlatiladi)
+  // Winrate yuqorilasa, lambda (o'rtacha gol) ko'payadi, natijada eng ehtimoliy gol ham ko'payadi
 
   // Final cheklash: gol soni 0 dan kam bo'lmasligi kerak
   homeAvgGoals = Math.max(0, homeAvgGoals);
@@ -6016,13 +6354,59 @@ document
           );
         }
 
-        // Debug: Sana qiymatini tekshirish
+        // Referi selectini va inputini olish
+        const refereeSelect = document.getElementById(
+          `refereeSelect-${match.home}-${match.away}`
+        );
+        const refereeInput = document.getElementById(
+          `refereeInput-${match.home}-${match.away}`
+        );
+
+        let referee = "";
+        let refereeId = "";
+        let refereeName = "";
+        let isNewReferee = false;
+
+        if (refereeSelect && refereeSelect.value.trim()) {
+          // Select dan tanlangan
+          refereeId = refereeSelect.value.trim();
+          const selectedOption =
+            refereeSelect.options[refereeSelect.selectedIndex];
+          refereeName = selectedOption.getAttribute("data-name") || refereeId;
+          referee = refereeName; // Backward compatibility uchun
+        } else if (refereeInput && refereeInput.value.trim()) {
+          // Input ga yangi ism kiritilgan
+          refereeName = refereeInput.value.trim();
+          referee = refereeName;
+          isNewReferee = true;
+          // Yangi refereeId yaratish (number formatida: 1, 2, 3...)
+          const maxRefereeId = refereesList.reduce((max, r) => {
+            if (r.refereeId !== undefined && r.refereeId !== null) {
+              const num =
+                typeof r.refereeId === "number"
+                  ? r.refereeId
+                  : parseInt(r.refereeId) || 0;
+              return Math.max(max, num);
+            }
+            return max;
+          }, 0);
+          refereeId = maxRefereeId + 1; // Number sifatida saqlash
+        } else {
+          console.error(
+            `❌ Referee tanlanmadi yoki kiritilmadi: refereeSelect-${match.home}-${match.away}`
+          );
+        }
+
+        // Debug: Sana va referee qiymatlarini tekshirish
         console.log(`📅 MatchDate input: ${match.home} vs ${match.away}`, {
           inputId: `matchDateInput-${match.home}-${match.away}`,
           inputElement: matchDateInput,
           matchDateValue: matchDate,
           inputValue: matchDateInput?.value,
           inputExists: !!matchDateInput,
+          refereeId,
+          refereeName,
+          isNewReferee,
         });
 
         // Sana validatsiyasi
@@ -6072,6 +6456,19 @@ document
             `⚠️ Sana kelajakda bo'lishi mumkin emas. Iltimos, ${match.home} vs ${match.away} o'yini uchun hozirgi yoki o'tgan sanani kiriting.`
           );
           matchDateInput?.focus();
+          return null;
+        }
+
+        // Referi validatsiyasi
+        if (!referee || !refereeName) {
+          showErrorMessage(
+            `⚠️ Referi tanlanmadi yoki kiritilmadi. Iltimos, ${match.home} vs ${match.away} o'yini uchun refereni tanlang yoki kiriting.`
+          );
+          if (refereeSelect && !refereeSelect.value) {
+            refereeSelect.focus();
+          } else if (refereeInput && !refereeInput.value) {
+            refereeInput.focus();
+          }
           return null;
         }
 
@@ -6283,6 +6680,10 @@ document
           homeGoals,
           awayGoals,
           matchDate, // Har bir match uchun alohida sana
+          referee: refereeName, // Referi ismi (backward compatibility)
+          refereeId, // Yangi: Referee ID
+          refereeName, // Yangi: Referee name
+          isNewReferee, // Yangi: Yangi referee yaratilganligi
           homeGoalScorers,
           awayGoalScorers,
           homeAssists,
@@ -6715,6 +7116,18 @@ document
       console.error("Teams yuklashda xatolik:", error);
     }
 
+    // Referees ma'lumotlarini yuklash
+    let refereesList = [];
+    try {
+      const refereesResponse = await fetch("/api/referees");
+      if (refereesResponse.ok) {
+        refereesList = await refereesResponse.json();
+        console.log("Referees yuklandi:", refereesList);
+      }
+    } catch (error) {
+      console.error("Referees yuklashda xatolik:", error);
+    }
+
     updateForm.innerHTML = ""; // Modalni tozalash
 
     // Sana validatsiyasi funksiyasi
@@ -6920,21 +7333,50 @@ document
         </div>
       </div>
 
-      <!-- Sana input (kichik, pastida) -->
-      <div class="match-date-input-container-small">
-        <input 
-          type="text" 
-          id="matchDateInput-${match.home}-${match.away}" 
-          name="matchDate-${match.home}-${match.away}" 
-          class="match-date-input-small" 
-          value="${defaultDate}"
-          placeholder="DD.MM.YYYY"
-          pattern="\\d{2}\\.\\d{2}\\.\\d{4}"
-          required
-        />
-        <span id="matchDateError-${match.home}-${
+      <!-- Sana va Referi input (kichik, pastida) -->
+      <div class="match-date-input-container-small" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 150px;">
+          <input 
+            type="text" 
+            id="matchDateInput-${match.home}-${match.away}" 
+            name="matchDate-${match.home}-${match.away}" 
+            class="match-date-input-small" 
+            value="${defaultDate}"
+            placeholder="DD.MM.YYYY"
+            pattern="\\d{2}\\.\\d{2}\\.\\d{4}"
+            required
+            style="width: 100%;"
+          />
+          <span id="matchDateError-${match.home}-${
         match.away
       }" class="match-date-error"></span>
+        </div>
+        <div style="flex: 1; min-width: 150px; display: flex; gap: 8px;">
+          <select 
+            id="refereeSelect-${match.home}-${match.away}" 
+            name="referee-${match.home}-${match.away}" 
+            class="referee-select-small"
+            style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;"
+          >
+            <option value="">Referi tanlang</option>
+            ${refereesList
+              .map(
+                (referee) =>
+                  `<option value="${
+                    referee.refereeId || referee.name
+                  }" data-name="${referee.name}">${referee.name}</option>`
+              )
+              .join("")}
+          </select>
+          <input
+            type="text"
+            id="refereeInput-${match.home}-${match.away}"
+            name="refereeInput-${match.home}-${match.away}"
+            class="referee-input-small"
+            placeholder="Yangi referi..."
+            style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;"
+          />
+        </div>
       </div>
 
       <!-- Players container - Reserve panel (chap) va Starter container (o'ng) -->
@@ -7116,6 +7558,37 @@ document
       // Starter click funksiyasini qo'shish
       setTimeout(() => {
         setupStarterClick(matchDiv, match.home, match.away);
+      }, 100);
+
+      // Referee select va input uchun event listenerlar
+      setTimeout(() => {
+        const refereeSelect = document.getElementById(
+          `refereeSelect-${match.home}-${match.away}`
+        );
+        const refereeInput = document.getElementById(
+          `refereeInput-${match.home}-${match.away}`
+        );
+
+        if (refereeSelect && refereeInput) {
+          // Select dan tanlansa, input ga name yozish
+          refereeSelect.addEventListener("change", function (e) {
+            if (e.target.value) {
+              const selectedOption = e.target.options[e.target.selectedIndex];
+              const refereeName =
+                selectedOption.getAttribute("data-name") || e.target.value;
+              refereeInput.value = refereeName;
+            } else {
+              refereeInput.value = "";
+            }
+          });
+
+          // Input ga yozilganda, select ni tozalash
+          refereeInput.addEventListener("input", function (e) {
+            if (e.target.value.trim()) {
+              refereeSelect.value = "";
+            }
+          });
+        }
       }, 100);
 
       // Unblock checkbox event listenerlarni qo'shish
