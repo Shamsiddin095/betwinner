@@ -669,21 +669,57 @@ function renderDropdown(selectId, dropdownId) {
       </div>
     `;
 
-      item.addEventListener("click", (ev) => {
+      item.addEventListener("click", async (ev) => {
         // Birinchi jamoani tanlash
         if (!selectedHomeTeam) {
+          // Team obyektini to'liq ko'chirish
           selectedHomeTeam = { ...t };
-          box.innerHTML = `<img src="${t.logo}" class="team-logo"> ${t.name} (Uy)`;
+          // Debug: team ma'lumotlarini tekshirish
+          console.log("Home team tanlandi:", selectedHomeTeam);
+          if (!selectedHomeTeam.name) {
+            console.error("❌ Team obyektida name property yo'q:", t);
+            showErrorMessage(
+              "⚠️ Jamoa ma'lumotlari noto'g'ri. Iltimos, qayta urinib ko'ring."
+            );
+            return;
+          }
+          box.innerHTML = `<img src="${t.logo || ""}" class="team-logo"> ${
+            t.name
+          } (Uy)`;
         }
         // Ikkinchi jamoani tanlash
         else if (!selectedAwayTeam && selectedHomeTeam.name !== t.name) {
+          // Team obyektini to'liq ko'chirish
           selectedAwayTeam = { ...t };
-          box.innerHTML += ` / <img src="${t.logo}" class="team-logo"> ${t.name} (Mehmon)`;
+          // Debug: team ma'lumotlarini tekshirish
+          console.log("Away team tanlandi:", selectedAwayTeam);
+          if (!selectedAwayTeam.name) {
+            console.error("❌ Team obyektida name property yo'q:", t);
+            showErrorMessage(
+              "⚠️ Jamoa ma'lumotlari noto'g'ri. Iltimos, qayta urinib ko'ring."
+            );
+            selectedAwayTeam = null;
+            return;
+          }
+          box.innerHTML += ` / <img src="${t.logo || ""}" class="team-logo"> ${
+            t.name
+          } (Mehmon)`;
 
-          // O'yinni qo'shish
-          addMatchToList();
+          // O'yinni qo'shish - async funksiyani kutib olish
+          try {
+            await addMatchToList();
+          } catch (error) {
+            console.error("❌ Match qo'shishda xatolik:", error);
+            showErrorMessage(
+              "⚠️ Match qo'shishda xatolik yuz berdi. Iltimos, qayta urinib ko'ring."
+            );
+            // Xatolik bo'lsa, selectni tozalash
+            clearSelection();
+            updateDropdownOptions();
+            return;
+          }
 
-          // Selectni tozalash
+          // Selectni tozalash (faqat muvaffaqiyatli qo'shilgandan keyin)
           clearSelection();
 
           // Opasityni normal holatga qaytarish
@@ -737,10 +773,28 @@ function updateDropdownOptions() {
 // ================= ADD MATCH =================
 async function addMatchToList() {
   console.log("addMatchToList chaqirildi");
+  console.log("selectedHomeTeam:", selectedHomeTeam);
+  console.log("selectedAwayTeam:", selectedAwayTeam);
 
   // Xatolikni to'g'ri boshqarish: Jamolarni tanlashni tekshirish
   if (!selectedHomeTeam || !selectedAwayTeam) {
+    console.error(
+      "⚠️ selectedHomeTeam yoki selectedAwayTeam null yoki undefined"
+    );
     showErrorMessage("⚠️ Iltimos, uy va mehmon jamoalarini tanlang!");
+    return;
+  }
+
+  // Xatolikni to'g'ri boshqarish: Team obyektlarining to'liq ekanligini tekshirish
+  if (!selectedHomeTeam.name || !selectedAwayTeam.name) {
+    console.error("⚠️ Team obyektida name property yo'q:", {
+      selectedHomeTeam,
+      selectedAwayTeam,
+    });
+    showErrorMessage(
+      "⚠️ Jamoa ma'lumotlari to'liq emas. Iltimos, qayta tanlang!"
+    );
+    clearSelection();
     return;
   }
 
@@ -777,24 +831,24 @@ async function addMatchToList() {
     await loadReferees();
   }
 
-  // Match yaratish
+  // Match yaratish - barcha propertylarni xavfsiz olish
   const match = {
-    home: selectedHomeTeam.name,
-    away: selectedAwayTeam.name,
-    homeLogo: selectedHomeTeam.logo,
-    awayLogo: selectedAwayTeam.logo,
-    homeStats: selectedHomeTeam.h,
-    awayStats: selectedAwayTeam.a,
-    homePoints: selectedHomeTeam.points,
-    awayPoints: selectedAwayTeam.points,
-    homePosition: selectedHomeTeam.position,
-    awayPosition: selectedAwayTeam.position,
-    homeTemp: selectedHomeTeam.temp,
-    awayTemp: selectedAwayTeam.temp,
-    qolganTurhome: selectedHomeTeam.qolganTur,
-    qolganTurAway: selectedAwayTeam.qolganTur,
-    homeTur: selectedHomeTeam.tur,
-    awayTur: selectedHomeTeam.tur,
+    home: selectedHomeTeam.name || "",
+    away: selectedAwayTeam.name || "",
+    homeLogo: selectedHomeTeam.logo || "",
+    awayLogo: selectedAwayTeam.logo || "",
+    homeStats: selectedHomeTeam.h || null,
+    awayStats: selectedAwayTeam.a || null,
+    homePoints: selectedHomeTeam.points || 0,
+    awayPoints: selectedAwayTeam.points || 0,
+    homePosition: selectedHomeTeam.position || null,
+    awayPosition: selectedAwayTeam.position || null,
+    homeTemp: selectedHomeTeam.temp || null,
+    awayTemp: selectedAwayTeam.temp || null,
+    qolganTurhome: selectedHomeTeam.qolganTur || null,
+    qolganTurAway: selectedAwayTeam.qolganTur || null,
+    homeTur: selectedHomeTeam.tur || null,
+    awayTur: selectedHomeTeam.tur || null,
   };
 
   console.log("Match ma'lumotlari:", match); // Match ma'lumotlarini konsolga chiqarish
@@ -967,17 +1021,15 @@ function renderMatchItem(match) {
   if (matchGoalsDiv) {
     const refereeContainer = document.createElement("div");
     refereeContainer.className = "match-referee-container";
-    refereeContainer.style.cssText =
-      "display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; margin-bottom: 8px; padding: 8px; background: #f8f9fa; border-radius: 8px;";
 
     // Refereelar ro'yxatini tekshirish va yuklash
     const currentRefereesList = refereesList.length > 0 ? refereesList : [];
 
     refereeContainer.innerHTML = `
-      <label style="font-size: 13px; font-weight: 500; color: #555; margin-right: 8px;">Referi:</label>
+      <label>Referi:</label>
       <select class="matchRefereeSelect" id="refereeSelect-${match.home}-${
       match.away
-    }" style="padding: 8px 14px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; min-width: 200px; background: white; color: #333; cursor: pointer; transition: all 0.2s ease; outline: none;">
+    }">
         <option value="">Referi tanlang</option>
         ${currentRefereesList
           .map(
@@ -7230,30 +7282,32 @@ document
         </div>
       </div>
 
-      <!-- Sana va Referi input (kichik, pastida) -->
-      <div class="match-date-input-container-small" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-        <div style="flex: 1; min-width: 150px;">
-          <input 
-            type="text" 
-            id="matchDateInput-${match.home}-${match.away}" 
-            name="matchDate-${match.home}-${match.away}" 
-            class="match-date-input-small" 
-            value="${defaultDate}"
-            placeholder="DD.MM.YYYY"
-            pattern="\\d{2}\\.\\d{2}\\.\\d{4}"
-            required
-            style="width: 100%;"
-          />
-          <span id="matchDateError-${match.home}-${
+      <!-- Sana input (yuqorida) -->
+      <div class="date-section-update">
+        <label for="matchDateInput-${match.home}-${match.away}">📅 Sana</label>
+        <input 
+          type="text" 
+          id="matchDateInput-${match.home}-${match.away}" 
+          name="matchDate-${match.home}-${match.away}" 
+          class="date-input-update" 
+          value="${defaultDate}"
+          placeholder="DD.MM.YYYY"
+          pattern="\\d{2}\\.\\d{2}\\.\\d{4}"
+          required
+        />
+        <span id="matchDateError-${match.home}-${
         match.away
       }" class="match-date-error"></span>
-        </div>
-        <div style="flex: 1; min-width: 150px; display: flex; gap: 8px;">
+      </div>
+
+      <!-- Referi select va input (pastida) -->
+      <div class="referee-section-update">
+        <label>⚽ Referi</label>
+        <div class="referee-inputs-wrapper">
           <select 
             id="refereeSelect-${match.home}-${match.away}" 
             name="referee-${match.home}-${match.away}" 
-            class="referee-select-small"
-            style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;"
+            class="referee-select-update"
           >
             <option value="">Referi tanlang</option>
             ${refereesList
@@ -7269,9 +7323,8 @@ document
             type="text"
             id="refereeInput-${match.home}-${match.away}"
             name="refereeInput-${match.home}-${match.away}"
-            class="referee-input-small"
-            placeholder="Yangi referi..."
-            style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;"
+            class="referee-input-update"
+            placeholder="Yangi referi kiritish..."
           />
         </div>
       </div>

@@ -6609,3 +6609,296 @@ label {
     scale: 1;
   }
 }
+
+/* ================= REFEREE SELECT STYLING ================= */
+/* Agent referee select (matchRefereeSelect) - Beautiful styling */
+.match-referee-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 12px;
+  border: 1px solid #dee2e6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.match-referee-container:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+}
+
+.match-referee-container label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #495057;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.matchRefereeSelect {
+  padding: 10px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  min-width: 200px;
+  background: white;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  outline: none;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.matchRefereeSelect:hover {
+  border-color: #4caf50 !important;
+  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.2) !important;
+  transform: translateY(-1px);
+}
+
+.matchRefereeSelect:focus {
+  border-color: #4caf50 !important;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15) !important;
+  background: #f8fff9;
+}
+
+.matchRefereeSelect option {
+  padding: 10px;
+  font-weight: 500;
+}
+
+/* Update Modal Referee Section - Beautiful Styling */
+.referee-section-update {
+  margin: 15px 0;
+  padding: 15px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 12px;
+  border: 1px solid #dee2e6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.referee-section-update label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 8px;
+}
+
+.referee-inputs-wrapper {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.referee-select-update {
+  flex: 1;
+  min-width: 180px;
+  padding: 10px 14px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  outline: none;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.referee-select-update:hover {
+  border-color: #4caf50;
+  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.2);
+  transform: translateY(-1px);
+}
+
+.referee-select-update:focus {
+  border-color: #4caf50;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  background: #f8fff9;
+}
+
+.referee-input-update {
+  flex: 1;
+  min-width: 180px;
+  padding: 10px 14px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+  color: #333;
+  transition: all 0.3s ease;
+  outline: none;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.referee-input-update::placeholder {
+  color: #adb5bd;
+  font-weight: 400;
+}
+
+.referee-input-update:hover {
+  border-color: #4caf50;
+  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.2);
+}
+
+.referee-input-update:focus {
+  border-color: #4caf50;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  background: #f8fff9;
+}
+
+/* Date Section in Update Modal */
+.date-section-update {
+  margin-bottom: 15px;
+  padding: 12px 15px;
+  background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+  border-radius: 12px;
+  border: 1px solid #ffc107;
+  box-shadow: 0 2px 8px rgba(255, 193, 7, 0.2);
+}
+
+.date-section-update label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #856404;
+  margin-bottom: 8px;
+}
+
+.date-input-update {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid #ffc107;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+  color: #333;
+  transition: all 0.3s ease;
+  outline: none;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.date-input-update:hover {
+  border-color: #ff9800;
+  box-shadow: 0 4px 8px rgba(255, 152, 0, 0.2);
+}
+
+.date-input-update:focus {
+  border-color: #ff9800;
+  box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.15);
+  background: #fffbf0;
+}
+
+.date-input-update.date-input-error {
+  border-color: #f44336;
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+/* Mobile Responsive for Referee Sections */
+@media (max-width: 768px) {
+  .match-referee-container {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-top: 8px;
+    margin-bottom: 6px;
+  }
+
+  .match-referee-container label {
+    font-size: 12px;
+    margin-right: 0;
+    margin-bottom: 4px;
+  }
+
+  .matchRefereeSelect {
+    width: 100%;
+    min-width: unset;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .referee-section-update {
+    padding: 12px;
+    margin: 12px 0;
+  }
+
+  .referee-section-update label {
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .referee-inputs-wrapper {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .referee-select-update,
+  .referee-input-update {
+    width: 100%;
+    min-width: unset;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .date-section-update {
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .date-section-update label {
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .date-input-update {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .match-referee-container {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .match-referee-container label {
+    font-size: 11px;
+  }
+
+  .matchRefereeSelect {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .referee-section-update {
+    padding: 10px;
+  }
+
+  .referee-select-update,
+  .referee-input-update {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .date-section-update {
+    padding: 8px 10px;
+  }
+
+  .date-input-update {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
