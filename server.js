@@ -80,7 +80,7 @@ app.get("/api/referees", async (req, res) => {
     if (refereesDoc && refereesDoc.referees) {
       res.json(refereesDoc.referees);
     } else {
-      // Agar MongoDB da yo'q bo'lsa, JSON fayldan yuklash
+      // MongoDB dan ma'lumot bo'lmasa, JSON fayldan yuklash
       try {
         const refereesJsonPath = path.join(
           __dirname,

@@ -24,7 +24,6 @@ async function initReferees() {
 
     // Hozirgi collection ni tozalash
     const existingDoc = await refereesCollection.findOne({});
-
     if (
       existingDoc &&
       existingDoc.referees &&
@@ -60,9 +59,9 @@ async function initReferees() {
     );
 
     // Natijani ko'rsatish
-    const result = await refereesCollection.findOne({});
+    const updatedDoc = await refereesCollection.findOne({});
     console.log("\n📋 MongoDB dagi referelar:");
-    result.referees.forEach((referee, index) => {
+    updatedDoc.referees.forEach((referee, index) => {
       console.log(
         `${index + 1}. ${referee.name} - matches: ${referee.matches}, yellow: ${
           referee.yellow

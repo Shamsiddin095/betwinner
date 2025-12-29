@@ -3619,21 +3619,7 @@ function calculateH2HFactor(h2hMatches, homeTeamName, awayTeamName) {
 // Raqib kuchlilik ko'rsatkichi (Opponent Strength)
 // Himoya kuchliligi faktori (Defensive Strength Factor)
 function calculateDefensiveStrength(team, teamStats, league) {
-  if (!team) {
-    return 1.0; // Default
-  }
-
-  // Agar 0 o'yin bo'lsa (1-tur), market value asosida hisoblash
-  const played = teamStats?.played || 0;
-  if (played === 0) {
-    const teamWinrate = calculateTeamWinrateFromMarketValue(team.name);
-    // Winrate dan himoya kuchliligi: 30% winrate = 0.7, 50% = 1.0, 70% = 1.3
-    // Formula: 0.7 + ((winrate - 30) / 40) * 0.6 = 0.7 + (winrate - 30) * 0.015
-    const defensiveStrength = 0.7 + (teamWinrate - 30) * 0.015;
-    return Math.max(0.6, Math.min(1.4, defensiveStrength));
-  }
-
-  if (!teamStats || !team.tp) {
+  if (!team || !teamStats || !team.tp) {
     return 1.0; // Default
   }
 
@@ -3668,6 +3654,7 @@ function calculateDefensiveStrength(team, teamStats, league) {
 
   // Jamoa o'tkazgan gollar soni (Goals Against)
   const goalsAgainst = teamStats.ga || 0;
+  const played = teamStats.played || 1;
   const avgGoalsAgainst = goalsAgainst / played;
 
   // Liga o'rtacha o'tkazgan gollar soni
@@ -3690,21 +3677,7 @@ function calculateDefensiveStrength(team, teamStats, league) {
 
 // Hujum kuchliligi faktori (Attacking Strength Factor)
 function calculateAttackingStrength(team, teamStats, league) {
-  if (!team) {
-    return 1.0; // Default
-  }
-
-  // Agar 0 o'yin bo'lsa (1-tur), market value asosida hisoblash
-  const played = teamStats?.played || 0;
-  if (played === 0) {
-    const teamWinrate = calculateTeamWinrateFromMarketValue(team.name);
-    // Winrate dan hujum kuchliligi: 30% winrate = 0.7, 50% = 1.0, 70% = 1.3
-    // Formula: 0.7 + ((winrate - 30) / 40) * 0.6 = 0.7 + (winrate - 30) * 0.015
-    const attackingStrength = 0.7 + (teamWinrate - 30) * 0.015;
-    return Math.max(0.6, Math.min(1.4, attackingStrength));
-  }
-
-  if (!teamStats || !team.tp) {
+  if (!team || !teamStats || !team.tp) {
     return 1.0; // Default
   }
 
@@ -3737,6 +3710,7 @@ function calculateAttackingStrength(team, teamStats, league) {
 
   // Jamoa urgan gollar soni (Goals For)
   const goalsFor = teamStats.gf || 0;
+  const played = teamStats.played || 1;
   const avgGoalsFor = goalsFor / played;
 
   // Liga o'rtacha urgan gollar soni
@@ -4173,14 +4147,7 @@ function calculateMatchStatistics(match, refereeData = null) {
 
   // Regression to the mean: kam o'yin bo'lsa, liga o'rtachasiga yaqinlashtirish
   let baseHomeAvgGoals;
-  if (homeHomePlayed === 0) {
-    // 0 o'yin (1-tur): market value asosida base gol hisoblash
-    const homeTeamWinrate = calculateTeamWinrateFromMarketValue(homeTeam.name);
-    // Winrate dan base gol: 30% winrate = 1.0 gol, 50% = 1.35 gol, 70% = 1.7 gol
-    // Minimum floor 1.0 gol (zaif jamoalar ham uyda gol ura oladi)
-    // Formula: 1.0 + ((winrate - 30) / 40) * 0.7 = 1.0 + (winrate - 30) * 0.0175
-    baseHomeAvgGoals = Math.max(1.0, 1.0 + (homeTeamWinrate - 30) * 0.0175);
-  } else if (homeHomePlayed < 3) {
+  if (homeHomePlayed < 3) {
     // 1 o'yin bo'lsa: 70% liga o'rtacha, 30% jamoa o'rtacha
     // 2 o'yin bo'lsa: 50% liga o'rtacha, 50% jamoa o'rtacha
     const regressionWeight = homeHomePlayed === 1 ? 0.7 : 0.5;
@@ -4299,29 +4266,7 @@ function calculateMatchStatistics(match, refereeData = null) {
   const leagueFactor = leagueAverages[homeLeague] / 2.7; // Premier League asosida
 
   // 6. Uy afzalligi (Home Advantage)
-  // 1-tur uchun uy afzalligini market value farqiga qarab dinamik sozlash
-  // Agar jamoalar yaqin kuchli bo'lsa (farq < 300), home advantage kuchliroq
-  // Agar uy jamoa zaifroq bo'lsa (farq < 0), home advantage juda kuchli (upsets uchun)
-  // Agar uy jamoa kuchliroq bo'lsa (farq > 500), home advantage o'rtacha
-  let homeAdvantage;
-  if (homeHomePlayed === 0) {
-    // 1-tur uchun dinamik home advantage
-    if (marketValueDifference < 0) {
-      // Uy jamoa zaifroq - juda kuchli home advantage (upsets uchun)
-      homeAdvantage = 0.5;
-    } else if (marketValueDifference < 300) {
-      // Jamoalar yaqin - kuchli home advantage
-      homeAdvantage = 0.4;
-    } else if (marketValueDifference > 600) {
-      // Uy jamoa juda kuchli - o'rtacha home advantage
-      homeAdvantage = 0.25;
-    } else {
-      // O'rtacha farq - normal home advantage
-      homeAdvantage = 0.35;
-    }
-  } else {
-    homeAdvantage = 0.2; // Keyingi turlar
-  }
+  const homeAdvantage = 0.2; // Uy jamoa uchun +0.2 gol
 
   const awayTeamDefenders =
     awayTeam?.tp?.filter((p) => p.position === "defender") || [];
@@ -4367,16 +4312,15 @@ function calculateMatchStatistics(match, refereeData = null) {
   // ========== YANGI: MARKET VALUE ASOSIDA WINRATE ==========
   // Uy jamoaning winrate: narxdan kelib chiqadi, qimmatroq jamoa = ko'proq gol urish imkoniyati
   const homeTeamWinrate = calculateTeamWinrateFromMarketValue(homeTeam.name);
-  // 1-tur uchun winrate faktorni optimallashtirish (real natijalarga mos kelish uchun)
-  // 50% winrate = 1.0 faktor, 70% winrate = 1.25 faktor, 30% winrate = 0.75 faktor
-  // Formula: 1.0 + ((winrate - 50) / 50) * 0.5 (1-turda kamaytirilgan)
-  let homeWinrateFactor =
-    1.0 + ((homeTeamWinrate - 50) / 50) * (homeHomePlayed === 0 ? 0.5 : 1.5);
+  // Winrate ni faktorga aylantirish: (winrate - 50) / 50 * 1.5 + 1.0 (YANADA KUCHAYTIRILDI: 0.8 -> 1.5)
+  // 50% winrate = 1.0 faktor, 70% winrate = 1.6 faktor, 30% winrate = 0.4 faktor
+  // Bu juda kuchaytirilgan versiya - winrate yana bir golga oshirish uchun
+  let homeWinrateFactor = 1.0 + ((homeTeamWinrate - 50) / 50) * 1.5;
 
   // Agar farq 400 million yevrodan oshsa va uy jamoa qimmatroq bo'lsa, winrate faktorni oshirish
   if (marketValueDifference >= 400 && homeMarketValue > awayMarketValue) {
-    // Winrate faktorni qo'shimcha oshirish (1-turda kamaytirilgan)
-    homeWinrateFactor += homeHomePlayed === 0 ? 0.1 : 0.2;
+    // Winrate faktorni qo'shimcha 0.2 ga oshirish (qimmatroq jamoa uchun)
+    homeWinrateFactor += 0.2;
   }
 
   // YAKUNIY FORMULA: Barcha faktorlarni birlashtirish (OPTIMALLASHTIRILGAN)
@@ -4410,12 +4354,11 @@ function calculateMatchStatistics(match, refereeData = null) {
     Math.min(1.5, awayDefensiveStrength)
   );
 
-  // Winrate faktorini cheklash (1-tur uchun optimallashtirilgan)
-  // 1-turda: 0.7 dan 1.3 gacha (kamaytirilgan)
-  // Keyin: 0.3 dan 1.7 gacha (kuchaytirilgan)
+  // Winrate faktorini cheklash (0.3 dan 1.7 gacha) - YANADA KUCHAYTIRILDI kengaytirildi
+  // Bu kengaytirish winrate ning yana bir golga oshirish uchun juda katta ta'sirini ta'minlaydi
   const homeWinrateFactorLimited = Math.max(
-    homeHomePlayed === 0 ? 0.7 : 0.3,
-    Math.min(homeHomePlayed === 0 ? 1.3 : 1.7, homeWinrateFactor)
+    0.3,
+    Math.min(1.7, homeWinrateFactor)
   );
 
   const homeAvgGoalsUnlimited =
@@ -4437,9 +4380,8 @@ function calculateMatchStatistics(match, refereeData = null) {
     awayTrendForHome * 0.3 + // Mehmon jamoaning trendi uy jamoaning gol urishiga ta'sir qiladi
     // ========== WINRATE QO'SHIMCHA GOL BONUSI (yana bir golga oshirish uchun) ==========
     // Winrate farqi 50% dan katta bo'lsa, qo'shimcha gol qo'shiladi
-    // 1-tur uchun kamaytirilgan: Formula: (winrate - 50) / 50 * 0.4 (40% ta'sir - 1-turda)
-    // Formula: (winrate - 50) / 50 * 0.8 (80% ta'sir - keyingi turlarda)
-    ((homeTeamWinrate - 50) / 50) * (homeHomePlayed === 0 ? 0.4 : 0.8); // Arsenal 70% bo'lsa: +0.16 gol (1-tur), Fulham 30% bo'lsa: -0.16 gol
+    // Formula: (winrate - 50) / 50 * 0.8 (80% ta'sir - yana bir golga oshirish uchun)
+    ((homeTeamWinrate - 50) / 50) * 0.8; // Arsenal 70% bo'lsa: +0.32 gol, Fulham 30% bo'lsa: -0.32 gol
 
   // Realistik cheklash: 0.3 dan 3.5 gacha (futbol hisoblari odatda 0-4 orasida)
   let homeAvgGoals = Math.max(0.3, Math.min(3.5, homeAvgGoalsUnlimited));
@@ -4480,13 +4422,7 @@ function calculateMatchStatistics(match, refereeData = null) {
 
   // Regression to the mean: kam o'yin bo'lsa, liga o'rtachasiga yaqinlashtirish
   let baseAwayAvgGoals;
-  if (awayAwayPlayed === 0) {
-    // 0 o'yin (1-tur): market value asosida base gol hisoblash
-    const awayTeamWinrate = calculateTeamWinrateFromMarketValue(awayTeam.name);
-    // Winrate dan base gol: 30% winrate = 0.7 gol, 50% = 1.0 gol, 70% = 1.3 gol
-    // Formula: 0.7 + ((winrate - 30) / 40) * 0.6 = 0.7 + (winrate - 30) * 0.015
-    baseAwayAvgGoals = 0.7 + (awayTeamWinrate - 30) * 0.015;
-  } else if (awayAwayPlayed < 3) {
+  if (awayAwayPlayed < 3) {
     // 1 o'yin bo'lsa: 70% liga o'rtacha, 30% jamoa o'rtacha
     // 2 o'yin bo'lsa: 50% liga o'rtacha, 50% jamoa o'rtacha
     const regressionWeight = awayAwayPlayed === 1 ? 0.7 : 0.5;
@@ -4589,18 +4525,7 @@ function calculateMatchStatistics(match, refereeData = null) {
   );
 
   // Uy afzalligi: uy jamoa uyida o'ynaganda, mehmon jamoaning gol urish ehtimoli kamayadi
-  // 1-tur uchun dinamik: agar mehmon jamoa juda kuchli bo'lsa (farq > 600), penalty kam
-  let homeAdvantagePenalty;
-  if (
-    awayAwayPlayed === 0 &&
-    marketValueDifference > 600 &&
-    awayMarketValue > homeMarketValue
-  ) {
-    // Juda kuchli mehmon jamoa - home advantage penalty kam (yaxshi o'yin ko'rsatadi)
-    homeAdvantagePenalty = -0.1;
-  } else {
-    homeAdvantagePenalty = -0.15; // Mehmon jamoa uchun -0.15 gol (uy jamoa afzalligi)
-  }
+  const homeAdvantagePenalty = -0.15; // Mehmon jamoa uchun -0.15 gol (uy jamoa afzalligi)
 
   // Uy jamoaning hujum kuchliligi va formasi mehmon jamoaning gol urishini kamaytiradi
   // Formula: agar uy jamoa kuchli hujum qilsa (1.2) va yaxshi forma bo'lsa (1.1),
@@ -4616,25 +4541,7 @@ function calculateMatchStatistics(match, refereeData = null) {
   const awayLeagueFactor = leagueAverages[awayLeague] / 2.7; // Premier League asosida
 
   // 6. Mehmon kamchiligi (Away Disadvantage)
-  // 1-tur uchun mehmon kamchiligini market value farqiga qarab dinamik sozlash
-  // Agar mehmon jamoa juda kuchli bo'lsa (farq > 600), kamchilik kam (yaxshi o'yin ko'rsatadi)
-  // Agar jamoalar yaqin bo'lsa (farq < 300), kamchilik katta
-  let awayDisadvantage;
-  if (awayAwayPlayed === 0) {
-    // 1-tur uchun dinamik away disadvantage
-    if (marketValueDifference > 600 && awayMarketValue > homeMarketValue) {
-      // Mehmon jamoa juda kuchli - kam kamchilik (yaxshi natija ko'rsatishi mumkin)
-      awayDisadvantage = -0.15;
-    } else if (marketValueDifference < 300) {
-      // Jamoalar yaqin - katta kamchilik
-      awayDisadvantage = -0.3;
-    } else {
-      // O'rtacha farq - normal kamchilik
-      awayDisadvantage = -0.25;
-    }
-  } else {
-    awayDisadvantage = -0.1; // Keyingi turlar
-  }
+  const awayDisadvantage = -0.1; // Mehmon jamoa uchun -0.1 gol
 
   const homeTeamDefenders =
     homeTeam?.tp?.filter((p) => p.position === "defender") || [];
@@ -4680,25 +4587,15 @@ function calculateMatchStatistics(match, refereeData = null) {
   // ========== YANGI: MARKET VALUE ASOSIDA WINRATE ==========
   // Mehmon jamoaning winrate: narxdan kelib chiqadi, qimmatroq jamoa = ko'proq gol urish imkoniyati
   const awayTeamWinrate = calculateTeamWinrateFromMarketValue(awayTeam.name);
-  // 1-tur uchun winrate faktorni optimallashtirish (real natijalarga mos kelish uchun)
-  // Agar mehmon jamoa juda kuchli bo'lsa (farq > 600), winrate faktorni kuchaytirish
-  let awayWinrateMultiplier = awayAwayPlayed === 0 ? 0.5 : 1.5;
-  if (
-    awayAwayPlayed === 0 &&
-    marketValueDifference > 600 &&
-    awayMarketValue > homeMarketValue
-  ) {
-    // Juda kuchli mehmon jamoa (Arsenal, City) - winrate faktorni kuchaytirish
-    awayWinrateMultiplier = 0.7;
-  }
-  // Formula: 1.0 + ((winrate - 50) / 50) * multiplier
-  let awayWinrateFactor =
-    1.0 + ((awayTeamWinrate - 50) / 50) * awayWinrateMultiplier;
+  // Winrate ni faktorga aylantirish: (winrate - 50) / 50 * 1.5 + 1.0 (YANADA KUCHAYTIRILDI: 0.8 -> 1.5)
+  // 50% winrate = 1.0 faktor, 70% winrate = 1.6 faktor, 30% winrate = 0.4 faktor
+  // Bu juda kuchaytirilgan versiya - winrate yana bir golga oshirish uchun
+  let awayWinrateFactor = 1.0 + ((awayTeamWinrate - 50) / 50) * 1.5;
 
   // Agar farq 400 million yevrodan oshsa va mehmon jamoa qimmatroq bo'lsa, winrate faktorni oshirish
   if (marketValueDifference >= 400 && awayMarketValue > homeMarketValue) {
-    // Winrate faktorni qo'shimcha oshirish (1-turda kamaytirilgan)
-    awayWinrateFactor += awayAwayPlayed === 0 ? 0.1 : 0.2;
+    // Winrate faktorni qo'shimcha 0.2 ga oshirish (qimmatroq jamoa uchun)
+    awayWinrateFactor += 0.2;
   }
 
   // YAKUNIY FORMULA: Barcha faktorlarni birlashtirish (OPTIMALLASHTIRILGAN)
@@ -4735,12 +4632,11 @@ function calculateMatchStatistics(match, refereeData = null) {
     Math.min(1.5, homeDefensiveStrength)
   );
 
-  // Winrate faktorini cheklash (1-tur uchun optimallashtirilgan)
-  // 1-turda: 0.7 dan 1.3 gacha (kamaytirilgan)
-  // Keyin: 0.3 dan 1.7 gacha (kuchaytirilgan)
+  // Winrate faktorini cheklash (0.3 dan 1.7 gacha) - YANADA KUCHAYTIRILDI kengaytirildi
+  // Bu kengaytirish winrate ning yana bir golga oshirish uchun juda katta ta'sirini ta'minlaydi
   const awayWinrateFactorLimited = Math.max(
-    awayAwayPlayed === 0 ? 0.7 : 0.3,
-    Math.min(awayAwayPlayed === 0 ? 1.3 : 1.7, awayWinrateFactor)
+    0.3,
+    Math.min(1.7, awayWinrateFactor)
   );
 
   const awayAvgGoalsUnlimited =
