@@ -331,7 +331,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 70
+      "winrate": 70,
+      "city": "London"
     },
     {
       "id": 102,
@@ -740,7 +741,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 67
+      "winrate": 67,
+      "city": "Manchester"
     },
     {
       "id": 107,
@@ -1205,7 +1207,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 62
+      "winrate": 62,
+      "city": "Liverpool"
     },
     {
       "id": 104,
@@ -1490,7 +1493,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 61
+      "winrate": 61,
+      "city": "London"
     },
     {
       "id": 111,
@@ -1763,7 +1767,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 51
+      "winrate": 51,
+      "city": "London"
     },
     {
       "id": 106,
@@ -2132,7 +2137,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 49
+      "winrate": 49,
+      "city": "Manchester"
     },
     {
       "id": 112,
@@ -2585,7 +2591,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 46
+      "winrate": 46,
+      "city": "Newcastle"
     },
     {
       "id": 103,
@@ -2858,7 +2865,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 45
+      "winrate": 45,
+      "city": "Birmingham"
     },
     {
       "id": 118,
@@ -3227,7 +3235,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 38
+      "winrate": 38,
+      "city": "London"
     },
     {
       "id": 110,
@@ -3644,7 +3653,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 37
+      "winrate": 37,
+      "city": "Brighton"
     },
     {
       "id": 113,
@@ -4025,7 +4035,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 36
+      "winrate": 36,
+      "city": "Bournemouth"
     },
     {
       "id": 109,
@@ -4370,7 +4381,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 35
+      "winrate": 35,
+      "city": "Liverpool"
     },
     {
       "id": 120,
@@ -4751,7 +4763,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 35
+      "winrate": 35,
+      "city": "Wolverhampton"
     },
     {
       "id": 114,
@@ -5084,7 +5097,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 34
+      "winrate": 34,
+      "city": "London"
     },
     {
       "id": 116,
@@ -5537,7 +5551,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 34
+      "winrate": 34,
+      "city": "Nottingham"
     },
     {
       "id": 105,
@@ -5978,7 +5993,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 33
+      "winrate": 33,
+      "city": "London"
     },
     {
       "id": 117,
@@ -6335,7 +6351,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 33
+      "winrate": 33,
+      "city": "Leeds"
     },
     {
       "id": 115,
@@ -6752,7 +6769,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "London"
     },
     {
       "id": 119,
@@ -7169,7 +7187,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Burnley"
     },
     {
       "id": 108,
@@ -7646,7 +7665,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Sunderland"
     },
     {
       "id": 201,
@@ -8063,7 +8083,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 61
+      "winrate": 61,
+      "city": "Barcelona"
     },
     {
       "id": 202,
@@ -8516,7 +8537,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 70
+      "winrate": 70,
+      "city": "Madrid"
     },
     {
       "id": 204,
@@ -9017,7 +9039,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 43
+      "winrate": 43,
+      "city": "Madrid"
     },
     {
       "id": 215,
@@ -9398,7 +9421,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 40
+      "winrate": 40,
+      "city": "San Sebastian"
     },
     {
       "id": 209,
@@ -9827,7 +9851,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 38
+      "winrate": 38,
+      "city": "Seville"
     },
     {
       "id": 220,
@@ -10148,7 +10173,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 37
+      "winrate": 37,
+      "city": "Valencia"
     },
     {
       "id": 203,
@@ -10589,7 +10615,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 37
+      "winrate": 37,
+      "city": "Villarreal"
     },
     {
       "id": 206,
@@ -11042,7 +11069,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 36
+      "winrate": 36,
+      "city": "Seville"
     },
     {
       "id": 207,
@@ -11519,7 +11547,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 35
+      "winrate": 35,
+      "city": "Bilbao"
     },
     {
       "id": 240,
@@ -11900,7 +11929,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 34
+      "winrate": 34,
+      "city": "Girona"
     },
     {
       "id": 208,
@@ -12353,7 +12383,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 34
+      "winrate": 34,
+      "city": "Vigo"
     },
     {
       "id": 230,
@@ -12746,7 +12777,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 33
+      "winrate": 33,
+      "city": "Pamplona"
     },
     {
       "id": 210,
@@ -13163,7 +13195,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 33
+      "winrate": 33,
+      "city": "Madrid"
     },
     {
       "id": 213,
@@ -13520,7 +13553,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "Madrid"
     },
     {
       "id": 214,
@@ -13901,7 +13935,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "Palma"
     },
     {
       "id": 205,
@@ -14270,7 +14305,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "Barcelona"
     },
     {
       "id": 212,
@@ -14627,7 +14663,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 31
+      "winrate": 31,
+      "city": "Vitoria-Gasteiz"
     },
     {
       "id": 271,
@@ -15020,7 +15057,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 31
+      "winrate": 31,
+      "city": "Valencia"
     },
     {
       "id": 211,
@@ -15437,7 +15475,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 31
+      "winrate": 31,
+      "city": "Elche"
     },
     {
       "id": 270,
@@ -15866,7 +15905,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Madrid"
     },
     {
       "id": 301,
@@ -16199,7 +16239,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 70
+      "winrate": 70,
+      "city": "Munich"
     },
     {
       "id": 305,
@@ -16580,7 +16621,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 51
+      "winrate": 51,
+      "city": "Leverkusen"
     },
     {
       "id": 302,
@@ -16949,7 +16991,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 48
+      "winrate": 48,
+      "city": "Dortmund"
     },
     {
       "id": 303,
@@ -17318,7 +17361,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 44
+      "winrate": 44,
+      "city": "Leipzig"
     },
     {
       "id": 306,
@@ -17735,7 +17779,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 37
+      "winrate": 37,
+      "city": "Stuttgart"
     },
     {
       "id": 307,
@@ -18104,7 +18149,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 35
+      "winrate": 35,
+      "city": "Frankfurt"
     },
     {
       "id": 311,
@@ -18497,7 +18543,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 34
+      "winrate": 34,
+      "city": "Dortmund"
     },
     {
       "id": 309,
@@ -18854,7 +18901,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 33
+      "winrate": 33,
+      "city": "Freiburg"
     },
     {
       "id": 313,
@@ -19235,7 +19283,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 33
+      "winrate": 33,
+      "city": "Wolfsburg"
     },
     {
       "id": 304,
@@ -19616,7 +19665,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "Sinsheim"
     },
     {
       "id": 314,
@@ -20009,7 +20059,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "Hamburg"
     },
     {
       "id": 310,
@@ -20414,7 +20465,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Cologne"
     },
     {
       "id": 312,
@@ -20843,7 +20895,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Bremen"
     },
     {
       "id": 318,
@@ -21212,7 +21265,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Mainz"
     },
     {
       "id": 315,
@@ -21593,7 +21647,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Augsburg"
     },
     {
       "id": 308,
@@ -21974,7 +22029,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Berlin"
     },
     {
       "id": 316,
@@ -22343,7 +22399,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Hamburg"
     },
     {
       "id": 317,
@@ -22736,7 +22793,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Heidenheim"
     },
     {
       "id": 401,
@@ -23093,7 +23151,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 53
+      "winrate": 53,
+      "city": "Milan"
     },
     {
       "id": 402,
@@ -23414,7 +23473,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 51
+      "winrate": 51,
+      "city": "Milan"
     },
     {
       "id": 405,
@@ -23759,7 +23819,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 49
+      "winrate": 49,
+      "city": "Turin"
     },
     {
       "id": 403,
@@ -24164,7 +24225,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 46
+      "winrate": 46,
+      "city": "Naples"
     },
     {
       "id": 404,
@@ -24545,7 +24607,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 44
+      "winrate": 44,
+      "city": "Rome"
     },
     {
       "id": 412,
@@ -24902,7 +24965,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 42
+      "winrate": 42,
+      "city": "Bergamo"
     },
     {
       "id": 408,
@@ -25331,7 +25395,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 41
+      "winrate": 41,
+      "city": "Rome"
     },
     {
       "id": 420,
@@ -25724,7 +25789,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 40
+      "winrate": 40,
+      "city": "Florence"
     },
     {
       "id": 406,
@@ -26129,7 +26195,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 38
+      "winrate": 38,
+      "city": "Bologna"
     },
     {
       "id": 413,
@@ -26534,7 +26601,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 34
+      "winrate": 34,
+      "city": "Turin"
     },
     {
       "id": 410,
@@ -26975,7 +27043,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 34
+      "winrate": 34,
+      "city": "Udine"
     },
     {
       "id": 416,
@@ -27368,7 +27437,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 33
+      "winrate": 33,
+      "city": "Genoa"
     },
     {
       "id": 409,
@@ -27761,7 +27831,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "Sassuolo"
     },
     {
       "id": 417,
@@ -28178,7 +28249,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "Parma"
     },
     {
       "id": 415,
@@ -28607,7 +28679,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "Cagliari"
     },
     {
       "id": 418,
@@ -29024,7 +29097,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "Verona"
     },
     {
       "id": 414,
@@ -29501,7 +29575,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 31
+      "winrate": 31,
+      "city": "Lecce"
     },
     {
       "id": 407,
@@ -29930,7 +30005,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 31
+      "winrate": 31,
+      "city": "Como"
     },
     {
       "id": 411,
@@ -30335,7 +30411,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Cremona"
     },
     {
       "id": 419,
@@ -30860,7 +30937,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Pisa"
     },
     {
       "id": 502,
@@ -31241,7 +31319,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 70
+      "winrate": 70,
+      "city": "Paris"
     },
     {
       "id": 514,
@@ -31646,7 +31725,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 70
+      "winrate": 70,
+      "city": "Paris"
     },
     {
       "id": 509,
@@ -32051,7 +32131,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 45
+      "winrate": 45,
+      "city": "Monaco"
     },
     {
       "id": 513,
@@ -32528,7 +32609,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 44
+      "winrate": 44,
+      "city": "Nice"
     },
     {
       "id": 503,
@@ -32981,7 +33063,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 42
+      "winrate": 42,
+      "city": "Marseille"
     },
     {
       "id": 506,
@@ -33314,7 +33397,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 41
+      "winrate": 41,
+      "city": "Rennes"
     },
     {
       "id": 505,
@@ -33707,7 +33791,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 39
+      "winrate": 39,
+      "city": "Lyon"
     },
     {
       "id": 504,
@@ -34136,7 +34221,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 38
+      "winrate": 38,
+      "city": "Lille"
     },
     {
       "id": 501,
@@ -34493,7 +34579,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 34
+      "winrate": 34,
+      "city": "Lens"
     },
     {
       "id": 517,
@@ -34850,7 +34937,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 34
+      "winrate": 34,
+      "city": "Nantes"
     },
     {
       "id": 507,
@@ -35243,7 +35331,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 32
+      "winrate": 32,
+      "city": "Strasbourg"
     },
     {
       "id": 508,
@@ -35564,7 +35653,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 31
+      "winrate": 31,
+      "city": "Toulouse"
     },
     {
       "id": 511,
@@ -35933,7 +36023,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Brest"
     },
     {
       "id": 512,
@@ -36314,7 +36405,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Lorient"
     },
     {
       "id": 518,
@@ -36695,7 +36787,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Metz"
     },
     {
       "id": 510,
@@ -37076,7 +37169,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Angers"
     },
     {
       "id": 516,
@@ -37421,7 +37515,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Auxerre"
     },
     {
       "id": 515,
@@ -37766,7 +37861,8 @@
         }
       ],
       "l5m": [],
-      "winrate": 30
+      "winrate": 30,
+      "city": "Le Havre"
     }
   ]
 }

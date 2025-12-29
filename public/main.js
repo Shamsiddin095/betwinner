@@ -30,6 +30,7 @@ const teamCities = {
   "Nottingham Forest": "Nottingham",
   "Sheffield United": "Sheffield",
   Tottenham: "London",
+  "Tottenham Hotspur": "London", // Variant nomi
   "West Ham": "London",
   Wolves: "Wolverhampton",
 
@@ -176,27 +177,62 @@ async function getWeatherData(cityName) {
 // Alternativ: Bepul weather API (API key talab qilmaydi)
 async function getWeatherDataFree(cityName) {
   try {
+    console.log(`🌤️ API so'rov: wttr.in/${encodeURIComponent(cityName)}`);
+
     // wttr.in - bepul weather API (API key talab qilmaydi)
-    const response = await fetch(
-      `https://wttr.in/${encodeURIComponent(cityName)}?format=j1`,
-      {
-        headers: {
-          "User-Agent": "Mozilla/5.0",
-        },
-      }
-    );
+    // CORS muammosini hal qilish uchun proxy yoki boshqa usul ishlatish mumkin
+    const url = `https://wttr.in/${encodeURIComponent(cityName)}?format=j1`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        Accept: "application/json",
+      },
+      mode: "cors", // CORS ni aniq belgilash
+    });
+
+    console.log(`🌤️ API javob status:`, response.status, response.statusText);
 
     if (!response.ok) {
-      console.warn(`⚠️ ${cityName} uchun ob-havo ma'lumotlari olinmadi`);
+      console.warn(
+        `⚠️ ${cityName} uchun ob-havo ma'lumotlari olinmadi. Status: ${response.status}`
+      );
+
+      // Agar CORS muammosi bo'lsa, alternativ yondashuv
+      if (response.status === 0 || response.type === "opaque") {
+        console.warn(
+          `⚠️ CORS muammosi aniqlandi. Alternativ usulga o'tilmoqda...`
+        );
+        // Fallback: Proxy orqali yoki boshqa API
+        return await getWeatherDataFallback(cityName);
+      }
+
       return null;
     }
 
     const data = await response.json();
+    console.log(`🌤️ API ma'lumotlari:`, data);
+
+    if (!data || !data.current_condition || !data.current_condition[0]) {
+      console.warn(
+        `⚠️ ${cityName} uchun ob-havo ma'lumotlari strukturasi noto'g'ri`
+      );
+      return null;
+    }
+
     const current = data.current_condition[0];
 
+    const temp = parseInt(current.temp_C);
+    if (isNaN(temp)) {
+      console.warn(`⚠️ ${cityName} uchun harorat noto'g'ri: ${current.temp_C}`);
+      return null;
+    }
+
     return {
-      temp: parseInt(current.temp_C),
-      description: current.weatherDesc[0].value,
+      temp: temp,
+      description: current.weatherDesc?.[0]?.value || "Unknown",
       icon: getWeatherIcon(current.weatherCode),
       city: cityName,
     };
@@ -205,6 +241,60 @@ async function getWeatherDataFree(cityName) {
       `❌ ${cityName} uchun ob-havo ma'lumotlarini olishda xatolik:`,
       error
     );
+
+    // Fallback yondashuv
+    console.log(`🔄 Fallback usulga o'tilmoqda...`);
+    return await getWeatherDataFallback(cityName);
+  }
+}
+
+// Fallback: Boshqa bepul weather API (yoki mock data)
+async function getWeatherDataFallback(cityName) {
+  try {
+    // Open-Meteo API (bepul, CORS qo'llab-quvvatlaydi)
+    // Avval geocoding qilish kerak
+    const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
+      cityName
+    )}&count=1&language=en&format=json`;
+
+    const geoResponse = await fetch(geoUrl);
+    if (!geoResponse.ok) {
+      console.warn(`⚠️ Geocoding xatolik`);
+      return null;
+    }
+
+    const geoData = await geoResponse.json();
+    if (!geoData.results || geoData.results.length === 0) {
+      console.warn(`⚠️ ${cityName} uchun koordinatalar topilmadi`);
+      return null;
+    }
+
+    const { latitude, longitude } = geoData.results[0];
+
+    // Ob-havo ma'lumotlarini olish
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`;
+
+    const weatherResponse = await fetch(weatherUrl);
+    if (!weatherResponse.ok) {
+      console.warn(`⚠️ Ob-havo API xatolik`);
+      return null;
+    }
+
+    const weatherData = await weatherResponse.json();
+    const current = weatherData.current;
+
+    // Open-Meteo WMO weather code ni wttr.in formatiga o'tkazish
+    const wmoCode = current.weather_code?.toString() || "119";
+    const convertedCode = convertWMOCodeToWttrCode(wmoCode);
+
+    return {
+      temp: Math.round(current.temperature_2m),
+      description: "Current weather",
+      icon: getWeatherIcon(convertedCode),
+      city: cityName,
+    };
+  } catch (error) {
+    console.error(`❌ Fallback API xatolik:`, error);
     return null;
   }
 }
@@ -266,6 +356,43 @@ function getWeatherIcon(weatherCode) {
   return iconMap[weatherCode] || "☁️";
 }
 
+// WMO weather code ni wttr.in formatiga o'tkazish
+function convertWMOCodeToWttrCode(wmoCode) {
+  // WMO Weather codes -> wttr.in codes mapping
+  const codeMap = {
+    0: "113", // Clear sky
+    1: "116", // Mainly clear
+    2: "116", // Partly cloudy
+    3: "119", // Overcast
+    45: "143", // Fog
+    48: "143", // Depositing rime fog
+    51: "266", // Light drizzle
+    53: "266", // Moderate drizzle
+    55: "296", // Dense drizzle
+    56: "281", // Light freezing drizzle
+    57: "284", // Dense freezing drizzle
+    61: "296", // Slight rain
+    63: "296", // Moderate rain
+    65: "302", // Heavy rain
+    66: "311", // Light freezing rain
+    67: "314", // Heavy freezing rain
+    71: "326", // Slight snow fall
+    73: "326", // Moderate snow fall
+    75: "338", // Heavy snow fall
+    77: "338", // Snow grains
+    80: "353", // Slight rain showers
+    81: "356", // Moderate rain showers
+    82: "359", // Violent rain showers
+    85: "368", // Slight snow showers
+    86: "371", // Heavy snow showers
+    95: "389", // Thunderstorm
+    96: "389", // Thunderstorm with slight hail
+    99: "389", // Thunderstorm with heavy hail
+  };
+
+  return codeMap[wmoCode] || "119"; // Default: Overcast
+}
+
 // Ob-havo faktori (Weather Impact Factor)
 // Ob-havo haroratiga qarab gol urish ehtimolini tuzatish
 function calculateWeatherImpact(weather) {
@@ -276,93 +403,223 @@ function calculateWeatherImpact(weather) {
 
   const temp = weather.temp;
 
-  // 7 gradus yoki undan past bo'lsa: -1 golgacha kamaytiradi
-  if (temp <= 7) {
+  // 5 gradus yoki undan past bo'lsa: -1 golgacha kamaytiradi
+  if (temp <= 5) {
     // Sovuq ob-havo - juda katta ta'sir, golni -1 gacha kamaytiradi
     // Temperatura qanchalik past bo'lsa, ta'sir shunchalik katta
-    // 0° dan 7° gacha: -0.3 dan -1.0 gacha
-    const adjustment = -1.0 + (temp / 7) * 0.7; // 0° = -1.0, 7° = -0.3
+    // 0° dan 5° gacha: -1.0 dan -0.2 gacha
+    const adjustment = -1.0 + (temp / 5) * 0.8; // 0° = -1.0, 5° = -0.2
     return { homeAdjustment: adjustment, awayAdjustment: adjustment };
   }
 
-  // 7-15 gradus: kam foiz ta'sir qiladi (5-10% kamaytirish)
-  if (temp > 7 && temp < 15) {
-    // 7° = -0.3, 15° = -0.05 (chiziqli interpolyatsiya)
-    const adjustment = -0.3 + ((temp - 7) / 8) * 0.25; // 7° = -0.3, 15° = -0.05
+  // 5-10 gradus: kam miqdorda ta'sir qiladi
+  if (temp > 5 && temp < 10) {
+    // 5° = -0.2, 10° = 0 (chiziqli interpolyatsiya)
+    const adjustment = -0.2 + ((temp - 5) / 5) * 0.2; // 5° = -0.2, 10° = 0
     return { homeAdjustment: adjustment, awayAdjustment: adjustment };
   }
 
-  // 15-25 gradus: umuman ta'sir qilmaydi (neutral - ideal ob-havo)
-  if (temp >= 15 && temp <= 25) {
+  // 10 gradus va undan yuqori: umuman ta'sir qilmaydi
+  if (temp >= 10) {
     return { homeAdjustment: 0, awayAdjustment: 0 };
-  }
-
-  // 25 gradusdan yuqori: kam foiz ta'sir qiladi (5-10% kamaytirish)
-  if (temp > 25) {
-    // 25° = 0, 35°+ = -0.2 (chiziqli interpolyatsiya)
-    // Juda issiq ob-havo - biroz kamaytirish
-    const adjustment = Math.max(-0.2, -((temp - 25) / 50) * 0.2); // 25° = 0, 35° = -0.04, 45°+ = -0.2
-    return { homeAdjustment: adjustment, awayAdjustment: adjustment };
   }
 
   // Default: ta'sir qilmaydi
   return { homeAdjustment: 0, awayAdjustment: 0 };
 }
 
+// ID ni tozalash funksiyasi (bo'sh joylarni almashtirish)
+function sanitizeId(str) {
+  return str.replace(/\s+/g, "-").replace(/[^a-zA-Z0-9-]/g, "");
+}
+
+// Jamoalar nomini teamCities da topish (qisman moslik bilan)
+function findCityForTeam(teamName) {
+  // 1. Avval to'g'ridan-to'g'ri qidirish
+  if (teamCities[teamName]) {
+    return teamCities[teamName];
+  }
+
+  // 2. Keyin qisman moslik qidirish
+  // Masalan: "Tottenham Hotspur" -> "Tottenham" ni topish
+  const teamNameLower = teamName.toLowerCase().trim();
+
+  for (const [key, city] of Object.entries(teamCities)) {
+    const keyLower = key.toLowerCase().trim();
+
+    // To'liq moslik (case-insensitive)
+    if (keyLower === teamNameLower) {
+      return city;
+    }
+
+    // Birinchi so'z mos keladi (masalan: "Tottenham Hotspur" -> "Tottenham")
+    const teamFirstWord = teamNameLower.split(/\s+/)[0];
+    const keyFirstWord = keyLower.split(/\s+/)[0];
+
+    // Eng muhim: birinchi so'z mos keladi va uzoqroq bo'lsa (min 3 ta harf)
+    if (teamFirstWord === keyFirstWord && teamFirstWord.length >= 3) {
+      console.log(
+        `✅ Qisman moslik topildi: "${teamName}" -> "${key}" -> ${city}`
+      );
+      return city;
+    }
+
+    // Key birinchi so'zni o'z ichiga oladi (masalan: key="Tottenham", team="Tottenham Hotspur")
+    if (
+      keyFirstWord &&
+      teamNameLower.includes(keyFirstWord) &&
+      keyFirstWord.length >= 3
+    ) {
+      console.log(
+        `✅ Key ichida topildi: "${teamName}" -> "${key}" -> ${city}`
+      );
+      return city;
+    }
+
+    // Team birinchi so'zni key ichida topiladi (masalan: team="Tottenham", key="Tottenham Hotspur")
+    if (
+      teamFirstWord &&
+      keyLower.includes(teamFirstWord) &&
+      teamFirstWord.length >= 3
+    ) {
+      console.log(
+        `✅ Team ichida topildi: "${teamName}" -> "${key}" -> ${city}`
+      );
+      return city;
+    }
+  }
+
+  // 3. Agar hali topilmagan bo'lsa, null qaytarish
+  console.warn(`⚠️ "${teamName}" uchun shahar topilmadi teamCities da`);
+  console.log(`📋 Mavjud jamoalar:`, Object.keys(teamCities).slice(0, 10));
+  return null;
+}
+
 // Match uchun ob-havo ma'lumotlarini yuklash va ko'rsatish (faqat home jamoa uchun)
 async function loadWeatherForMatch(match, matchDiv) {
-  const homeCity = teamCities[match.home];
+  // Avval teams array dan jamoa nomi orqali topib, city property ni olish
+  let homeCity = null;
+  const homeTeam = teams.find((t) => t.name === match.home);
 
-  const homeWeatherIndicator = matchDiv.querySelector(
-    `#weather-home-${match.home}-${match.away}`
+  if (homeTeam && homeTeam.city) {
+    // teams.json dan city property bor
+    homeCity = homeTeam.city;
+    console.log(
+      `🌤️ Shahar teams.json dan topildi: ${match.home} -> ${homeCity}`
+    );
+  } else {
+    // Fallback: teamCities mapping dan qidirish
+    homeCity = findCityForTeam(match.home);
+    if (homeCity) {
+      console.log(
+        `🌤️ Shahar teamCities dan topildi: ${match.home} -> ${homeCity}`
+      );
+    }
+  }
+
+  console.log(
+    `🌤️ Ob-havo yuklash: ${match.home} -> ${homeCity || "NOT FOUND"}`
   );
 
+  // ID ni tozalash (bo'sh joylarni "-" bilan almashtirish)
+  const weatherId = `weather-home-${sanitizeId(match.home)}-${sanitizeId(
+    match.away
+  )}`;
+  console.log(`🌤️ Weather ID: ${weatherId}`);
+
+  const homeWeatherIndicator =
+    matchDiv.querySelector(`#${weatherId}`) ||
+    matchDiv.querySelector(`[id*="weather-home"]`);
+
+  console.log(`🌤️ Weather indicator topildimi:`, !!homeWeatherIndicator);
+
+  // Agar hali topilmasa, barcha weather-indicator elementlarini ko'rish
+  if (!homeWeatherIndicator) {
+    const allWeatherIndicators =
+      matchDiv.querySelectorAll(".weather-indicator");
+    console.log(`🌤️ Barcha weather indicatorlar:`, allWeatherIndicators.length);
+    if (allWeatherIndicators.length > 0) {
+      console.log(
+        `🌤️ Birinchi weather indicator ID:`,
+        allWeatherIndicators[0].id
+      );
+    }
+  }
+
   // Faqat home team ob-havosi ko'rsatiladi
-  if (homeCity && homeWeatherIndicator) {
-    try {
-      const weatherData = await getWeatherDataFree(homeCity);
-      if (weatherData) {
-        // Ob-havo ma'lumotlarini match obyektiga saqlash
-        match.weather = {
-          temp: weatherData.temp,
-          description: weatherData.description,
-          icon: weatherData.icon,
-          city: homeCity,
-        };
+  if (!homeCity) {
+    console.warn(`⚠️ ${match.home} uchun shahar topilmadi teamCities da`);
+    if (homeWeatherIndicator) {
+      const tempEl = homeWeatherIndicator.querySelector(".weather-temp");
+      if (tempEl) tempEl.textContent = "N/A";
+    }
+    match.weather = null;
+    return;
+  }
 
-        const iconEl = homeWeatherIndicator.querySelector(".weather-icon");
-        const tempEl = homeWeatherIndicator.querySelector(".weather-temp");
-        if (iconEl) iconEl.textContent = weatherData.icon || "☁️";
-        if (tempEl) tempEl.textContent = `${weatherData.temp}°`;
-        homeWeatherIndicator.title = `${homeCity}: ${weatherData.description}, ${weatherData.temp}°C`;
+  if (!homeWeatherIndicator) {
+    console.warn(
+      `⚠️ Weather indicator element topilmadi: #weather-home-${match.home}-${match.away}`
+    );
+    match.weather = null;
+    return;
+  }
 
-        // Ob-havo ma'lumotlari yuklangandan keyin, eng ehtimoliy gollarni qayta hisoblash
-        if (match.weather) {
-          const mostLikelyGoals = calculateMostLikelyGoals(
-            match,
-            match.refereeData
-          );
-          // Goal selectlarni yangilash (agar mavjud bo'lsa)
-          const homeGoalsSelect = matchDiv.querySelector(".homeGoalsSelect");
-          const awayGoalsSelect = matchDiv.querySelector(".awayGoalsSelect");
-          if (homeGoalsSelect && mostLikelyGoals) {
-            homeGoalsSelect.value = mostLikelyGoals.home || 0;
-          }
-          if (awayGoalsSelect && mostLikelyGoals) {
-            awayGoalsSelect.value = mostLikelyGoals.away || 0;
-          }
+  try {
+    console.log(`🌤️ ${homeCity} uchun ob-havo ma'lumotlarini yuklash...`);
+    const weatherData = await getWeatherDataFree(homeCity);
+    console.log(`🌤️ Ob-havo ma'lumotlari:`, weatherData);
+
+    if (
+      weatherData &&
+      weatherData.temp !== undefined &&
+      weatherData.temp !== null
+    ) {
+      // Ob-havo ma'lumotlarini match obyektiga saqlash
+      match.weather = {
+        temp: weatherData.temp,
+        description: weatherData.description,
+        icon: weatherData.icon,
+        city: homeCity,
+      };
+
+      const iconEl = homeWeatherIndicator.querySelector(".weather-icon");
+      const tempEl = homeWeatherIndicator.querySelector(".weather-temp");
+      if (iconEl) iconEl.textContent = weatherData.icon || "☁️";
+      if (tempEl) tempEl.textContent = `${weatherData.temp}°`;
+      homeWeatherIndicator.title = `${homeCity}: ${weatherData.description}, ${weatherData.temp}°C`;
+
+      console.log(`✅ Ob-havo ko'rsatgichi yangilandi: ${weatherData.temp}°C`);
+
+      // Ob-havo ma'lumotlari yuklangandan keyin, eng ehtimoliy gollarni qayta hisoblash
+      if (match.weather) {
+        const mostLikelyGoals = calculateMostLikelyGoals(
+          match,
+          match.refereeData
+        );
+        // Goal selectlarni yangilash (agar mavjud bo'lsa)
+        const homeGoalsSelect = matchDiv.querySelector(".homeGoalsSelect");
+        const awayGoalsSelect = matchDiv.querySelector(".awayGoalsSelect");
+        if (homeGoalsSelect && mostLikelyGoals) {
+          homeGoalsSelect.value = mostLikelyGoals.home || 0;
         }
-      } else {
-        // Agar ma'lumot olinmagan bo'lsa, default ko'rsatish
-        const tempEl = homeWeatherIndicator.querySelector(".weather-temp");
-        if (tempEl) tempEl.textContent = "--°";
-        match.weather = null;
+        if (awayGoalsSelect && mostLikelyGoals) {
+          awayGoalsSelect.value = mostLikelyGoals.away || 0;
+        }
       }
-    } catch (error) {
-      console.error(`❌ ${homeCity} uchun ob-havo yuklashda xatolik:`, error);
+    } else {
+      console.warn(
+        `⚠️ ${homeCity} uchun ob-havo ma'lumotlari olinmadi yoki noto'g'ri`
+      );
+      // Agar ma'lumot olinmagan bo'lsa, default ko'rsatish
+      const tempEl = homeWeatherIndicator.querySelector(".weather-temp");
+      if (tempEl) tempEl.textContent = "--°";
       match.weather = null;
     }
-  } else {
+  } catch (error) {
+    console.error(`❌ ${homeCity} uchun ob-havo yuklashda xatolik:`, error);
+    const tempEl = homeWeatherIndicator.querySelector(".weather-temp");
+    if (tempEl) tempEl.textContent = "Err";
     match.weather = null;
   }
 }
@@ -1321,9 +1578,11 @@ function renderMatchItem(match) {
     }
     <div class="match-teams">
       <div class="team-wrapper">
-        <div class="weather-indicator" id="weather-home-${match.home}-${
-    match.away
-  }">
+        <div class="weather-indicator" id="weather-home-${match.home
+          .replace(/\s+/g, "-")
+          .replace(/[^a-zA-Z0-9-]/g, "")}-${match.away
+    .replace(/\s+/g, "-")
+    .replace(/[^a-zA-Z0-9-]/g, "")}">
           <span class="weather-icon">☁️</span>
           <span class="weather-temp">--°</span>
         </div>
@@ -1367,7 +1626,10 @@ function renderMatchItem(match) {
   list.appendChild(div);
 
   // Ob-havo ma'lumotlarini yuklash va ko'rsatish
-  loadWeatherForMatch(match, div);
+  // DOM elementlar yaratilgandan keyin chaqirish (setTimeout orqali)
+  setTimeout(() => {
+    loadWeatherForMatch(match, div);
+  }, 100);
 
   // Goal selects for home and away teams
   const homeGoalsSelect = div.querySelector(".homeGoalsSelect");
