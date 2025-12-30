@@ -13037,6 +13037,9 @@ function updateSelectedPlayers() {
       selectedList.appendChild(selectedDiv);
     }
   });
+
+  // Update starter count when selection changes (deleted players shouldn't count)
+  updateStarterCount();
 }
 
 // Add new player form
@@ -13069,6 +13072,12 @@ function addNewPlayerForm() {
         <label style="display: block; margin-bottom: 4px; font-weight: 600; font-size: 12px;">Shirt Number *</label>
         <input type="number" class="new-player-shirt" placeholder="Raqam" required min="1" max="99" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
       </div>
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 20px;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 12px;">
+          <input type="checkbox" class="new-player-starter" style="width: 18px; height: 18px; cursor: pointer;">
+          <span>Starter</span>
+        </label>
+      </div>
     </div>
     <div style="display: flex; justify-content: flex-end; gap: 8px;">
       <button type="button" class="remove-new-player-btn" style="padding: 6px 12px; background: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">
@@ -13080,7 +13089,16 @@ function addNewPlayerForm() {
   const removeBtn = playerForm.querySelector(".remove-new-player-btn");
   removeBtn.addEventListener("click", () => {
     playerForm.remove();
+    updateStarterCount(); // Update count when form is removed
   });
+
+  // Add event listener to starter checkbox
+  const starterCheckbox = playerForm.querySelector(".new-player-starter");
+  if (starterCheckbox) {
+    starterCheckbox.addEventListener("change", () => {
+      updateStarterCount(); // Update count when starter status changes
+    });
+  }
 
   newPlayersList.appendChild(playerForm);
 }
@@ -13143,10 +13161,24 @@ function updateStarterSwitchUI(playerID, isStarter) {
 // Update starter count display
 function updateStarterCount() {
   let currentStarters = 0;
+
+  // Count existing players (excluding those marked for deletion)
   originalPlayersData.forEach((p) => {
+    // Skip players that are marked for deletion
+    if (selectedPlayersForDelete.includes(p.PlayerID)) {
+      return;
+    }
     const change = playerStarterChanges[p.PlayerID];
     const currentValue = change ? change.new : p.starter === true;
     if (currentValue) currentStarters++;
+  });
+
+  // Count new players that are marked as starters
+  const newPlayers = collectNewPlayers();
+  newPlayers.forEach((newPlayer) => {
+    if (newPlayer.starter === true) {
+      currentStarters++;
+    }
   });
 
   // Update count in UI if element exists
@@ -13189,6 +13221,7 @@ function collectNewPlayers() {
     const shirtNumber = parseInt(
       form.querySelector(".new-player-shirt")?.value
     );
+    const starter = form.querySelector(".new-player-starter")?.checked || false;
 
     if (name && position && shirtNumber) {
       newPlayersToAdd.push({
@@ -13200,7 +13233,7 @@ function collectNewPlayers() {
         injury: false,
         winrate: 50,
         nextMatch: true,
-        starter: false,
+        starter: starter,
       });
     }
   });
@@ -13328,12 +13361,27 @@ async function updatePlayers() {
     return;
   }
 
+  // Collect new players first to include them in validation
+  const newPlayers = collectNewPlayers();
+
   // Check starter count - must be exactly 11
+  // Count existing players (excluding those marked for deletion)
   let currentStarters = 0;
   originalPlayersData.forEach((p) => {
+    // Skip players that are marked for deletion
+    if (selectedPlayersForDelete.includes(p.PlayerID)) {
+      return;
+    }
     const change = playerStarterChanges[p.PlayerID];
     const currentValue = change ? change.new : p.starter === true;
     if (currentValue) currentStarters++;
+  });
+
+  // Count new players that are marked as starters
+  newPlayers.forEach((newPlayer) => {
+    if (newPlayer.starter === true) {
+      currentStarters++;
+    }
   });
 
   if (currentStarters !== 11) {
@@ -13350,8 +13398,6 @@ async function updatePlayers() {
     showErrorMessage(errorMessage, true); // true = modal ichida ko'rsatish
     return; // Don't proceed with update
   }
-
-  const newPlayers = collectNewPlayers();
 
   // Collect starter changes (only players whose starter status changed)
   const starterUpdates = [];
