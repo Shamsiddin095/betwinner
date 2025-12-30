@@ -77,10 +77,18 @@ export default async function handler(req, res) {
     res.setHeader("Expires", "0");
 
     // teamId ni query parametridan olish (Vercel dynamic route)
-    const teamId = req.query.teamId;
+    // Vercel'da [teamId] formatida folder yaratilsa, req.query.teamId orqali olinadi
+    const teamId = req.query.teamId || req.query.teamid;
+
+    console.log("[API] Request query:", req.query);
+    console.log("[API] TeamId from query:", teamId);
 
     if (!teamId) {
-      return res.status(400).json({ message: "Team ID kerak" });
+      return res.status(400).json({
+        message: "Team ID kerak",
+        query: req.query,
+        url: req.url,
+      });
     }
 
     const data = await getTeamPlayers(teamId);
