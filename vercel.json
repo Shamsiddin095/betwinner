@@ -15,10 +15,7 @@
     { "src": "/api/users", "dest": "/api/users.js" },
     { "src": "/api/telegram", "dest": "/api/telegram.js" },
     { "src": "/api/checkAdminPassword", "dest": "/api/checkAdminPassword.js" },
-    {
-      "src": "/api/team/([^/]+)/players",
-      "dest": "/api/team/[teamId]/players.js"
-    },
+    { "src": "/api/getService", "dest": "/api/getService.js" },
     { "src": "/(.*)", "dest": "/public/$1" }
   ]
 }

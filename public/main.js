@@ -12718,7 +12718,7 @@ async function loadTeamsForPlayerUpdate() {
 // Load players for selected team
 async function loadPlayersForTeam(teamId) {
   try {
-    const response = await fetch(`/api/team/${teamId}/players`);
+    const response = await fetch(`/api/getService?teamId=${teamId}`);
     if (!response.ok) {
       const errorText = await response.text();
       console.error("API xatolik:", response.status, errorText);
@@ -13294,7 +13294,7 @@ async function deleteSelectedPlayers() {
   }
 
   try {
-    const response = await fetch("/api/updatePlayersAndDeletePlayer", {
+    const response = await fetch("/api/getService", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -13378,7 +13378,7 @@ async function updatePlayers() {
   }
 
   try {
-    const response = await fetch("/api/updatePlayersAndDeletePlayer", {
+    const response = await fetch("/api/getService", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
