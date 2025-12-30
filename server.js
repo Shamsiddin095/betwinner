@@ -21,8 +21,11 @@ app.use(express.json());
 const uri = process.env.MONGO_URI;
 const dbName = process.env.DB_NAME;
 
-// Statik fayllarni xizmat ko'rsatish
-app.use(express.static("public"));
+// API routes must be defined BEFORE static middleware
+// (They will be defined later in the file, but Express will handle them correctly)
+// Statik fayllarni xizmat ko'rsatish (API route'lardan keyin)
+// API route'lar avval tekshiriladi, keyin static fayllar
+// Note: Static middleware moved to end of file to ensure API routes are checked first
 
 // MongoDB ulanish va "teams" kolleksiyasidan ma'lumot olish
 async function getTeams() {
@@ -2172,6 +2175,256 @@ app.post("/api/telegram", async (req, res) => {
     await client.close();
   }
 });
+
+// ================= UPDATE PLAYERS & DELETE PLAYERS API =================
+// GET - Team players
+app.get("/api/team/:teamId/players", async (req, res) => {
+  console.log(
+    `[API] GET /api/team/:teamId/players - teamId: ${req.params.teamId}`
+  );
+  const client = new MongoClient(uri);
+  try {
+    const teamId = parseInt(req.params.teamId);
+    console.log(`[API] Parsed teamId: ${teamId}`);
+
+    if (!teamId) {
+      return res.status(400).json({ message: "Team ID kerak" });
+    }
+
+    await client.connect();
+    const db = client.db(dbName);
+    const teamsCollection = db.collection("teams");
+
+    const teamsDoc = await teamsCollection.findOne({});
+    if (!teamsDoc || !teamsDoc.teams) {
+      return res.status(404).json({ message: "Teams ma'lumotlari topilmadi" });
+    }
+
+    const team = teamsDoc.teams.find((t) => t.id === teamId);
+    if (!team) {
+      return res.status(404).json({ message: "Jamoa topilmadi" });
+    }
+
+    const players = team.tp || [];
+
+    return res.status(200).json({
+      teamId: teamId,
+      teamName: team.name,
+      players: players,
+    });
+  } catch (error) {
+    console.error("Get team players xatolik:", error);
+    return res.status(500).json({
+      message: "Server xatolik",
+      error: error.message,
+    });
+  } finally {
+    await client.close();
+  }
+});
+
+// POST - Update/Delete players
+app.post("/api/updatePlayersAndDeletePlayer", async (req, res) => {
+  console.log(`[API] POST /api/updatePlayersAndDeletePlayer - body:`, req.body);
+  const client = new MongoClient(uri);
+  try {
+    const {
+      teamId,
+      action,
+      newPlayers = [],
+      deletePlayerIds = [],
+      starterUpdates = [],
+    } = req.body;
+
+    if (!teamId) {
+      return res.status(400).json({ message: "Team ID kerak" });
+    }
+
+    if (action !== "update" && action !== "delete") {
+      return res.status(400).json({ message: "Noto'g'ri action" });
+    }
+
+    await client.connect();
+    const db = client.db(dbName);
+    const teamsCollection = db.collection("teams");
+
+    const teamsDoc = await teamsCollection.findOne({});
+    if (!teamsDoc || !teamsDoc.teams) {
+      return res.status(404).json({ message: "Teams ma'lumotlari topilmadi" });
+    }
+
+    const teamIndex = teamsDoc.teams.findIndex((t) => t.id === teamId);
+    if (teamIndex === -1) {
+      return res.status(404).json({ message: "Jamoa topilmadi" });
+    }
+
+    const team = teamsDoc.teams[teamIndex];
+    if (!team.tp) {
+      team.tp = [];
+    }
+
+    // Delete players
+    if (deletePlayerIds && deletePlayerIds.length > 0) {
+      const beforeCount = team.tp.length;
+      console.log(`[DELETE] O'chirishdan oldin: ${beforeCount} ta o'yinchi`);
+      console.log(`[DELETE] O'chiriladigan PlayerIDlar:`, deletePlayerIds);
+
+      // Ensure all IDs are numbers for proper comparison
+      const deleteIds = deletePlayerIds.map((id) =>
+        typeof id === "string" ? parseInt(id) : id
+      );
+      console.log(`[DELETE] Converted IDs:`, deleteIds);
+
+      team.tp = team.tp.filter((p) => {
+        // Ensure PlayerID is number for comparison
+        const playerId =
+          typeof p.PlayerID === "string" ? parseInt(p.PlayerID) : p.PlayerID;
+        const shouldKeep = !deleteIds.includes(playerId);
+        if (!shouldKeep) {
+          console.log(
+            `[DELETE] O'yinchi o'chirildi: ${p.name} (ID: ${
+              p.PlayerID
+            }, type: ${typeof p.PlayerID})`
+          );
+        }
+        return shouldKeep;
+      });
+
+      const afterCount = team.tp.length;
+      const deletedCount = beforeCount - afterCount;
+      console.log(`[DELETE] O'chirishdan keyin: ${afterCount} ta o'yinchi`);
+      console.log(
+        `${deletedCount} ta o'yinchi o'chirildi: ${team.name} (${beforeCount} -> ${afterCount})`
+      );
+    }
+
+    // Add new players
+    if (newPlayers && newPlayers.length > 0) {
+      newPlayers.forEach((newPlayer) => {
+        // Generate new PlayerID (teamId * 10000 + next number)
+        const existingPlayerIds = team.tp
+          .map((p) => p.PlayerID)
+          .filter((id) => Math.floor(id / 10000) === teamId);
+        const maxId =
+          existingPlayerIds.length > 0
+            ? Math.max(...existingPlayerIds)
+            : teamId * 10000;
+        const nextPlayerId = maxId + 1;
+
+        const player = {
+          PlayerID: nextPlayerId,
+          name: newPlayer.name,
+          shirtNumber: newPlayer.shirtNumber,
+          position: newPlayer.position,
+          goals: newPlayer.goals || 0,
+          assists: newPlayer.assists || 0,
+          injury: newPlayer.injury !== undefined ? newPlayer.injury : false,
+          winrate: newPlayer.winrate || 50,
+          nextMatch:
+            newPlayer.nextMatch !== undefined ? newPlayer.nextMatch : true,
+          starter: newPlayer.starter !== undefined ? newPlayer.starter : false,
+        };
+
+        team.tp.push(player);
+        console.log(
+          `Yangi o'yinchi qo'shildi: ${player.name} (ID: ${player.PlayerID}) - ${team.name}`
+        );
+      });
+    }
+
+    // Update starter status for players
+    if (starterUpdates && starterUpdates.length > 0) {
+      console.log(
+        `[STARTER UPDATE] ${starterUpdates.length} ta o'yinchi starter holati yangilanadi`
+      );
+      starterUpdates.forEach((update) => {
+        const player = team.tp.find((p) => p.PlayerID === update.playerID);
+        if (player) {
+          const oldStarter = player.starter;
+          player.starter = update.starter === true;
+          console.log(
+            `[STARTER UPDATE] ${player.name} (ID: ${update.playerID}): ${oldStarter} -> ${player.starter}`
+          );
+        } else {
+          console.warn(
+            `[STARTER UPDATE] O'yinchi topilmadi: ID ${update.playerID}`
+          );
+        }
+      });
+
+      // Verify we have exactly 11 starters
+      const starterCount = team.tp.filter((p) => p.starter === true).length;
+      console.log(
+        `[STARTER UPDATE] Yakuniy starterlar soni: ${starterCount}/11`
+      );
+      if (starterCount !== 11) {
+        console.warn(
+          `[STARTER UPDATE] ⚠️ Starterlar soni 11 ta emas: ${starterCount} ta`
+        );
+      }
+    }
+
+    // Update MongoDB
+    teamsDoc.teams[teamIndex] = team;
+    await teamsCollection.updateOne({}, { $set: { teams: teamsDoc.teams } });
+
+    // Update local teams.json
+    try {
+      const teamsJsonPath = path.join(__dirname, "public", "teams.json");
+      const teamsJsonData = {
+        teams: teamsDoc.teams,
+      };
+      await fs.writeFile(
+        teamsJsonPath,
+        JSON.stringify(teamsJsonData, null, 2),
+        "utf-8"
+      );
+      console.log(
+        "✅ Local teams.json fayli yangilandi (players update/delete)"
+      );
+    } catch (fileError) {
+      console.error(
+        "⚠️ Local teams.json faylini yangilashda xatolik:",
+        fileError
+      );
+    }
+
+    let message = "";
+    if (
+      deletePlayerIds &&
+      deletePlayerIds.length > 0 &&
+      newPlayers &&
+      newPlayers.length > 0
+    ) {
+      message = `${deletePlayerIds.length} ta o'yinchi o'chirildi va ${newPlayers.length} ta yangi o'yinchi qo'shildi!`;
+    } else if (deletePlayerIds && deletePlayerIds.length > 0) {
+      message = `${deletePlayerIds.length} ta o'yinchi muvaffaqiyatli o'chirildi!`;
+    } else if (newPlayers && newPlayers.length > 0) {
+      message = `${newPlayers.length} ta yangi o'yinchi muvaffaqiyatli qo'shildi!`;
+    } else {
+      message = "O'yinchilar yangilandi!";
+    }
+
+    return res.status(200).json({
+      message: message,
+      teamId: teamId,
+      teamName: team.name,
+      deletedCount: deletePlayerIds ? deletePlayerIds.length : 0,
+      addedCount: newPlayers ? newPlayers.length : 0,
+    });
+  } catch (error) {
+    console.error("Update/Delete players xatolik:", error);
+    return res.status(500).json({
+      message: "Server xatolik",
+      error: error.message,
+    });
+  } finally {
+    await client.close();
+  }
+});
+
+// Statik fayllarni xizmat ko'rsatish (barcha API route'lardan keyin)
+app.use(express.static("public"));
 
 // Serverni ishga tushurish
 app.listen(port, () => {

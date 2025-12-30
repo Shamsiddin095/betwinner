@@ -121,60 +121,7 @@ const teamCities = {
   Angers: "Angers",
 };
 
-// Ob-havo ma'lumotlarini olish funksiyasi
-async function getWeatherData(cityName) {
-  try {
-    // OpenWeatherMap API (bepul versiya - API key kerak)
-    // Eslatma: API key server.js da environment variable sifatida saqlanishi kerak
-    // Yoki boshqa bepul weather API ishlatish mumkin
-
-    // Geocoding API orqali shahar koordinatalarini olish
-    const geoResponse = await fetch(
-      `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(
-        cityName
-      )}&limit=1&appid=YOUR_API_KEY`
-    );
-
-    if (!geoResponse.ok) {
-      console.warn(`⚠️ ${cityName} uchun geocoding xatolik`);
-      return null;
-    }
-
-    const geoData = await geoResponse.json();
-    if (!geoData || geoData.length === 0) {
-      console.warn(`⚠️ ${cityName} uchun koordinatalar topilmadi`);
-      return null;
-    }
-
-    const { lat, lon } = geoData[0];
-
-    // Ob-havo ma'lumotlarini olish
-    const weatherResponse = await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=YOUR_API_KEY`
-    );
-
-    if (!weatherResponse.ok) {
-      console.warn(`⚠️ ${cityName} uchun ob-havo ma'lumotlari olinmadi`);
-      return null;
-    }
-
-    const weatherData = await weatherResponse.json();
-    return {
-      temp: Math.round(weatherData.main.temp),
-      description: weatherData.weather[0].description,
-      icon: weatherData.weather[0].icon,
-      city: cityName,
-    };
-  } catch (error) {
-    console.error(
-      `❌ ${cityName} uchun ob-havo ma'lumotlarini olishda xatolik:`,
-      error
-    );
-    return null;
-  }
-}
-
-// Alternativ: Bepul weather API (API key talab qilmaydi)
+// Bepul weather API (API key talab qilmaydi)
 async function getWeatherDataFree(cityName) {
   try {
     console.log(`🌤️ API so'rov: wttr.in/${encodeURIComponent(cityName)}`);
@@ -1030,7 +977,7 @@ function showSuccessMessage(message) {
 }
 
 // ================= ERROR MESSAGE =================
-function showErrorMessage(message) {
+function showErrorMessage(message, inModal = false) {
   // Eski error xabarlarni olib tashlash
   const existingMessage = document.getElementById("errorMessage");
   if (existingMessage) {
@@ -1042,6 +989,32 @@ function showErrorMessage(message) {
   errorDiv.id = "errorMessage";
   errorDiv.className = "error-message";
   errorDiv.textContent = message;
+
+  // Agar modal ichida bo'lsa, modal ichiga qo'shish
+  if (inModal) {
+    const updatePlayersModal = document.getElementById("updatePlayersModal");
+    if (updatePlayersModal) {
+      const modalContent = updatePlayersModal.querySelector(".modal-content");
+      if (modalContent) {
+        // Modal content boshiga qo'shish
+        modalContent.insertBefore(errorDiv, modalContent.firstChild);
+
+        // 5 soniyadan so'ng xabarni yashirish
+        setTimeout(() => {
+          if (errorDiv.parentNode) {
+            errorDiv.style.opacity = "0";
+            errorDiv.style.transition = "opacity 0.3s ease";
+            setTimeout(() => {
+              if (errorDiv.parentNode) {
+                errorDiv.remove();
+              }
+            }, 300);
+          }
+        }, 5000);
+        return;
+      }
+    }
+  }
 
   // Container ni topish va xabarni qo'shish
   const container = document.querySelector(".container");
@@ -2727,7 +2700,7 @@ function renderMiniStats(match, statsContainer) {
           ${
             lastMatch.matchDate
               ? `<div class="match-date-label">${lastMatch.matchDate}${
-                  lastMatch.referee ? ` - ${lastMatch.referee}` : ""
+                  lastMatch.referee ? ` - 🏁 ${lastMatch.referee}` : ""
                 }</div>`
               : ""
           }
@@ -2975,7 +2948,7 @@ function renderMiniStats(match, statsContainer) {
           ${
             lastMatch.matchDate
               ? `<div class="match-date-label">${lastMatch.matchDate}${
-                  lastMatch.referee ? ` - ${lastMatch.referee}` : ""
+                  lastMatch.referee ? ` - 🏁 ${lastMatch.referee}` : ""
                 }</div>`
               : ""
           }
@@ -3240,19 +3213,40 @@ function renderMiniStats(match, statsContainer) {
   initStatsAccordion(statsContainer);
 
   // Eng ehtimoliy golni match itemdagi selectlarga qo'yish
+  // FAQAT agar foydalanuvchi hali gol kiritmagan bo'lsa (0-0)
   const matchItem = statsContainer.closest(".match-item");
   if (matchItem) {
     const homeGoalsSelect = matchItem.querySelector(".homeGoalsSelect");
     const awayGoalsSelect = matchItem.querySelector(".awayGoalsSelect");
 
-    if (homeGoalsSelect && homeMostLikely) {
+    // Joriy qiymatlarni olish
+    const currentHomeGoals = homeGoalsSelect
+      ? parseInt(homeGoalsSelect.value) || 0
+      : 0;
+    const currentAwayGoals = awayGoalsSelect
+      ? parseInt(awayGoalsSelect.value) || 0
+      : 0;
+
+    // Faqat agar hozirgi qiymat 0-0 bo'lsa yoki match objectda saqlangan qiymat yo'q bo'lsa yangilash
+    // Agar foydalanuvchi allaqachon gol kiritgan bo'lsa, uni saqlab qolish
+    if (
+      homeGoalsSelect &&
+      homeMostLikely &&
+      currentHomeGoals === 0 &&
+      currentAwayGoals === 0
+    ) {
       homeGoalsSelect.value = homeMostLikely.goals;
       // Change event ni trigger qilish
       const changeEvent = new Event("change", { bubbles: true });
       homeGoalsSelect.dispatchEvent(changeEvent);
     }
 
-    if (awayGoalsSelect && awayMostLikely) {
+    if (
+      awayGoalsSelect &&
+      awayMostLikely &&
+      currentHomeGoals === 0 &&
+      currentAwayGoals === 0
+    ) {
       awayGoalsSelect.value = awayMostLikely.goals;
       // Change event ni trigger qilish
       const changeEvent = new Event("change", { bubbles: true });
@@ -12581,4 +12575,976 @@ function setupPlayerCardHover(playerCard, prefix) {
   if (redCheckbox) updateStatBadges(prefix, "red", redCheckbox.checked ? 1 : 0);
   if (injuryCheckbox)
     updateStatBadges(prefix, "injury", injuryCheckbox.checked ? 1 : 0);
+}
+
+// ================= UPDATE PLAYERS & DELETE PLAYERS FUNCTIONALITY =================
+let selectedTeamForPlayers = null;
+let selectedPlayersForDelete = [];
+let newPlayersToAdd = [];
+let playerStarterChanges = {}; // { playerID: { original: true/false, new: true/false } }
+let originalPlayersData = []; // Original player data for comparison
+
+// Load teams into select dropdown with logos and league grouping
+async function loadTeamsForPlayerUpdate() {
+  try {
+    console.log("🔄 Jamoalarni yuklash boshlandi...");
+
+    const select = document.getElementById("teamSelectForPlayers");
+    if (!select) {
+      console.error("❌ teamSelectForPlayers topilmadi!");
+      showErrorMessage("❌ Select element topilmadi!");
+      return;
+    }
+    console.log("✅ Select element topildi:", select);
+
+    const response = await fetch("/api/teams");
+    if (!response.ok) {
+      console.error(
+        "❌ API javob xatosi:",
+        response.status,
+        response.statusText
+      );
+      showErrorMessage(
+        `❌ API xatolik: ${response.status} ${response.statusText}`
+      );
+      throw new Error("Teams yuklanmadi");
+    }
+    const teamsData = await response.json();
+    console.log("✅ API dan kelgan ma'lumot:", teamsData);
+
+    // Agar teamsData array bo'lmasa, array ichidagi teams ni olish
+    const teams = Array.isArray(teamsData)
+      ? teamsData
+      : teamsData.teams || teamsData.data || [];
+    console.log("📋 Jamoalar soni:", teams.length);
+
+    if (teams.length === 0) {
+      console.warn("⚠️ Jamoalar massivi bo'sh!");
+      showErrorMessage("⚠️ Jamoalar topilmadi!");
+      return;
+    }
+
+    select.innerHTML = '<option value="">Jamoani tanlang...</option>';
+
+    // Liga bo'yicha guruhlash
+    const getLeagueFromTeam = (team) => {
+      if (team.league) return team.league;
+      if (team.logo) {
+        const match = team.logo.match(/\.\/([^\/]+)\//);
+        if (match) return match[1];
+      }
+      return "unknown";
+    };
+
+    const teamsByLeague = {};
+    teams.forEach((team) => {
+      const league = getLeagueFromTeam(team);
+      if (!teamsByLeague[league]) {
+        teamsByLeague[league] = [];
+      }
+      teamsByLeague[league].push(team);
+    });
+    console.log("📊 Liga bo'yicha jamoalar:", Object.keys(teamsByLeague));
+
+    // Liga nomlarini formatlash
+    const formatLeagueName = (league) => {
+      const leagueNames = {
+        "premier-liga": "Premier Liga",
+        "la-liga": "La Liga",
+        "serie-a": "Serie A",
+        bundesliga: "Bundesliga",
+        "ligue-1": "Ligue 1",
+        "primer-liga": "Premier Liga",
+      };
+      return (
+        leagueNames[league] ||
+        league
+          .split("-")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ")
+      );
+    };
+
+    // Har bir liga uchun
+    Object.keys(teamsByLeague).forEach((league) => {
+      const leagueTeams = teamsByLeague[league];
+      const leagueName = formatLeagueName(league);
+
+      // Liga nomi (option sifatida - optgroup yoki disabled option)
+      const leagueOption = document.createElement("option");
+      leagueOption.value = "";
+      leagueOption.disabled = true;
+      leagueOption.style.fontWeight = "bold";
+      leagueOption.style.backgroundColor = "#f0f0f0";
+      leagueOption.textContent = `━━━ ${leagueName.toUpperCase()} ━━━`;
+      select.appendChild(leagueOption);
+
+      // Liga jamoalari
+      leagueTeams.forEach((team) => {
+        const option = document.createElement("option");
+        option.value = team.id;
+        option.dataset.logo = team.logo || "";
+        option.dataset.league = league;
+        // Option text: faqat jamoa nomi (liga nomi olib tashlandi)
+        option.textContent = team.name;
+        select.appendChild(option);
+      });
+    });
+
+    console.log(
+      "✅ Jamoalar select ga yuklandi. Jami optionlar:",
+      select.options.length
+    );
+
+    // Select'ning to'g'ri yuklanganini tekshirish
+    if (select.options.length <= 1) {
+      console.warn(
+        "⚠️ Select'ga jamoalar yuklanmadi! Optionlar soni:",
+        select.options.length
+      );
+      showErrorMessage("⚠️ Select'ga jamoalar yuklanmadi!");
+    } else {
+      console.log("✅ Select muvaffaqiyatli yuklandi!");
+    }
+  } catch (error) {
+    console.error("❌ Teams yuklashda xatolik:", error);
+    console.error("❌ Xatolik tafsilotlari:", error.message, error.stack);
+    showErrorMessage(
+      "❌ Jamoalarni yuklashda xatolik yuz berdi: " + error.message
+    );
+  }
+}
+
+// Load players for selected team
+async function loadPlayersForTeam(teamId) {
+  try {
+    const response = await fetch(`/api/team/${teamId}/players`);
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("API xatolik:", response.status, errorText);
+      throw new Error(`Players yuklanmadi: ${response.status} ${errorText}`);
+    }
+    const data = await response.json();
+
+    const playersList = document.getElementById("playersCheckboxList");
+    playersList.innerHTML = "";
+
+    if (!data.players || data.players.length === 0) {
+      playersList.innerHTML =
+        "<p style='color: #666; padding: 20px;'>Bu jamoada o'yinchilar topilmadi.</p>";
+      return;
+    }
+
+    // Save original players data
+    originalPlayersData = data.players.map((p) => ({ ...p }));
+    playerStarterChanges = {};
+
+    // Count initial starters
+    const initialStarters = data.players.filter(
+      (p) => p.starter === true
+    ).length;
+    console.log(`[STARTER] Initial starters count: ${initialStarters}`);
+
+    // Pozitsiyaga ko'ra guruhlash funksiyasi
+    const getPlayerPositionGroup = (position) => {
+      if (!position) return "other";
+      const pos = position.toLowerCase();
+      if (
+        pos.includes("goalkeeper") ||
+        pos.includes("keeper") ||
+        pos.includes("gk")
+      ) {
+        return "goalkeeper";
+      }
+      if (pos.includes("defender") || pos.includes("def")) {
+        return "defender";
+      }
+      if (pos.includes("midfielder") || pos.includes("mid")) {
+        return "midfielder";
+      }
+      if (
+        pos.includes("forward") ||
+        pos.includes("striker") ||
+        pos.includes("attacker")
+      ) {
+        return "forward";
+      }
+      return "other";
+    };
+
+    // Pozitsiyaga mos emoji funksiyasi
+    const getPositionEmoji = (position) => {
+      if (!position) return "";
+      const pos = position.toLowerCase();
+      if (
+        pos.includes("forward") ||
+        pos.includes("striker") ||
+        pos.includes("attacker")
+      )
+        return "⚽";
+      if (pos.includes("midfielder") || pos.includes("mid")) return "🎯";
+      if (pos.includes("defender") || pos.includes("def")) return "🛡️";
+      if (
+        pos.includes("goalkeeper") ||
+        pos.includes("keeper") ||
+        pos.includes("gk")
+      )
+        return "🥅";
+      return "";
+    };
+
+    // Playerlarni pozitsiyaga ko'ra guruhlash
+    const playersByPosition = {
+      goalkeeper: [],
+      defender: [],
+      midfielder: [],
+      forward: [],
+      other: [],
+    };
+
+    data.players.forEach((player) => {
+      const group = getPlayerPositionGroup(player.position);
+      playersByPosition[group].push(player);
+    });
+
+    // Guruh nomlari va emojilari
+    const positionGroups = [
+      { key: "goalkeeper", name: "Goalkeepers", emoji: "🥅" },
+      { key: "defender", name: "Defenders", emoji: "🛡️" },
+      { key: "midfielder", name: "Midfielders", emoji: "🎯" },
+      { key: "forward", name: "Forwards", emoji: "⚽" },
+      { key: "other", name: "Other", emoji: "👤" },
+    ];
+
+    // Har bir guruh uchun sarlavha va playerlarni render qilish
+    positionGroups.forEach((group, groupIndex) => {
+      const groupPlayers = playersByPosition[group.key];
+      if (groupPlayers.length === 0) return; // Bo'sh guruhlarni ko'rsatma
+
+      // Guruh container (har bir guruh uchun alohida)
+      const groupContainer = document.createElement("div");
+      groupContainer.className = "player-group-container";
+      groupContainer.style.cssText = `
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #e0e0e0;
+      `;
+
+      // Oxirgi guruh uchun border olib tashlash
+      if (
+        groupIndex === positionGroups.length - 1 ||
+        positionGroups
+          .slice(groupIndex + 1)
+          .every((g) => playersByPosition[g.key].length === 0)
+      ) {
+        groupContainer.style.borderBottom = "none";
+        groupContainer.style.paddingBottom = "0";
+      }
+
+      // Guruh sarlavhasi
+      const groupHeader = document.createElement("h2");
+      groupHeader.style.cssText = `
+        font-size: 22px;
+        font-weight: 700;
+        color: #333;
+        margin: 0 0 20px 0;
+        padding: 15px 20px;
+        background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+        border-radius: 10px;
+        border-left: 5px solid #4caf50;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      `;
+      groupHeader.innerHTML = `
+        <span style="font-size: 28px;">${group.emoji}</span>
+        <span>${group.name}</span>
+        <span style="font-size: 14px; font-weight: 400; color: #666; margin-left: auto; background: #fff; padding: 4px 12px; border-radius: 20px;">
+          ${groupPlayers.length} player${groupPlayers.length !== 1 ? "s" : ""}
+        </span>
+      `;
+      groupContainer.appendChild(groupHeader);
+
+      // Guruh playerlari uchun container
+      const groupPlayersContainer = document.createElement("div");
+      groupPlayersContainer.style.cssText = `
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 10px;
+      `;
+
+      // Guruh playerlarini render qilish
+      groupPlayers.forEach((player) => {
+        const playerDiv = document.createElement("div");
+        playerDiv.className = "player-checkbox-item";
+        playerDiv.dataset.playerId = player.PlayerID;
+        const isStarter = player.starter === true;
+
+        const positionEmoji = getPositionEmoji(player.position);
+
+        playerDiv.style.cssText = `padding: 12px; border: 2px solid ${
+          isStarter ? "#4caf50" : "#ddd"
+        }; border-radius: 8px; background: ${
+          isStarter ? "#f1f8f4" : "#f9f9f9"
+        }; cursor: pointer; transition: all 0.2s; position: relative;`;
+        playerDiv.innerHTML = `
+        ${
+          positionEmoji
+            ? `<span style="position: absolute; top: 4px; right: 4px; font-size: 16px; opacity: 0.7;">${positionEmoji}</span>`
+            : ""
+        }
+        <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
+          <input type="checkbox" class="player-checkbox" value="${
+            player.PlayerID
+          }" style="width: 18px; height: 18px; cursor: pointer;">
+          <div style="flex: 1;">
+            <div style="font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
+              <span>${player.name || "N/A"}</span>
+              ${
+                isStarter
+                  ? '<span style="background: #4caf50; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px;">STARTER</span>'
+                  : ""
+              }
+            </div>
+            <div style="font-size: 12px; color: #666;">
+              ID: ${player.PlayerID} | Pos: ${player.position || "N/A"} | 
+              Goals: ${player.goals || 0} | Assists: ${player.assists || 0} | 
+              Shirt: ${player.shirtNumber || "N/A"}
+            </div>
+            <div style="font-size: 11px; color: #888; margin-top: 4px;">
+              Injury: ${player.injury ? "Yes" : "No"} | Winrate: ${
+          player.winrate || 50
+        }% | 
+              NextMatch: ${player.nextMatch ? "Yes" : "No"}
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; margin-left: 10px;">
+            <label style="font-size: 11px; color: #666; font-weight: 600;">Starter</label>
+            <label class="starter-switch" style="position: relative; display: inline-block; width: 50px; height: 26px; cursor: pointer;">
+              <input type="checkbox" class="starter-toggle" data-player-id="${
+                player.PlayerID
+              }" ${
+          isStarter ? "checked" : ""
+        } style="opacity: 0; width: 0; height: 0;">
+              <span class="starter-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: ${
+                isStarter ? "#4caf50" : "#ccc"
+              }; transition: .4s; border-radius: 26px;">
+                <span class="starter-slider-thumb" style="position: absolute; content: ''; height: 20px; width: 20px; left: ${
+                  isStarter ? "24px" : "3px"
+                }; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+      `;
+
+        playerDiv.addEventListener("click", (e) => {
+          // Don't toggle checkbox if clicking on switch
+          if (e.target.closest(".starter-switch")) return;
+          if (e.target.type !== "checkbox" && e.target.type !== "button") {
+            const checkbox = playerDiv.querySelector(".player-checkbox");
+            checkbox.checked = !checkbox.checked;
+            updateSelectedPlayers();
+          }
+        });
+
+        const checkbox = playerDiv.querySelector(".player-checkbox");
+        checkbox.addEventListener("change", updateSelectedPlayers);
+
+        // Starter switch event
+        const starterToggle = playerDiv.querySelector(".starter-toggle");
+        starterToggle.addEventListener("change", (e) => {
+          handleStarterToggle(player.PlayerID, e.target.checked);
+        });
+
+        groupPlayersContainer.appendChild(playerDiv);
+      });
+
+      // Guruh container'ni asosiy list'ga qo'shish
+      groupContainer.appendChild(groupPlayersContainer);
+      playersList.appendChild(groupContainer);
+    }); // positionGroups.forEach yopilishi
+
+    document.getElementById("playersListContainer").style.display = "block";
+
+    // Update starter count display
+    updateStarterCount();
+  } catch (error) {
+    console.error("Players yuklashda xatolik:", error);
+    showErrorMessage("❌ O'yinchilarni yuklashda xatolik yuz berdi");
+  }
+}
+
+// Update selected players display
+function updateSelectedPlayers() {
+  const checkboxes = document.querySelectorAll(".player-checkbox:checked");
+  selectedPlayersForDelete = Array.from(checkboxes)
+    .map((cb) => {
+      const id = parseInt(cb.value);
+      if (isNaN(id)) {
+        console.warn(`[WARNING] Noto'g'ri PlayerID: ${cb.value}`);
+        return null;
+      }
+      return id;
+    })
+    .filter((id) => id !== null);
+
+  const selectedContainer = document.getElementById("selectedPlayersContainer");
+  const selectedList = document.getElementById("selectedPlayersList");
+  const deleteBtn = document.getElementById("deleteSelectedPlayersBtn");
+
+  if (selectedPlayersForDelete.length === 0) {
+    selectedContainer.style.display = "none";
+    deleteBtn.style.display = "none";
+    return;
+  }
+
+  selectedContainer.style.display = "block";
+  deleteBtn.style.display = "block";
+  selectedList.innerHTML = "";
+
+  selectedPlayersForDelete.forEach((playerId) => {
+    const checkbox = document.querySelector(
+      `.player-checkbox[value="${playerId}"]`
+    );
+    if (checkbox) {
+      const playerDiv = checkbox.closest(".player-checkbox-item");
+      const playerName = playerDiv.querySelector(
+        "div[style*='font-weight: 600']"
+      ).textContent;
+
+      const selectedDiv = document.createElement("div");
+      selectedDiv.style.cssText =
+        "padding: 8px 12px; background: #fff3cd; border: 2px solid #ffc107; border-radius: 6px; display: flex; align-items: center; gap: 8px;";
+      selectedDiv.innerHTML = `
+        <input type="checkbox" checked class="selected-player-checkbox" value="${playerId}" style="width: 16px; height: 16px;">
+        <span style="font-weight: 500;">${playerName}</span>
+        <span style="font-size: 12px; color: #666;">ID: ${playerId}</span>
+      `;
+
+      const selectedCheckbox = selectedDiv.querySelector(
+        ".selected-player-checkbox"
+      );
+      selectedCheckbox.addEventListener("change", (e) => {
+        const mainCheckbox = document.querySelector(
+          `.player-checkbox[value="${playerId}"]`
+        );
+        if (mainCheckbox) mainCheckbox.checked = e.target.checked;
+        updateSelectedPlayers();
+      });
+
+      selectedList.appendChild(selectedDiv);
+    }
+  });
+}
+
+// Add new player form
+function addNewPlayerForm() {
+  const newPlayersList = document.getElementById("newPlayersList");
+  const playerFormId = `newPlayer_${Date.now()}`;
+
+  const playerForm = document.createElement("div");
+  playerForm.id = playerFormId;
+  playerForm.className = "new-player-form";
+  playerForm.style.cssText =
+    "padding: 15px; border: 2px solid #2196F3; border-radius: 8px; background: #e3f2fd; margin-bottom: 15px;";
+  playerForm.innerHTML = `
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+      <div>
+        <label style="display: block; margin-bottom: 4px; font-weight: 600; font-size: 12px;">Ism *</label>
+        <input type="text" class="new-player-name" placeholder="O'yinchi ismi" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+      </div>
+      <div>
+        <label style="display: block; margin-bottom: 4px; font-weight: 600; font-size: 12px;">Pozitsiya *</label>
+        <select class="new-player-position" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          <option value="">Tanlang...</option>
+          <option value="goalkeeper">Goalkeeper</option>
+          <option value="defender">Defender</option>
+          <option value="midfielder">Midfielder</option>
+          <option value="forward">Forward</option>
+        </select>
+      </div>
+      <div>
+        <label style="display: block; margin-bottom: 4px; font-weight: 600; font-size: 12px;">Shirt Number *</label>
+        <input type="number" class="new-player-shirt" placeholder="Raqam" required min="1" max="99" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+      </div>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 8px;">
+      <button type="button" class="remove-new-player-btn" style="padding: 6px 12px; background: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">
+        ❌ O'chirish
+      </button>
+    </div>
+  `;
+
+  const removeBtn = playerForm.querySelector(".remove-new-player-btn");
+  removeBtn.addEventListener("click", () => {
+    playerForm.remove();
+  });
+
+  newPlayersList.appendChild(playerForm);
+}
+
+// Handle starter toggle (no automatic changes, just save the change)
+function handleStarterToggle(playerID, newStarterValue) {
+  const player = originalPlayersData.find((p) => p.PlayerID === playerID);
+  if (!player) return;
+
+  const originalStarter = player.starter === true;
+
+  // Save the change (no validation here, validation happens on update)
+  playerStarterChanges[playerID] = {
+    original: originalStarter,
+    new: newStarterValue,
+  };
+
+  // Update UI
+  updateStarterSwitchUI(playerID, newStarterValue);
+
+  // Update starter count display
+  updateStarterCount();
+}
+
+// Update starter switch UI
+function updateStarterSwitchUI(playerID, isStarter) {
+  const playerDiv = document.querySelector(`[data-player-id="${playerID}"]`);
+  if (!playerDiv) return;
+
+  const slider = playerDiv.querySelector(".starter-slider");
+  const thumb = playerDiv.querySelector(".starter-slider-thumb");
+
+  if (slider && thumb) {
+    slider.style.backgroundColor = isStarter ? "#4caf50" : "#ccc";
+    thumb.style.left = isStarter ? "24px" : "3px";
+  }
+
+  // Update border color
+  playerDiv.style.borderColor = isStarter ? "#4caf50" : "#ddd";
+  playerDiv.style.background = isStarter ? "#f1f8f4" : "#f9f9f9";
+
+  // Update starter badge
+  const nameDiv = playerDiv.querySelector('div[style*="font-weight: 600"]');
+  if (nameDiv) {
+    if (isStarter) {
+      if (!nameDiv.querySelector('span[style*="STARTER"]')) {
+        const badge = document.createElement("span");
+        badge.style.cssText =
+          "background: #4caf50; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px;";
+        badge.textContent = "STARTER";
+        nameDiv.appendChild(badge);
+      }
+    } else {
+      const badge = nameDiv.querySelector('span[style*="STARTER"]');
+      if (badge) badge.remove();
+    }
+  }
+}
+
+// Update starter count display
+function updateStarterCount() {
+  let currentStarters = 0;
+  originalPlayersData.forEach((p) => {
+    const change = playerStarterChanges[p.PlayerID];
+    const currentValue = change ? change.new : p.starter === true;
+    if (currentValue) currentStarters++;
+  });
+
+  // Update count in UI if element exists
+  let countElement = document.getElementById("starterCountDisplay");
+  if (!countElement) {
+    const playersContainer = document.getElementById("playersListContainer");
+    if (playersContainer) {
+      countElement = document.createElement("div");
+      countElement.id = "starterCountDisplay";
+      countElement.style.cssText =
+        "margin-bottom: 15px; padding: 10px; background: #e3f2fd; border-radius: 8px; font-weight: 600; color: #1976d2;";
+      playersContainer.insertBefore(
+        countElement,
+        playersContainer.querySelector("h3").nextSibling
+      );
+    }
+  }
+
+  if (countElement) {
+    const status =
+      currentStarters === 11 ? "✅" : currentStarters < 11 ? "⚠️" : "❌";
+    countElement.textContent = `${status} Starterlar: ${currentStarters}/11`;
+    countElement.style.color =
+      currentStarters === 11
+        ? "#4caf50"
+        : currentStarters < 11
+        ? "#ff9800"
+        : "#f44336";
+  }
+}
+
+// Collect new players data
+function collectNewPlayers() {
+  const forms = document.querySelectorAll(".new-player-form");
+  newPlayersToAdd = [];
+
+  forms.forEach((form) => {
+    const name = form.querySelector(".new-player-name")?.value.trim();
+    const position = form.querySelector(".new-player-position")?.value;
+    const shirtNumber = parseInt(
+      form.querySelector(".new-player-shirt")?.value
+    );
+
+    if (name && position && shirtNumber) {
+      newPlayersToAdd.push({
+        name,
+        position,
+        shirtNumber,
+        goals: 0,
+        assists: 0,
+        injury: false,
+        winrate: 50,
+        nextMatch: true,
+        starter: false,
+      });
+    }
+  });
+
+  return newPlayersToAdd;
+}
+
+// Delete selected players
+async function deleteSelectedPlayers() {
+  if (!selectedTeamForPlayers) {
+    showErrorMessage("⚠️ Iltimos, avval jamoani tanlang", true);
+    return;
+  }
+
+  if (selectedPlayersForDelete.length === 0) {
+    showErrorMessage("⚠️ O'chirish uchun o'yinchilarni tanlang", true);
+    return;
+  }
+
+  // Tasdiqlash modalini ko'rsatish
+  const confirmModal = document.getElementById("deletePlayerConfirmModal");
+  const confirmMessage = document.getElementById("deleteConfirmMessage");
+  const confirmBtn = document.getElementById("confirmDeleteBtn");
+  const cancelBtn = document.getElementById("cancelDeleteBtn");
+
+  if (!confirmModal || !confirmMessage || !confirmBtn || !cancelBtn) {
+    console.error("Delete confirmation modal elementlari topilmadi!");
+    // Fallback to confirm
+    if (
+      !confirm(
+        `${selectedPlayersForDelete.length} ta o'yinchi o'chiriladi. Davom etasizmi?`
+      )
+    ) {
+      return;
+    }
+  } else {
+    // Modal xabarini to'ldirish
+    const playerCount = selectedPlayersForDelete.length;
+    confirmMessage.innerHTML = `
+      <strong>${playerCount} ta o'yinchi</strong> o'chiriladi.<br>
+      Bu amalni bekor qilib bo'lmaydi. Davom etasizmi?
+    `;
+
+    // Modalni ochish
+    confirmModal.style.display = "block";
+
+    // Promise orqali javobni kutish
+    const userConfirmed = await new Promise((resolve) => {
+      let resolved = false;
+
+      const handleConfirm = () => {
+        if (resolved) return;
+        resolved = true;
+        confirmModal.style.display = "none";
+        confirmBtn.removeEventListener("click", handleConfirm);
+        cancelBtn.removeEventListener("click", handleCancel);
+        confirmModal.removeEventListener("click", handleModalClick);
+        resolve(true);
+      };
+
+      const handleCancel = () => {
+        if (resolved) return;
+        resolved = true;
+        confirmModal.style.display = "none";
+        confirmBtn.removeEventListener("click", handleConfirm);
+        cancelBtn.removeEventListener("click", handleCancel);
+        confirmModal.removeEventListener("click", handleModalClick);
+        resolve(false);
+      };
+
+      const handleModalClick = (e) => {
+        if (e.target === confirmModal && !resolved) {
+          resolved = true;
+          confirmModal.style.display = "none";
+          confirmBtn.removeEventListener("click", handleConfirm);
+          cancelBtn.removeEventListener("click", handleCancel);
+          confirmModal.removeEventListener("click", handleModalClick);
+          resolve(false);
+        }
+      };
+
+      // Event listener'larni qo'shish
+      confirmBtn.addEventListener("click", handleConfirm);
+      cancelBtn.addEventListener("click", handleCancel);
+      confirmModal.addEventListener("click", handleModalClick);
+    });
+
+    if (!userConfirmed) {
+      return;
+    }
+  }
+
+  try {
+    const response = await fetch("/api/updatePlayersAndDeletePlayer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        teamId: selectedTeamForPlayers,
+        action: "delete",
+        deletePlayerIds: selectedPlayersForDelete, // Fixed: playerIds -> deletePlayerIds
+      }),
+    });
+
+    if (!response.ok) throw new Error("O'chirishda xatolik");
+
+    const data = await response.json();
+    showErrorMessage(
+      `✅ ${data.message || "O'yinchilar muvaffaqiyatli o'chirildi!"}`
+    );
+
+    // Reload players
+    await loadPlayersForTeam(selectedTeamForPlayers);
+    selectedPlayersForDelete = [];
+    updateSelectedPlayers();
+  } catch (error) {
+    console.error("Delete xatolik:", error);
+    showErrorMessage("❌ O'yinchilarni o'chirishda xatolik yuz berdi", true);
+  }
+}
+
+// Update/Add players
+async function updatePlayers() {
+  if (!selectedTeamForPlayers) {
+    alert("Iltimos, avval jamoani tanlang");
+    return;
+  }
+
+  // Check starter count - must be exactly 11
+  let currentStarters = 0;
+  originalPlayersData.forEach((p) => {
+    const change = playerStarterChanges[p.PlayerID];
+    const currentValue = change ? change.new : p.starter === true;
+    if (currentValue) currentStarters++;
+  });
+
+  if (currentStarters !== 11) {
+    let errorMessage = "";
+    if (currentStarters < 11) {
+      errorMessage = `❌ XATOLIK: Starterlar soni ${currentStarters} ta. 11 ta bo'lishi kerak! Iltimos, ${
+        11 - currentStarters
+      } ta o'yinchi starterini true qiling.`;
+    } else {
+      errorMessage = `❌ XATOLIK: Starterlar soni ${currentStarters} ta. 11 ta bo'lishi kerak! Iltimos, ${
+        currentStarters - 11
+      } ta o'yinchi starterini false qiling.`;
+    }
+    showErrorMessage(errorMessage, true); // true = modal ichida ko'rsatish
+    return; // Don't proceed with update
+  }
+
+  const newPlayers = collectNewPlayers();
+
+  // Collect starter changes (only players whose starter status changed)
+  const starterUpdates = [];
+  Object.keys(playerStarterChanges).forEach((playerID) => {
+    const change = playerStarterChanges[playerID];
+    if (change.original !== change.new) {
+      starterUpdates.push({
+        playerID: parseInt(playerID),
+        starter: change.new,
+      });
+    }
+  });
+
+  if (
+    newPlayers.length === 0 &&
+    selectedPlayersForDelete.length === 0 &&
+    starterUpdates.length === 0
+  ) {
+    showErrorMessage(
+      "⚠️ Yangilash yoki qo'shish uchun o'zgarishlar topilmadi",
+      true
+    );
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/updatePlayersAndDeletePlayer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        teamId: selectedTeamForPlayers,
+        action: "update",
+        newPlayers: newPlayers,
+        deletePlayerIds: selectedPlayersForDelete,
+        starterUpdates: starterUpdates, // New: starter changes
+      }),
+    });
+
+    if (!response.ok) throw new Error("Update xatolik");
+
+    const data = await response.json();
+    showErrorMessage(
+      `✅ ${data.message || "O'yinchilar muvaffaqiyatli yangilandi!"}`,
+      true
+    );
+
+    // Reset and reload
+    document.getElementById("newPlayersList").innerHTML = "";
+    selectedPlayersForDelete = [];
+    newPlayersToAdd = [];
+    playerStarterChanges = {};
+    originalPlayersData = [];
+    updateSelectedPlayers();
+    await loadPlayersForTeam(selectedTeamForPlayers);
+  } catch (error) {
+    console.error("Update xatolik:", error);
+    showErrorMessage("❌ O'yinchilarni yangilashda xatolik yuz berdi", true);
+  }
+}
+
+// Initialize player update modal
+function initializePlayerUpdateModal() {
+  const updatePlayerBtn = document.getElementById("updatePlayerBtn");
+  const updatePlayersModal = document.getElementById("updatePlayersModal");
+  const closeModal = document.getElementById("closeUpdatePlayersModal");
+  const cancelBtn = document.getElementById("cancelUpdatePlayersBtn");
+  const teamSelect = document.getElementById("teamSelectForPlayers");
+  const addNewPlayerBtn = document.getElementById("addNewPlayerBtn");
+  const deleteBtn = document.getElementById("deleteSelectedPlayersBtn");
+  const updateBtn = document.getElementById("updatePlayersBtn");
+
+  // Open modal
+  if (updatePlayerBtn) {
+    updatePlayerBtn.addEventListener("click", async () => {
+      updatePlayersModal.style.display = "block";
+
+      // Select elementni qayta olish (modal ochilgandan keyin)
+      const teamSelectInModal = document.getElementById("teamSelectForPlayers");
+      if (!teamSelectInModal) {
+        console.error("❌ Modal ochilganda teamSelectForPlayers topilmadi!");
+        showErrorMessage("❌ Select element topilmadi!");
+        return;
+      }
+
+      // Event listener qo'shish (agar hali qo'shilmagan bo'lsa)
+      if (!teamSelectInModal.dataset.listenerAttached) {
+        teamSelectInModal.dataset.listenerAttached = "true";
+        teamSelectInModal.addEventListener("change", async (e) => {
+          const teamId = parseInt(e.target.value);
+          console.log("🔄 Team select o'zgardi. Tanlangan teamId:", teamId);
+
+          // Logo ko'rsatish
+          const selectedOption = e.target.options[e.target.selectedIndex];
+          const teamLogo = selectedOption?.dataset.logo || "";
+          const teamLogoImg = document.getElementById("selectedTeamLogo");
+
+          if (teamId && teamLogo && teamLogoImg) {
+            teamLogoImg.src = teamLogo;
+            teamLogoImg.style.display = "block";
+            teamLogoImg.alt = selectedOption.textContent;
+          } else if (teamLogoImg) {
+            teamLogoImg.style.display = "none";
+            teamLogoImg.src = "";
+          }
+
+          if (teamId) {
+            selectedTeamForPlayers = teamId;
+            console.log("📥 Players yuklash boshlandi, teamId:", teamId);
+            await loadPlayersForTeam(teamId);
+          } else {
+            selectedTeamForPlayers = null;
+            const playersContainer = document.getElementById(
+              "playersListContainer"
+            );
+            if (playersContainer) {
+              playersContainer.style.display = "none";
+            }
+            console.log("❌ TeamId topilmadi, players list yashirildi");
+          }
+        });
+        console.log("✅ Modal ichida team select event listener qo'shildi");
+      }
+
+      await loadTeamsForPlayerUpdate();
+      selectedTeamForPlayers = null;
+      selectedPlayersForDelete = [];
+      newPlayersToAdd = [];
+      playerStarterChanges = {};
+      originalPlayersData = [];
+      document.getElementById("playersListContainer").style.display = "none";
+      document.getElementById("selectedPlayersContainer").style.display =
+        "none";
+      document.getElementById("newPlayersList").innerHTML = "";
+
+      // Reset select
+      if (teamSelectInModal) {
+        teamSelectInModal.value = "";
+      }
+    });
+  }
+
+  // Close modal
+  if (closeModal) {
+    closeModal.addEventListener("click", () => {
+      updatePlayersModal.style.display = "none";
+    });
+  }
+
+  if (cancelBtn) {
+    cancelBtn.addEventListener("click", () => {
+      updatePlayersModal.style.display = "none";
+    });
+  }
+
+  // Team selection
+  if (teamSelect) {
+    console.log("✅ Team select event listener qo'shildi");
+    teamSelect.addEventListener("change", async (e) => {
+      const teamId = parseInt(e.target.value);
+      console.log("🔄 Team select o'zgardi. Tanlangan teamId:", teamId);
+      if (teamId) {
+        selectedTeamForPlayers = teamId;
+        console.log("📥 Players yuklash boshlandi, teamId:", teamId);
+        await loadPlayersForTeam(teamId);
+      } else {
+        selectedTeamForPlayers = null;
+        document.getElementById("playersListContainer").style.display = "none";
+        console.log("❌ TeamId topilmadi, players list yashirildi");
+      }
+    });
+  } else {
+    console.error("❌ teamSelect topilmadi! Event listener qo'shilmadi!");
+  }
+
+  // Add new player
+  if (addNewPlayerBtn) {
+    addNewPlayerBtn.addEventListener("click", addNewPlayerForm);
+  }
+
+  // Delete players
+  if (deleteBtn) {
+    deleteBtn.addEventListener("click", deleteSelectedPlayers);
+  }
+
+  // Update players
+  if (updateBtn) {
+    updateBtn.addEventListener("click", updatePlayers);
+  }
+}
+
+// Initialize when DOM is ready
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializePlayerUpdateModal);
+} else {
+  initializePlayerUpdateModal();
 }

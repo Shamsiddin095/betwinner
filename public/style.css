@@ -3307,10 +3307,15 @@ label {
 }
 
 .team-score .team-logo {
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid #e0e0e0;
+  background-color: #ffffff;
+  padding: 2px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .team-score strong {
@@ -3651,6 +3656,11 @@ label {
     height: 32px;
     font-size: 13px;
   }
+
+  .reserve-players-container .player-team-logo {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -3658,6 +3668,11 @@ label {
     width: 28px;
     height: 28px;
     font-size: 11px;
+  }
+
+  .reserve-players-container .player-team-logo {
+    width: 28px;
+    height: 28px;
   }
 }
 
@@ -4116,6 +4131,39 @@ label {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
+/* Player team logo - aylana ichida */
+.player-team-logo {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: 2px solid #e0e0e0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.player-team-logo .team-logo-circle {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+}
+
+/* Field container ichidagi player card uchun team logo */
+.field-container .player-card .player-team-logo {
+  width: 50px;
+  height: 50px;
+}
+
+.reserve-players-container .player-team-logo {
+  width: 40px;
+  height: 40px;
+}
+
 .player-shirt-number-small {
   width: 30px;
   height: 30px;
@@ -4137,6 +4185,12 @@ label {
   width: 50px;
   height: 50px;
   font-size: 18px;
+}
+
+/* Field container ichidagi player card uchun team logo */
+.field-container .player-card .player-team-logo {
+  width: 50px;
+  height: 50px;
 }
 
 /* Field container ichidagi player card uchun name */
@@ -4161,7 +4215,7 @@ label {
   line-height: 1.2;
 }
 
-/* Uy jamoa uchun - oq yumaloq, qora raqam */
+/* Uy jamoa uchun - yashil gradient, oq raqam */
 .field-container .player-card .player-shirt-number-home {
   background: #ffffff;
   color: #000000;
@@ -6977,5 +7031,386 @@ label {
   .date-input-update {
     padding: 8px 10px;
     font-size: 12px;
+  }
+}
+
+/* ================= UPDATE PLAYERS MODAL STYLES ================= */
+#updatePlayersModal .modal-content {
+  max-width: 95%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 30px;
+  position: relative;
+}
+
+/* Team select style for update players modal */
+#updatePlayersModal .team-select-custom {
+  display: block !important; /* Select ko'rinishi uchun */
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 16px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  appearance: none; /* Browser default style'ni olib tashlash */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  padding-right: 40px;
+}
+
+#updatePlayersModal .team-select-custom:hover {
+  border-color: #4caf50;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
+}
+
+#updatePlayersModal .team-select-custom:focus {
+  outline: none;
+  border-color: #4caf50;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+#updatePlayersModal h2 {
+  margin-bottom: 20px;
+  color: #000;
+  font-size: 24px;
+}
+
+#updatePlayersModal h3 {
+  margin-bottom: 15px;
+  color: #333;
+  font-size: 18px;
+  border-bottom: 2px solid #4caf50;
+  padding-bottom: 8px;
+}
+
+.player-checkbox-item {
+  transition: all 0.2s ease;
+}
+
+.player-checkbox-item:hover {
+  background: #f0f0f0 !important;
+  border-color: #4caf50 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.player-checkbox-item label {
+  cursor: pointer;
+}
+
+.new-player-form {
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#selectedPlayersList > div {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+#updatePlayerBtn {
+  transition: all 0.3s ease;
+}
+
+#updatePlayerBtn:hover {
+  background: #45a049 !important;
+  transform: scale(1.05);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+#updatePlayerBtn:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 768px) {
+  #updatePlayersModal .modal-content {
+    max-width: 98%;
+    padding: 20px;
+  }
+
+  #playersCheckboxList {
+    display: block !important; /* Grid o'rniga block, chunki guruhlar alohida container'larda */
+  }
+
+  /* Player group container styles */
+  .player-group-container {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 3px solid #e0e0e0;
+  }
+
+  .player-group-container:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .player-group-container h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #333;
+    margin: 0 0 20px 0;
+    padding: 15px 20px;
+    background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+    border-radius: 10px;
+    border-left: 5px solid #4caf50;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .player-group-container > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .player-group-container > div {
+      grid-template-columns: 1fr !important;
+    }
+
+    .player-group-container h2 {
+      font-size: 18px;
+      padding: 12px 15px;
+    }
+  }
+
+  .new-player-form > div:first-child {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Starter Switch Styles */
+.starter-switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 26px;
+}
+
+.starter-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.starter-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+  border-radius: 26px;
+}
+
+.starter-slider:hover {
+  box-shadow: 0 0 8px rgba(76, 175, 80, 0.5);
+}
+
+.starter-slider-thumb {
+  position: absolute;
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.starter-switch input:checked + .starter-slider {
+  background-color: #4caf50;
+}
+
+.starter-switch input:checked + .starter-slider .starter-slider-thumb {
+  left: 24px;
+}
+
+.starter-switch input:focus + .starter-slider {
+  box-shadow: 0 0 1px #4caf50;
+}
+
+/* Custom Select Wrapper */
+.custom-select-wrapper {
+  position: relative;
+  width: 100%;
+  z-index: 10001;
+}
+
+/* Custom Select Styles */
+.custom-select {
+  position: relative;
+  width: 100%;
+  background: #fff;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.custom-select:hover {
+  border-color: #4caf50;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
+}
+
+.custom-select.is-open {
+  border-color: #4caf50;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+.custom-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  font-size: 16px;
+  color: #333;
+  min-height: 48px;
+}
+
+.custom-select-value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.custom-select-arrow {
+  font-size: 12px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.custom-select.is-open .custom-select-arrow {
+  transform: rotate(180deg);
+}
+
+.custom-select-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 2px solid #4caf50;
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  max-height: 400px;
+  overflow-y: auto;
+  z-index: 10000 !important;
+  display: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-top: 2px;
+}
+
+.custom-select.is-open .custom-select-options {
+  display: block !important;
+}
+
+.custom-select-league-header {
+  padding: 12px 15px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #000;
+  background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+  text-align: center;
+  letter-spacing: 1px;
+  border-bottom: 2px solid #ddd;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.custom-select-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  font-size: 15px;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.custom-select-option:hover {
+  background: #f1f8f4;
+  border-left: 4px solid #4caf50;
+}
+
+.custom-select-option:last-child {
+  border-bottom: none;
+}
+
+.custom-select-team-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+.custom-select-team-name {
+  font-weight: 600;
+  flex: 1;
+  color: #333;
+}
+
+.custom-select-team-league {
+  font-size: 13px;
+  color: #666;
+  font-style: italic;
+}
+
+/* Standard select (hidden) */
+/* .team-select-custom - bu qoida endi ishlatilmaydi, chunki oddiy select ishlatilmoqda */
+
+@media (max-width: 768px) {
+  .custom-select-trigger {
+    padding: 10px 12px;
+    font-size: 14px;
+    min-height: 44px;
+  }
+
+  .custom-select-option {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .custom-select-team-logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .custom-select-league-header {
+    padding: 10px 12px;
+    font-size: 14px;
   }
 }

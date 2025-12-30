@@ -75,7 +75,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true
+          "starter": false
         },
         {
           "PlayerID": 1010005,
@@ -135,7 +135,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": false
+          "starter": true
         },
         {
           "PlayerID": 1010010,
@@ -171,7 +171,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true
+          "starter": false
         },
         {
           "PlayerID": 1010013,
@@ -195,7 +195,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true
+          "starter": false
         },
         {
           "PlayerID": 1010015,
@@ -231,19 +231,19 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": false
+          "starter": true
         },
         {
           "PlayerID": 1010018,
           "name": "Max Dowman",
-          "shirtNumber": null,
+          "shirtNumber": 56,
           "position": "midfielder",
           "goals": 0,
           "assists": 0,
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": false
+          "starter": true
         },
         {
           "PlayerID": 1010019,
@@ -267,7 +267,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true
+          "starter": false
         },
         {
           "PlayerID": 1010021,
@@ -303,7 +303,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": false
+          "starter": true
         },
         {
           "PlayerID": 1010024,
@@ -321,6 +321,18 @@
           "PlayerID": 1010025,
           "name": "Kai Havertz",
           "shirtNumber": 29,
+          "position": "forward",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1010026,
+          "name": "Ethan Nwaneri",
+          "shirtNumber": 22,
           "position": "forward",
           "goals": 0,
           "assists": 0,
@@ -384,8 +396,8 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 14
+          "starter": true,
+          "shirtNumber": 4
         },
         {
           "PlayerID": 1020003,
@@ -393,7 +405,7 @@
           "position": "defender",
           "goals": 0,
           "assists": 0,
-          "injury": false,
+          "injury": true,
           "winrate": 50,
           "nextMatch": true,
           "starter": true,
@@ -420,7 +432,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 7,
           "gols": 1
         },
@@ -430,7 +442,7 @@
           "position": "midfielder",
           "goals": 0,
           "assists": 0,
-          "injury": false,
+          "injury": true,
           "winrate": 50,
           "nextMatch": true,
           "starter": true,
@@ -446,19 +458,19 @@
           "winrate": 50,
           "nextMatch": true,
           "gols": 0,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 9
         },
         {
           "PlayerID": 1020008,
-          "name": "Jack Grealish",
+          "name": "Rayan Cherki",
           "position": "midfielder",
           "goals": 0,
           "assists": 0,
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true,
+          "starter": false,
           "shirtNumber": 10
         },
         {
@@ -467,10 +479,10 @@
           "position": "midfielder",
           "goals": 0,
           "assists": 0,
-          "injury": false,
+          "injury": true,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true,
+          "starter": false,
           "shirtNumber": 11
         },
         {
@@ -482,7 +494,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true,
+          "starter": false,
           "shirtNumber": 13
         },
         {
@@ -495,7 +507,7 @@
           "winrate": 50,
           "nextMatch": true,
           "starter": true,
-          "shirtNumber": 15
+          "shirtNumber": 14
         },
         {
           "PlayerID": 1020012,
@@ -506,7 +518,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 16
         },
         {
@@ -520,18 +532,6 @@
           "nextMatch": true,
           "starter": false,
           "shirtNumber": 18
-        },
-        {
-          "PlayerID": 1020014,
-          "name": "İlkay Gündoğan",
-          "position": "midfielder",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 19
         },
         {
           "PlayerID": 1020015,
@@ -558,18 +558,6 @@
           "shirtNumber": 21
         },
         {
-          "PlayerID": 1020017,
-          "name": "Vitor Reis",
-          "position": "defender",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 22
-        },
-        {
           "PlayerID": 1020018,
           "name": "Joško Gvardiol",
           "position": "defender",
@@ -580,18 +568,6 @@
           "nextMatch": true,
           "starter": false,
           "shirtNumber": 24
-        },
-        {
-          "PlayerID": 1020019,
-          "name": "Manuel Akanji",
-          "position": "defender",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 25
         },
         {
           "PlayerID": 1020020,
@@ -617,54 +593,6 @@
           "nextMatch": true,
           "starter": false,
           "shirtNumber": 27
-        },
-        {
-          "PlayerID": 1020022,
-          "name": "Rayan Cherki",
-          "position": "midfielder",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 29
-        },
-        {
-          "PlayerID": 1020023,
-          "name": "Claudio Echeverri",
-          "position": "midfielder",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 30
-        },
-        {
-          "PlayerID": 1020024,
-          "name": "Ederson",
-          "position": "goalkeeper",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 31
-        },
-        {
-          "PlayerID": 1020025,
-          "name": "Scott Carson",
-          "position": "goalkeeper",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 1
         },
         {
           "PlayerID": 1020026,
