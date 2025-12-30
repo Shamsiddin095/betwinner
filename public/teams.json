@@ -1510,7 +1510,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true,
+          "starter": false,
           "shirtNumber": 33
         },
         {
@@ -1522,20 +1522,8 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true,
+          "starter": false,
           "shirtNumber": 13
-        },
-        {
-          "PlayerID": 1110006,
-          "name": "Janaï Bynoe-Gittens",
-          "position": "defender",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": true,
-          "shirtNumber": 16
         },
         {
           "PlayerID": 1110007,
@@ -1548,18 +1536,6 @@
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 24
-        },
-        {
-          "PlayerID": 1110008,
-          "name": "James Rosewell",
-          "position": "defender",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 21
         },
         {
           "PlayerID": 1110009,
@@ -1594,20 +1570,8 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 17
-        },
-        {
-          "PlayerID": 1110012,
-          "name": "Malakai Hardy",
-          "position": "defender",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 26
         },
         {
           "PlayerID": 1110013,
@@ -1618,7 +1582,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 37
         },
         {
@@ -1630,12 +1594,12 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": false,
+          "starter": true,
           "shirtNumber": 23
         },
         {
           "PlayerID": 1110015,
-          "name": "Radu Drăgușin",
+          "name": "Radu Dragusin",
           "position": "defender",
           "goals": 0,
           "assists": 0,
@@ -1646,42 +1610,6 @@
           "shirtNumber": 3
         },
         {
-          "PlayerID": 1110016,
-          "name": "Archie Gray",
-          "position": "midfielder",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": true,
-          "shirtNumber": 14
-        },
-        {
-          "PlayerID": 1110017,
-          "name": "Brennan Johnson",
-          "position": "midfielder",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": true,
-          "shirtNumber": 22
-        },
-        {
-          "PlayerID": 1110018,
-          "name": "Wilson Odobert",
-          "position": "midfielder",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": true,
-          "shirtNumber": 28
-        },
-        {
           "PlayerID": 1110019,
           "name": "Dejan Kulusevski",
           "position": "midfielder",
@@ -1690,7 +1618,7 @@
           "injury": false,
           "winrate": 50,
           "nextMatch": true,
-          "starter": true,
+          "starter": false,
           "shirtNumber": 21
         },
         {
@@ -1704,6 +1632,186 @@
           "nextMatch": true,
           "starter": false,
           "shirtNumber": 10
+        },
+        {
+          "PlayerID": 1110022,
+          "name": "Joao Palhinha",
+          "shirtNumber": 6,
+          "position": "midfielder",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1110023,
+          "name": "Xavi Simons",
+          "shirtNumber": 7,
+          "position": "midfielder",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1110024,
+          "name": "Yves Bissoumo",
+          "shirtNumber": 8,
+          "position": "midfielder",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1110025,
+          "name": "Lucas Bergvall",
+          "shirtNumber": 15,
+          "position": "midfielder",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": true
+        },
+        {
+          "PlayerID": 1110026,
+          "name": "Pape Sarr",
+          "shirtNumber": 29,
+          "position": "midfielder",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": true
+        },
+        {
+          "PlayerID": 1110027,
+          "name": "Rodrigo Bentancur",
+          "shirtNumber": 30,
+          "position": "midfielder",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1110028,
+          "name": "Richarlison",
+          "shirtNumber": 9,
+          "position": "forward",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": true
+        },
+        {
+          "PlayerID": 1110029,
+          "name": "Mathys Tel",
+          "shirtNumber": 11,
+          "position": "forward",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1110030,
+          "name": "Dominic Solanke",
+          "shirtNumber": 19,
+          "position": "forward",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1110031,
+          "name": "Mohammed Kudus",
+          "shirtNumber": 20,
+          "position": "forward",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": true
+        },
+        {
+          "PlayerID": 1110032,
+          "name": "Brennan Johnson",
+          "shirtNumber": 22,
+          "position": "forward",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": true
+        },
+        {
+          "PlayerID": 1110033,
+          "name": "Wilson Odobert",
+          "shirtNumber": 28,
+          "position": "forward",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1110034,
+          "name": "Randal Kolo Muani",
+          "shirtNumber": 39,
+          "position": "forward",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1110035,
+          "name": "Dane Scarlett",
+          "shirtNumber": 44,
+          "position": "forward",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1110036,
+          "name": "Gray",
+          "shirtNumber": 14,
+          "position": "midfielder",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": true
         }
       ],
       "l5m": [],
@@ -1905,7 +2013,7 @@
           "winrate": 50,
           "nextMatch": true,
           "starter": false,
-          "shirtNumber": 14
+          "shirtNumber": 26
         },
         {
           "PlayerID": 1060015,
@@ -1918,18 +2026,6 @@
           "nextMatch": true,
           "starter": true,
           "shirtNumber": 16
-        },
-        {
-          "PlayerID": 1060016,
-          "name": "Bryan Mbeumo",
-          "position": "midfielder",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": true,
-          "shirtNumber": 19
         },
         {
           "PlayerID": 1060017,
@@ -2004,18 +2100,6 @@
           "shirtNumber": 7
         },
         {
-          "PlayerID": 1060023,
-          "name": "Bendito Mantato",
-          "position": "forward",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": true,
-          "shirtNumber": 70
-        },
-        {
           "PlayerID": 1060024,
           "name": "Benjamin Šeško",
           "position": "forward",
@@ -2040,20 +2124,8 @@
           "shirtNumber": 11
         },
         {
-          "PlayerID": 1060026,
-          "name": "Matheus Cunha",
-          "position": "forward",
-          "goals": 0,
-          "assists": 0,
-          "injury": false,
-          "winrate": 50,
-          "nextMatch": true,
-          "starter": false,
-          "shirtNumber": 10
-        },
-        {
           "PlayerID": 1060027,
-          "name": "Chido Obi-Martin",
+          "name": "Chido Obi",
           "position": "forward",
           "goals": 0,
           "assists": 0,
@@ -2074,6 +2146,54 @@
           "nextMatch": true,
           "starter": false,
           "shirtNumber": 61
+        },
+        {
+          "PlayerID": 1060029,
+          "name": "Lisandro Martinz",
+          "shirtNumber": 6,
+          "position": "defender",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1060030,
+          "name": "Diago Dalot",
+          "shirtNumber": 2,
+          "position": "midfielder",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": false
+        },
+        {
+          "PlayerID": 1060031,
+          "name": "Matheus Cunha",
+          "shirtNumber": 10,
+          "position": "midfielder",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": true
+        },
+        {
+          "PlayerID": 1060032,
+          "name": "Bryan Mbeumo",
+          "shirtNumber": 19,
+          "position": "forward",
+          "goals": 0,
+          "assists": 0,
+          "injury": false,
+          "winrate": 50,
+          "nextMatch": true,
+          "starter": true
         }
       ],
       "l5m": [],

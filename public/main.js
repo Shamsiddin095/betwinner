@@ -12582,6 +12582,7 @@ let selectedTeamForPlayers = null;
 let selectedPlayersForDelete = [];
 let newPlayersToAdd = [];
 let playerStarterChanges = {}; // { playerID: { original: true/false, new: true/false } }
+let playerUpdates = {}; // { playerID: { name: string, shirtNumber: number } }
 let originalPlayersData = []; // Original player data for comparison
 
 // Load teams into select dropdown with logos and league grouping
@@ -12880,6 +12881,15 @@ async function loadPlayersForTeam(teamId) {
         playerDiv.className = "player-checkbox-item";
         playerDiv.dataset.playerId = player.PlayerID;
         const isStarter = player.starter === true;
+        const isEditing = playerUpdates[player.PlayerID]?.editing || false;
+        const updatedName =
+          playerUpdates[player.PlayerID]?.name !== undefined
+            ? playerUpdates[player.PlayerID].name
+            : player.name;
+        const updatedShirtNumber =
+          playerUpdates[player.PlayerID]?.shirtNumber !== undefined
+            ? playerUpdates[player.PlayerID].shirtNumber
+            : player.shirtNumber;
 
         const positionEmoji = getPositionEmoji(player.position);
 
@@ -12888,60 +12898,149 @@ async function loadPlayersForTeam(teamId) {
         }; border-radius: 8px; background: ${
           isStarter ? "#f1f8f4" : "#f9f9f9"
         }; cursor: pointer; transition: all 0.2s; position: relative;`;
-        playerDiv.innerHTML = `
-        ${
-          positionEmoji
-            ? `<span style="position: absolute; top: 4px; right: 4px; font-size: 16px; opacity: 0.7;">${positionEmoji}</span>`
-            : ""
-        }
-        <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
-          <input type="checkbox" class="player-checkbox" value="${
-            player.PlayerID
-          }" style="width: 18px; height: 18px; cursor: pointer;">
-          <div style="flex: 1;">
-            <div style="font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
-              <span>${player.name || "N/A"}</span>
-              ${
-                isStarter
-                  ? '<span style="background: #4caf50; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px;">STARTER</span>'
-                  : ""
-              }
+
+        if (isEditing) {
+          // Edit mode
+          playerDiv.innerHTML = `
+          ${
+            positionEmoji
+              ? `<span style="position: absolute; top: 4px; right: 4px; font-size: 16px; opacity: 0.7;">${positionEmoji}</span>`
+              : ""
+          }
+          <div style="display: flex; align-items: flex-start; gap: 10px; width: 100%;">
+            <input type="checkbox" class="player-checkbox" value="${
+              player.PlayerID
+            }" style="width: 18px; height: 18px; cursor: pointer; margin-top: 4px;">
+            <div style="flex: 1;">
+              <div style="margin-bottom: 8px;">
+                <label style="display: block; font-size: 11px; color: #666; margin-bottom: 4px; font-weight: 600;">Ism</label>
+                <input type="text" class="edit-player-name" value="${
+                  updatedName || ""
+                }" 
+                  style="width: 100%; padding: 6px; border: 2px solid #2196F3; border-radius: 4px; font-size: 14px; font-weight: 600;">
+              </div>
+              <div style="margin-bottom: 8px;">
+                <label style="display: block; font-size: 11px; color: #666; margin-bottom: 4px; font-weight: 600;">Shirt Number</label>
+                <input type="number" class="edit-player-shirt" value="${
+                  updatedShirtNumber || ""
+                }" min="1" max="99"
+                  style="width: 100%; padding: 6px; border: 2px solid #2196F3; border-radius: 4px; font-size: 14px;">
+              </div>
+              <div style="font-size: 11px; color: #888; margin-top: 4px;">
+                ID: ${player.PlayerID} | Pos: ${player.position || "N/A"} | 
+                Goals: ${player.goals || 0} | Assists: ${player.assists || 0}
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <button class="save-player-edit-btn" data-player-id="${
+                  player.PlayerID
+                }" 
+                  style="padding: 6px 12px; background: #4caf50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600;">
+                  ✅ Saqlash
+                </button>
+                <button class="cancel-player-edit-btn" data-player-id="${
+                  player.PlayerID
+                }"
+                  style="padding: 6px 12px; background: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600;">
+                  ❌ Bekor
+                </button>
+              </div>
             </div>
-            <div style="font-size: 12px; color: #666;">
-              ID: ${player.PlayerID} | Pos: ${player.position || "N/A"} | 
-              Goals: ${player.goals || 0} | Assists: ${player.assists || 0} | 
-              Shirt: ${player.shirtNumber || "N/A"}
-            </div>
-            <div style="font-size: 11px; color: #888; margin-top: 4px;">
-              Injury: ${player.injury ? "Yes" : "No"} | Winrate: ${
-          player.winrate || 50
-        }% | 
-              NextMatch: ${player.nextMatch ? "Yes" : "No"}
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; margin-left: 10px;">
+              <label style="font-size: 11px; color: #666; font-weight: 600;">Starter</label>
+              <label class="starter-switch" style="position: relative; display: inline-block; width: 50px; height: 26px; cursor: pointer;">
+                <input type="checkbox" class="starter-toggle" data-player-id="${
+                  player.PlayerID
+                }" ${
+            isStarter ? "checked" : ""
+          } style="opacity: 0; width: 0; height: 0;">
+                <span class="starter-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: ${
+                  isStarter ? "#4caf50" : "#ccc"
+                }; transition: .4s; border-radius: 26px;">
+                  <span class="starter-slider-thumb" style="position: absolute; content: ''; height: 20px; width: 20px; left: ${
+                    isStarter ? "24px" : "3px"
+                  }; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></span>
+                </span>
+              </label>
             </div>
           </div>
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; margin-left: 10px;">
-            <label style="font-size: 11px; color: #666; font-weight: 600;">Starter</label>
-            <label class="starter-switch" style="position: relative; display: inline-block; width: 50px; height: 26px; cursor: pointer;">
-              <input type="checkbox" class="starter-toggle" data-player-id="${
+        `;
+        } else {
+          // View mode
+          playerDiv.innerHTML = `
+          ${
+            positionEmoji
+              ? `<span style="position: absolute; top: 4px; right: 4px; font-size: 16px; opacity: 0.7;">${positionEmoji}</span>`
+              : ""
+          }
+          <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
+            <input type="checkbox" class="player-checkbox" value="${
+              player.PlayerID
+            }" style="width: 18px; height: 18px; cursor: pointer;">
+            <div style="flex: 1;">
+              <div style="font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
+                <span class="player-name-display">${updatedName || "N/A"}</span>
+                ${
+                  isStarter
+                    ? '<span style="background: #4caf50; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px;">STARTER</span>'
+                    : ""
+                }
+                ${
+                  updatedName !== player.name ||
+                  updatedShirtNumber !== player.shirtNumber
+                    ? '<span style="background: #ff9800; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px;">✏️ O\'zgartirildi</span>'
+                    : ""
+                }
+              </div>
+              <div style="font-size: 12px; color: #666;">
+                ID: ${player.PlayerID} | Pos: ${player.position || "N/A"} | 
+                Goals: ${player.goals || 0} | Assists: ${player.assists || 0} | 
+                Shirt: <span class="player-shirt-display">${
+                  updatedShirtNumber || "N/A"
+                }</span>
+              </div>
+              <div style="font-size: 11px; color: #888; margin-top: 4px;">
+                Injury: ${player.injury ? "Yes" : "No"} | Winrate: ${
+            player.winrate || 50
+          }% | 
+                NextMatch: ${player.nextMatch ? "Yes" : "No"}
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; margin-left: 10px;">
+              <button class="edit-player-btn" data-player-id="${
                 player.PlayerID
-              }" ${
-          isStarter ? "checked" : ""
-        } style="opacity: 0; width: 0; height: 0;">
-              <span class="starter-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: ${
-                isStarter ? "#4caf50" : "#ccc"
-              }; transition: .4s; border-radius: 26px;">
-                <span class="starter-slider-thumb" style="position: absolute; content: ''; height: 20px; width: 20px; left: ${
-                  isStarter ? "24px" : "3px"
-                }; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></span>
-              </span>
-            </label>
+              }" 
+                style="padding: 4px 8px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 10px; margin-bottom: 4px;"
+                title="O'zgartirish">
+                ✏️ Edit
+              </button>
+              <label style="font-size: 11px; color: #666; font-weight: 600;">Starter</label>
+              <label class="starter-switch" style="position: relative; display: inline-block; width: 50px; height: 26px; cursor: pointer;">
+                <input type="checkbox" class="starter-toggle" data-player-id="${
+                  player.PlayerID
+                }" ${
+            isStarter ? "checked" : ""
+          } style="opacity: 0; width: 0; height: 0;">
+                <span class="starter-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: ${
+                  isStarter ? "#4caf50" : "#ccc"
+                }; transition: .4s; border-radius: 26px;">
+                  <span class="starter-slider-thumb" style="position: absolute; content: ''; height: 20px; width: 20px; left: ${
+                    isStarter ? "24px" : "3px"
+                  }; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></span>
+                </span>
+              </label>
+            </div>
           </div>
-        </div>
-      `;
+        `;
+        }
 
         playerDiv.addEventListener("click", (e) => {
-          // Don't toggle checkbox if clicking on switch
+          // Don't toggle checkbox if clicking on switch, edit button, or input fields
           if (e.target.closest(".starter-switch")) return;
+          if (e.target.closest(".edit-player-btn")) return;
+          if (e.target.closest(".save-player-edit-btn")) return;
+          if (e.target.closest(".cancel-player-edit-btn")) return;
+          if (e.target.closest("input[type='text']")) return;
+          if (e.target.closest("input[type='number']")) return;
           if (e.target.type !== "checkbox" && e.target.type !== "button") {
             const checkbox = playerDiv.querySelector(".player-checkbox");
             checkbox.checked = !checkbox.checked;
@@ -12954,9 +13053,38 @@ async function loadPlayersForTeam(teamId) {
 
         // Starter switch event
         const starterToggle = playerDiv.querySelector(".starter-toggle");
-        starterToggle.addEventListener("change", (e) => {
-          handleStarterToggle(player.PlayerID, e.target.checked);
-        });
+        if (starterToggle) {
+          starterToggle.addEventListener("change", (e) => {
+            handleStarterToggle(player.PlayerID, e.target.checked);
+          });
+        }
+
+        // Edit button event
+        const editBtn = playerDiv.querySelector(".edit-player-btn");
+        if (editBtn) {
+          editBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            startEditingPlayer(player.PlayerID);
+          });
+        }
+
+        // Save edit button event
+        const saveBtn = playerDiv.querySelector(".save-player-edit-btn");
+        if (saveBtn) {
+          saveBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            savePlayerEdit(player.PlayerID);
+          });
+        }
+
+        // Cancel edit button event
+        const cancelBtn = playerDiv.querySelector(".cancel-player-edit-btn");
+        if (cancelBtn) {
+          cancelBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            cancelPlayerEdit(player.PlayerID);
+          });
+        }
 
         groupPlayersContainer.appendChild(playerDiv);
       });
@@ -13040,6 +13168,87 @@ function updateSelectedPlayers() {
 
   // Update starter count when selection changes (deleted players shouldn't count)
   updateStarterCount();
+}
+
+// Start editing player
+function startEditingPlayer(playerID) {
+  const player = originalPlayersData.find((p) => p.PlayerID === playerID);
+  if (!player) return;
+
+  // Initialize player update if not exists
+  if (!playerUpdates[playerID]) {
+    playerUpdates[playerID] = {
+      name: player.name,
+      shirtNumber: player.shirtNumber,
+      editing: true,
+    };
+  } else {
+    playerUpdates[playerID].editing = true;
+  }
+
+  // Re-render the player card
+  loadPlayersForTeam(selectedTeamForPlayers);
+}
+
+// Save player edit
+function savePlayerEdit(playerID) {
+  const playerDiv = document.querySelector(`[data-player-id="${playerID}"]`);
+  if (!playerDiv) return;
+
+  const nameInput = playerDiv.querySelector(".edit-player-name");
+  const shirtInput = playerDiv.querySelector(".edit-player-shirt");
+
+  if (!nameInput || !shirtInput) return;
+
+  const newName = nameInput.value.trim();
+  const newShirtNumber = parseInt(shirtInput.value);
+
+  if (!newName) {
+    showErrorMessage("⚠️ Ism bo'sh bo'lishi mumkin emas!", true);
+    return;
+  }
+
+  if (isNaN(newShirtNumber) || newShirtNumber < 1 || newShirtNumber > 99) {
+    showErrorMessage("⚠️ Shirt number 1-99 oralig'ida bo'lishi kerak!", true);
+    return;
+  }
+
+  // Save the update
+  const player = originalPlayersData.find((p) => p.PlayerID === playerID);
+  if (player) {
+    playerUpdates[playerID] = {
+      name: newName,
+      shirtNumber: newShirtNumber,
+      editing: false,
+    };
+  }
+
+  // Re-render the player card
+  loadPlayersForTeam(selectedTeamForPlayers);
+}
+
+// Cancel player edit
+function cancelPlayerEdit(playerID) {
+  const player = originalPlayersData.find((p) => p.PlayerID === playerID);
+  if (!player) return;
+
+  // Remove the update or reset editing flag
+  if (playerUpdates[playerID]) {
+    // If there were previous changes, keep them but exit edit mode
+    if (
+      playerUpdates[playerID].name === player.name &&
+      playerUpdates[playerID].shirtNumber === player.shirtNumber
+    ) {
+      // No changes, remove the update
+      delete playerUpdates[playerID];
+    } else {
+      // Keep changes but exit edit mode
+      playerUpdates[playerID].editing = false;
+    }
+  }
+
+  // Re-render the player card
+  loadPlayersForTeam(selectedTeamForPlayers);
 }
 
 // Add new player form
@@ -13411,10 +13620,33 @@ async function updatePlayers() {
     }
   });
 
+  // Collect player updates (name and shirtNumber changes)
+  const playerInfoUpdates = [];
+  Object.keys(playerUpdates).forEach((playerID) => {
+    const update = playerUpdates[playerID];
+    const player = originalPlayersData.find(
+      (p) => p.PlayerID === parseInt(playerID)
+    );
+    if (player && update && !update.editing) {
+      // Only include if there are actual changes
+      if (
+        update.name !== player.name ||
+        update.shirtNumber !== player.shirtNumber
+      ) {
+        playerInfoUpdates.push({
+          playerID: parseInt(playerID),
+          name: update.name,
+          shirtNumber: update.shirtNumber,
+        });
+      }
+    }
+  });
+
   if (
     newPlayers.length === 0 &&
     selectedPlayersForDelete.length === 0 &&
-    starterUpdates.length === 0
+    starterUpdates.length === 0 &&
+    playerInfoUpdates.length === 0
   ) {
     showErrorMessage(
       "⚠️ Yangilash yoki qo'shish uchun o'zgarishlar topilmadi",
@@ -13432,7 +13664,8 @@ async function updatePlayers() {
         action: "update",
         newPlayers: newPlayers,
         deletePlayerIds: selectedPlayersForDelete,
-        starterUpdates: starterUpdates, // New: starter changes
+        starterUpdates: starterUpdates, // Starter changes
+        playerUpdates: playerInfoUpdates, // Player info updates (name, shirtNumber)
       }),
     });
 
@@ -13449,6 +13682,7 @@ async function updatePlayers() {
     selectedPlayersForDelete = [];
     newPlayersToAdd = [];
     playerStarterChanges = {};
+    playerUpdates = {}; // Reset player updates
     originalPlayersData = [];
     updateSelectedPlayers();
     await loadPlayersForTeam(selectedTeamForPlayers);
@@ -13526,6 +13760,7 @@ function initializePlayerUpdateModal() {
       selectedPlayersForDelete = [];
       newPlayersToAdd = [];
       playerStarterChanges = {};
+      playerUpdates = {}; // Reset player updates
       originalPlayersData = [];
       document.getElementById("playersListContainer").style.display = "none";
       document.getElementById("selectedPlayersContainer").style.display =

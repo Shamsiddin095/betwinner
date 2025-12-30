@@ -2276,6 +2276,7 @@ app.post("/api/getService", async (req, res) => {
       newPlayers = [],
       deletePlayerIds = [],
       starterUpdates = [],
+      playerUpdates = [],
     } = req.body;
 
     if (!teamId) {
@@ -2402,6 +2403,35 @@ app.post("/api/getService", async (req, res) => {
       }
     }
 
+    // Update player info (name and shirtNumber)
+    if (playerUpdates && playerUpdates.length > 0) {
+      console.log(
+        `[PLAYER UPDATE] ${playerUpdates.length} ta o'yinchi ma'lumotlari yangilanadi`
+      );
+      playerUpdates.forEach((update) => {
+        const player = team.tp.find((p) => p.PlayerID === update.playerID);
+        if (player) {
+          const oldName = player.name;
+          const oldShirtNumber = player.shirtNumber;
+
+          if (update.name !== undefined) {
+            player.name = update.name;
+          }
+          if (update.shirtNumber !== undefined) {
+            player.shirtNumber = update.shirtNumber;
+          }
+
+          console.log(
+            `[PLAYER UPDATE] ${oldName} (ID: ${update.playerID}): name "${oldName}" -> "${player.name}", shirtNumber ${oldShirtNumber} -> ${player.shirtNumber}`
+          );
+        } else {
+          console.warn(
+            `[PLAYER UPDATE] O'yinchi topilmadi: ID ${update.playerID}`
+          );
+        }
+      });
+    }
+
     // Update MongoDB
     teamsDoc.teams[teamIndex] = team;
     await teamsCollection.updateOne({}, { $set: { teams: teamsDoc.teams } });
@@ -2425,17 +2455,25 @@ app.post("/api/getService", async (req, res) => {
     }
 
     let message = "";
-    if (
-      deletePlayerIds &&
-      deletePlayerIds.length > 0 &&
-      newPlayers &&
-      newPlayers.length > 0
-    ) {
-      message = `${deletePlayerIds.length} ta o'yinchi o'chirildi va ${newPlayers.length} ta yangi o'yinchi qo'shildi!`;
-    } else if (deletePlayerIds && deletePlayerIds.length > 0) {
-      message = `${deletePlayerIds.length} ta o'yinchi muvaffaqiyatli o'chirildi!`;
-    } else if (newPlayers && newPlayers.length > 0) {
-      message = `${newPlayers.length} ta yangi o'yinchi muvaffaqiyatli qo'shildi!`;
+    const parts = [];
+
+    if (deletePlayerIds && deletePlayerIds.length > 0) {
+      parts.push(`${deletePlayerIds.length} ta o'yinchi o'chirildi`);
+    }
+    if (newPlayers && newPlayers.length > 0) {
+      parts.push(`${newPlayers.length} ta yangi o'yinchi qo'shildi`);
+    }
+    if (playerUpdates && playerUpdates.length > 0) {
+      parts.push(`${playerUpdates.length} ta o'yinchi ma'lumotlari yangilandi`);
+    }
+    if (starterUpdates && starterUpdates.length > 0) {
+      parts.push(
+        `${starterUpdates.length} ta o'yinchi starter holati yangilandi`
+      );
+    }
+
+    if (parts.length > 0) {
+      message = parts.join(", ") + "!";
     } else {
       message = "O'yinchilar yangilandi!";
     }
@@ -2446,6 +2484,7 @@ app.post("/api/getService", async (req, res) => {
       teamName: team.name,
       deletedCount: deletePlayerIds ? deletePlayerIds.length : 0,
       addedCount: newPlayers ? newPlayers.length : 0,
+      updatedCount: playerUpdates ? playerUpdates.length : 0,
     });
   } catch (error) {
     console.error("Update/Delete players xatolik:", error);
