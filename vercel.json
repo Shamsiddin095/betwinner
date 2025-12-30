@@ -7,6 +7,10 @@
   "routes": [
     { "src": "/api/teams", "dest": "/api/teams.js" },
     { "src": "/api/referees", "dest": "/api/referees.js" },
+    {
+      "src": "/api/updatePlayersAndDeletePlayer",
+      "dest": "/api/updatePlayersAndDeletePlayer.js"
+    },
     { "src": "/api/updateAll", "dest": "/api/updateAll.js" },
     { "src": "/api/users", "dest": "/api/users.js" },
     { "src": "/api/telegram", "dest": "/api/telegram.js" },
