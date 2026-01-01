@@ -6,19 +6,19 @@
       "matches": 0,
       "yellow": 0,
       "red": 0,
-      "character": 1,
-      "goalModifier": 1,
+      "character": 0,
+      "goalModifier": 0,
       "totalGoals": 0
     },
     {
       "refereeId": 2,
-      "name": "shamsiddin",
-      "matches": 1,
-      "yellow": 6,
+      "name": "Crag Pawson",
+      "matches": 0,
+      "yellow": 0,
       "red": 0,
-      "character": 1,
-      "goalModifier": 1,
-      "totalGoals": 2
+      "character": 0,
+      "goalModifier": 0,
+      "totalGoals": 0
     }
   ]
 }

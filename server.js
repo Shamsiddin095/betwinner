@@ -1093,14 +1093,6 @@ function updatePlayerWinrate(
 ) {
   if (!player || !player.position) return;
 
-  // Winrate faqat quyidagi holatlarda yangilanadi:
-  // 1. O'yin boshida starter: true bo'lgan va modalda zamena qilinmagan (removed) o'yinchilar
-  // 2. Modalda zamena qilingan (added) o'yinchilar (reserve -> starter)
-  // Zamena qilingan (removed) o'yinchilar uchun winrate yozilmaydi
-  if (!((wasStarterAtStart && !wasRemovedInModal) || wasAddedInModal)) {
-    return;
-  }
-
   // Boshlang'ich winrate (0 dan pastga tushmaydi)
   let currentWinrate = player.winrate || 0;
   const position = player.position.toLowerCase();
@@ -1115,6 +1107,8 @@ function updatePlayerWinrate(
     teamType === "home" ? matchData.homeYellowCards : matchData.awayYellowCards;
   const redCards =
     teamType === "home" ? matchData.homeRedCards : matchData.awayRedCards;
+  const injuries =
+    teamType === "home" ? matchData.homeInjuries : matchData.awayInjuries;
 
   const playerGoals = goalScorers.filter(
     (g) => g.playerID === player.PlayerID
@@ -1128,9 +1122,34 @@ function updatePlayerWinrate(
   const hasRed = redCards.some(
     (r) => r.playerID === player.PlayerID && r.redCard === true
   );
+  const hasInjury = injuries.some((i) => i.playerID === player.PlayerID);
+
+  // Reserve o'yinchi uchun winrate yangilanishi - faqat gol/assist/jarohat/sariq/qizil olgan bo'lsa
+  const isReservePlayer =
+    !wasStarterAtStart && !wasAddedInModal && !wasRemovedInModal;
+  const reservePlayerHasStats =
+    playerGoals > 0 || playerAssists > 0 || hasYellow || hasRed || hasInjury;
+
+  // Winrate yangilanishi quyidagi holatlarda:
+  // 1. O'yin boshida starter: true bo'lgan va modalda zamena qilinmagan (removed) o'yinchilar
+  // 2. Modalda zamena qilingan (added) o'yinchilar (reserve -> starter)
+  // 3. Reserve o'yinchilar - faqat gol/assist/jarohat/sariq/qizil olgan bo'lsa
+  // Zamena qilingan (removed) o'yinchilar uchun winrate yozilmaydi
+  const shouldUpdateWinrate =
+    (wasStarterAtStart && !wasRemovedInModal) ||
+    wasAddedInModal ||
+    (isReservePlayer && reservePlayerHasStats);
+
+  if (!shouldUpdateWinrate) {
+    return;
+  }
 
   // Agar o'yinchi maydonga tushgan yoki gol/assist qilgan bo'lsa, update qilish
-  const playedInMatch = playerGoals > 0 || playerAssists > 0 || !player.injury; // Maydonga tushgan deb hisoblaymiz
+  // Reserve o'yinchilar uchun faqat gol/assist/jarohat/sariq/qizil bo'lsa update qilish
+  const playedInMatch =
+    wasStarterAtStart || wasAddedInModal
+      ? playerGoals > 0 || playerAssists > 0 || !player.injury
+      : reservePlayerHasStats; // Reserve o'yinchilar uchun faqat statistikalar bo'lsa
 
   if (playedInMatch) {
     // Gol va assist uchun delta
@@ -1149,30 +1168,44 @@ function updatePlayerWinrate(
       currentWinrate += deltas.red;
     }
 
-    // Jamoa natijasi uchun delta
-    if (teamResult === "win") {
-      if (goalDifference >= 3) {
-        // Yirik g'alaba
-        currentWinrate += deltas.yirikWin;
-      } else {
-        // Normal g'alaba
-        currentWinrate += deltas.win;
-      }
-    } else if (teamResult === "draw") {
-      currentWinrate += deltas.draw;
-    } else if (teamResult === "loss") {
-      if (goalDifference >= 2) {
-        // Yirik yutqazish
-        currentWinrate += deltas.yirikLoss;
-      } else {
-        // Normal yutqazish
-        currentWinrate += deltas.loss;
+    // Jamoa natijasi uchun delta - faqat starter o'yinchilar uchun (reserve o'yinchilar uchun emas)
+    // Reserve o'yinchilar uchun faqat gol/assist/jarohat/sariq/qizil winratega ta'sir qiladi
+    if (!isReservePlayer) {
+      if (teamResult === "win") {
+        if (goalDifference >= 3) {
+          // Yirik g'alaba
+          currentWinrate += deltas.yirikWin;
+        } else {
+          // Normal g'alaba
+          currentWinrate += deltas.win;
+        }
+      } else if (teamResult === "draw") {
+        currentWinrate += deltas.draw;
+      } else if (teamResult === "loss") {
+        if (goalDifference >= 2) {
+          // Yirik yutqazish
+          currentWinrate += deltas.yirikLoss;
+        } else {
+          // Normal yutqazish
+          currentWinrate += deltas.loss;
+        }
       }
     }
 
     // Winrate 0-100% oralig'ida saqlash
     currentWinrate = Math.max(0, Math.min(100, currentWinrate));
     player.winrate = currentWinrate;
+
+    // Reserve o'yinchi uchun log
+    if (isReservePlayer && reservePlayerHasStats) {
+      console.log(
+        `📊 Reserve o'yinchi ${
+          player.name
+        } (${teamType}) winrate yangilandi: ${currentWinrate.toFixed(
+          1
+        )}% (gol: ${playerGoals}, assist: ${playerAssists}, sariq: ${hasYellow}, qizil: ${hasRed}, jarohat: ${hasInjury})`
+      );
+    }
   }
 }
 
