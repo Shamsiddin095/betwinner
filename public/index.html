@@ -120,61 +120,10 @@
       <!-- Mini Stats container -->
       <div id="matchStatsContainer"></div>
 
-      <!-- Betting Mode Controls -->
-      <div
-        class="betting-mode-controls"
-        style="
-          margin: 20px 0;
-          padding: 15px;
-          background: #f5f5f5;
-          border-radius: 8px;
-        "
-      >
-        <h3 style="margin: 0 0 15px 0; font-size: 16px">Betting Mode</h3>
-        <div style="display: flex; gap: 20px; flex-wrap: wrap">
-          <label
-            style="
-              display: flex;
-              align-items: center;
-              gap: 8px;
-              cursor: pointer;
-            "
-          >
-            <input
-              type="checkbox"
-              id="exactScoreCheckbox"
-              checked
-              style="width: 18px; height: 18px; cursor: pointer"
-            />
-            <span style="font-weight: 500">Exact Score</span>
-          </label>
-          <label
-            style="
-              display: flex;
-              align-items: center;
-              gap: 8px;
-              cursor: pointer;
-            "
-          >
-            <input
-              type="checkbox"
-              id="ishodShotsCheckbox"
-              style="width: 18px; height: 18px; cursor: pointer"
-            />
-            <span style="font-weight: 500">IshodShots (Pools)</span>
-          </label>
-        </div>
-      </div>
-
+      
       <!-- Kupon yaratish tugmasi -->
       <div style="display: flex; gap: 10px; margin: 20px 0">
         <button id="generateCouponBtn">📝 Generator</button>
-        <button
-          id="stopCouponBtn"
-          style="display: none; background-color: #f44336; color: white"
-        >
-          ⏹ Stop
-        </button>
       </div>
 
       <!-- Coupons container -->
@@ -224,117 +173,8 @@
         </div>
       </div>
 
-      <!-- IshodShots Outcomes Selection Modal -->
-      <div id="ishodShotsModal" class="modal" style="display: none">
-        <div
-          class="modal-content"
-          style="max-width: 90%; max-height: 90vh; overflow-y: auto"
-        >
-          <span class="close" id="closeIshodShotsModal">❌</span>
-
-          <div id="ishodShotsMatchesContainer">
-            <!-- Match outcomes'lari bu yerda render qilinadi -->
-          </div>
-
-          <div
-            style="
-              margin-top: 30px;
-              padding-top: 20px;
-              border-top: 2px solid #ddd;
-              display: flex;
-              gap: 15px;
-              justify-content: flex-end;
-            "
-          >
-            <button
-              id="cancelIshodShotsBtn"
-              style="
-                padding: 12px 24px;
-                background: #f5f5f5;
-                border: 1px solid #ddd;
-                border-radius: 8px;
-                cursor: pointer;
-                font-weight: 500;
-              "
-            >
-              Bekor qilish
-            </button>
-            <button
-              id="saveIshodShotsBtn"
-              style="
-                padding: 12px 24px;
-                background: #4caf50;
-                color: white;
-                border: none;
-                border-radius: 8px;
-                cursor: pointer;
-                font-weight: 500;
-              "
-            >
-              ✅ Saqlash
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Exact Score Modal -->
-      <div id="exactScoreModal" class="modal" style="display: none">
-        <div
-          class="modal-content"
-          style="max-width: 90%; max-height: 90vh; overflow-y: auto"
-        >
-          <span class="close" id="closeExactScoreModal">❌</span>
-          <h2>Exact Score Tanlash</h2>
-          <p style="margin-bottom: 20px; color: #666">
-            Har bir match uchun aniq hisoblarni tanlang (7-0 dan 0-7 gacha).
-            Tanlangan aniq hisoblar bo'yicha kuponlar generatsiya qilinadi.
-          </p>
-
-          <div id="exactScoreMatchesContainer">
-            <!-- Match exact scores'lari bu yerda render qilinadi -->
-          </div>
-
-          <div
-            style="
-              margin-top: 30px;
-              padding-top: 20px;
-              border-top: 2px solid #ddd;
-              display: flex;
-              gap: 15px;
-              justify-content: flex-end;
-            "
-          >
-            <button
-              id="cancelExactScoreBtn"
-              style="
-                padding: 12px 24px;
-                background: #f5f5f5;
-                border: 1px solid #ddd;
-                border-radius: 8px;
-                cursor: pointer;
-                font-weight: 500;
-              "
-            >
-              Bekor qilish
-            </button>
-            <button
-              id="saveExactScoreBtn"
-              style="
-                padding: 12px 24px;
-                background: #4caf50;
-                color: white;
-                border: none;
-                border-radius: 8px;
-                cursor: pointer;
-                font-weight: 500;
-              "
-            >
-              ✅ Saqlash
-            </button>
-          </div>
-        </div>
-      </div>
-
+      
+      
       <!-- Delete Confirmation Modal -->
       <div
         id="deletePlayerConfirmModal"

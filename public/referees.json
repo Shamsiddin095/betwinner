@@ -3,11 +3,11 @@
     {
       "refereeId": 1,
       "name": "Anthony Taylor",
-      "matches": 0,
+      "matches": 1,
       "yellow": 0,
       "red": 0,
-      "character": 0,
-      "goalModifier": 0,
+      "character": 1,
+      "goalModifier": 1,
       "totalGoals": 0
     },
     {
